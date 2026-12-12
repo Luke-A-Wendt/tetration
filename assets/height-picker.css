@@ -1,0 +1,15 @@
+.height-picker {min-width:0;color:#eee;font:14px/1.4 system-ui,sans-serif;}
+.height-picker .hp-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding-block:4px;}
+.height-picker .hp-head h3 {margin:0;color:#fff;font:600 16px/1.35 system-ui,sans-serif;letter-spacing:-.025em;}
+.height-picker .hp-head i {margin-left:3px;color:#ccc;font:italic 19px/1 Georgia,serif;}
+.height-picker .hp-tools {display:flex;gap:3px;}
+.height-picker button {border:1px solid #555;border-radius:4px;background:#0a0a0a;color:#fff;min-height:34px;padding:3px 7px;font:500 13px/1.2 system-ui,sans-serif;cursor:pointer;}
+.height-picker button:hover {background:#181818;border-color:#aaa;}
+.height-picker .hp-reading {margin:2px 0 5px;color:#ccc;font:13px/1.5 system-ui,sans-serif;}
+.height-picker svg {display:block;width:100%;height:clamp(190px,21vw,260px);background:#000;touch-action:none;cursor:crosshair;}
+.height-picker svg text {font:11px/1.15 system-ui,sans-serif;}
+.height-picker .hp-values {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:end;margin:7px 0 0;}
+.height-picker .hp-values label {min-width:0;font:550 12px/1.5 system-ui,sans-serif;}
+.height-picker .hp-values input {box-sizing:border-box;width:100%;min-width:0;min-height:34px;border:1px solid #555;background:#080808;color:#fff;border-radius:4px;padding:3px 5px;font:13px/1.25 system-ui,sans-serif;}
+.height-picker :is(svg,button,input):focus-visible {outline:2px solid #fff;outline-offset:2px;}
+@media (pointer:coarse){.height-picker .hp-tools button,.height-picker .hp-values button {min-height:40px;}.height-picker .hp-values input {min-height:40px;font-size:16px;}}

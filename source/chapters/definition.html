@@ -1,0 +1,32 @@
+<section id="definition"><h2>Towers and heights</h2><p>Tetration is repeated exponentiation with the powers grouped from the top down. For a positive real base \(\lambda=a\), a tower of integer height \(n\ge0\) satisfies</p>
+\[ T(n)=a\uparrow\uparrow n,\qquad T(0)=1,\qquad T(n+1)=a^{T(n)}. \]
+<p>Parentheses matter at height three. With base \(a=3\), the tower gives \(T(3)=3^{27}\), while \((3^3)^3=3^9\). Tetration depends on which argument is the height. For example, \(2\uparrow\uparrow3=16\) and \(3\uparrow\uparrow2=27\).</p>
+<h3 id="ladder">The fourth hyperoperation</h3><p>The rank-zero operation is the successor \(b\mapsto b+1\), the step used in counting. Addition, multiplication and exponentiation have ranks one, two and three. Here \(a,b\) are the two integer operands. All four binary operations fit the same recursion on positive integer bases. <a href="#ref-knuth">Knuth</a></p>
+\[H_0(a,b)=b+1,\qquad H_r(a,b+1)=H_{r-1}\!\left(a,H_r(a,b)\right)\quad(r\ge1).\]
+<p>The starting values are \(H_1(a,0)=a\), \(H_2(a,0)=0\), and \(H_r(a,0)=1\) for \(r\ge3\). In particular \(T(n)=H_4(a,n)\).</p>
+<table class="ladder"><thead><tr><th>Rank</th><th>Operation</th><th>Rule</th><th>At \(a=3,\ b=2\)</th></tr></thead><tbody>
+<tr><td>0</td><td>Successor</td><td>\(b+1\)</td><td>\(3\)</td></tr>
+<tr><td>1</td><td>Addition</td><td>\(a+b\)</td><td>\(5\)</td></tr>
+<tr><td>2</td><td>Multiplication</td><td>\(ab\)</td><td>\(6\)</td></tr>
+<tr><td>3</td><td>Exponentiation</td><td>\(a^b\)</td><td>\(9\)</td></tr>
+<tr><td>4</td><td>Tetration</td><td>\(a\uparrow\uparrow b\)</td><td>\(27\)</td></tr></tbody></table>
+<h3>From integer towers to complex heights</h3><p>Write \(n\) for integer height, \(h\) for real height and \(z\) for complex height. At base \(e\), Kneser’s extension assigns a value \(w=T(z)\) to each height on its chosen branch. A horizontal step of length one sends \(w\) to \(e^w\).</p>
+<figure class="recurrence-step" id="recurrence-step" aria-labelledby="recurrence-title">
+<header><h4 id="recurrence-title">One step at base <i>e</i></h4>
+<label>Starting height \(z\)
+<select data-step="start"><option value="-1,0">−1</option><option value="0,0">0</option><option value="1,0">1</option><option value="0,1">i</option><option value="1,1" selected>1 + i</option><option value="1,-1">1 − i</option></select></label></header>
+<figcaption>Move along the segment from \(z\) to \(z+1\). Its image starts at \(w=T(z)\) and ends at \(e^w\). The filled dots track the same fractional step \(t\).</figcaption>
+<div class="step-planes">
+<div><h5>Height plane <span>\(z+t\)</span></h5><svg data-step="height" viewBox="0 0 280 154" role="img" aria-label="Horizontal unit step in the complex height plane"></svg><p data-step="height-ends"></p></div>
+<div><h5>Value plane <span>\(T(z+t)\)</span></h5><svg data-step="value" viewBox="0 0 280 154" role="img" aria-label="Image of the step under base-e Kneser tetration"></svg><p data-step="value-ends"></p></div>
+</div>
+<div class="step-track"><label for="recurrence-t">Position \(t\)</label><input type="range" id="recurrence-t" min="0" max="1" step="0.01" value="0.5"><output for="recurrence-t" data-step="t">0.50</output></div>
+<div class="step-footer"><span data-step="reading"></span><a href="index.html#explorer" data-step="inspect">Pin this height in the explorer</a></div>
+<noscript><p>At \(z=0\), the segment runs from 0 to 1 and its image runs from 1 to \(e\). Enable JavaScript to track the other starting heights.</p></noscript>
+</figure>
+<table><thead><tr><th>Height</th><th>Value</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>\(-2\)</td><td>Logarithmic branch point</td><td>The real limit from the right is \(-\infty\).</td></tr>
+<tr><td>\(-1\)</td><td>\(0\)</td><td>One backward logarithm from \(1\).</td></tr>
+<tr><td>\(0,1,2\)</td><td>\(1,e,e^e\)</td><td>Three successive points on the same orbit.</td></tr>
+<tr><td>\(3\)</td><td>\(e^{e^e}\approx3{,}814{,}279.105\)</td><td>Three exponential steps starting from 1.</td></tr></tbody></table>
+<p>At integer heights, the recurrence alone determines the tower. Each fixed height therefore gives a function of the base, as the <a href="index.html#tower-plane">integer-tower map</a> illustrates. To vary the height continuously one must also choose an extension.</p></section>

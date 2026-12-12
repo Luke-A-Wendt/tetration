@@ -1,0 +1,26 @@
+<section id="inverses">
+<h2>Inverting the height or the base</h2>
+<p>Given a tower value \(u\), either the height or the base can be unknown. At real base \(a\), the super-logarithm solves \(a\uparrow\uparrow h=u\) for the height \(h\) on a chosen extension. A super-root solves the same equation for the base \(a\) at a fixed height.</p>
+<h3 id="super-logarithm">Finding the height with a super-logarithm</h3>
+<p>On a one-to-one branch the <strong>super-logarithm</strong> returns the height of its input. It is the inverse function \(T^{-1}\). One exponential step adds one to that height. Thus \(T^{-1}\) is a normalized <em>Abel coordinate</em> for the exponential step.</p>
+\[\operatorname{slog}_a(u)=T^{-1}(u),\qquad T^{-1}(a^u)=T^{-1}(u)+1,\qquad T^{-1}(1)=0.\]
+<p>The identities use matching sheets of the forward map and its inverse. The constant extension at \(a=1\) has no inverse height coordinate. Kneser’s base-\(e\) function increases from \(-\infty\) to \(+\infty\) on the real height interval \((-2,\infty)\). Its real inverse therefore takes every real input. For example, \(T^{-1}(0)=-1\), \(T^{-1}(e)=1\), and \(T^{-1}(e^e)=2\). <a href="#ref-kouznetsov">Kouznetsov (2009)</a></p>
+<h3 id="super-root">Finding the base with a super-root</h3>
+<p>A <strong>square super-root</strong> of \(u\) is a solution \(a\) of \(a^a=u\), the inverse-base problem at height two. For positive real bases, set \(v=\log a\). Then \(v e^v=\log u\). With \(W_k\) denoting a branch of the Lambert function, the corresponding solution is</p>
+\[a=\exp\!\bigl(W_k(\log u)\bigr).\]
+<p>For \(u\ge e^{-1/e}\) the principal real solution is \(\operatorname{ssqrt}(u)=\exp(W_0(\log u))\).</p><p>The derivative of \(a^a\) is \(a^a(1+\log a)\). The minimum of the function \(a^a\) on \(a&gt;0\) is \(m=e^{-1/e}\approx0.692201\), attained at \(a=1/e\). At the open endpoint, \(\lim_{a\downarrow0}a^a=1\). <a href="#ref-lambert">Corless et al. (1996)</a>.</p>
+<table><thead><tr><th>Positive target \(u\)</th><th>Positive real bases</th></tr></thead><tbody>
+<tr><td>\(0&lt;u&lt;m\)</td><td>None</td></tr>
+<tr><td>\(u=m\)</td><td>One. The two real branches meet at \(a=1/e\).</td></tr>
+<tr><td>\(m&lt;u&lt;1\)</td><td>Two. \(W_{-1}\) gives \(0&lt;a&lt;1/e\), and \(W_0\) gives \(1/e&lt;a&lt;1\).</td></tr>
+<tr><td>\(u\ge 1\)</td><td>One, from \(W_0\). The target \(u=1\) gives \(a=1\).</td></tr>
+</tbody></table>
+<p><strong>Example.</strong> Both \(a=1/4\) and \(a=1/2\) reach the same height-two target, since \((1/4)^{1/4}=(1/2)^{1/2}=1/\sqrt{2}\). At height three the inverse-base equation becomes \(a^{(a^a)}=u\). For \(u&gt;1\), its unique solution with \(a&gt;1\) can be bracketed and found by bisection because the tower increases continuously from 1 to infinity on that interval.</p>
+<h3 id="complex-super-root">The square super-root in the complex plane</h3>
+<p>With the principal-base convention \(k=\operatorname{Log}\lambda\), the height-two value is \(u=\exp(k e^k)\). To invert it at \(u\ne0\), allow all logarithms of the <em>target</em>. The base logarithm must still belong to the prescribed principal strip.</p>
+\[
+ k=W_j\!\left(\operatorname{Log}u+2\pi i m\right),\qquad
+ -\pi&lt;\Im k\le\pi,\qquad \lambda=e^k,\qquad j,m\in\mathbb Z .
+\]
+<p>Every finite candidate in this strip gives a solution, since \(k e^k\) exponentiates to \(u\). Every allowed base gives such a candidate by taking its principal logarithm. For example, \(k=i\pi/2\) gives \(\lambda=i\) and \(u=e^{-\pi/2}\). This complex base reaches a positive target below the positive-real minimum. <a href="#ref-logpowers">NIST, logarithms and powers</a> · <a href="#ref-lambert">Corless et al.</a></p>
+</section>

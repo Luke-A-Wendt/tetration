@@ -1,0 +1,56 @@
+<section id="construction">
+<h2>Inside Kneser’s construction</h2>
+<p>Kneser constructs the inverse coordinate first. Write \(A=T^{-1}\) on a one-to-one chart. A local linearization turns \(w\mapsto e^w\) into translation in height. A conformal map then places the real values of \(w\) at real heights while preserving the unit step. Kneser’s 1950 paper carries out both parts to obtain a real-analytic half-iterate of the exponential. <a href="#ref-kneser">Kneser</a> · <a href="#ref-abel">Trappmann &amp; Kouznetsov, §4</a></p>
+
+<h3>Linearize near the upper fixed point</h3>
+<p>Let \(f(w)=e^w\) and \(g(w)=\operatorname{Log} w\) on the open upper half-plane. The latter maps that half-plane into itself. Its interior fixed point is \(L\approx0.3181315052+1.3372357014i\), and \(g'(L)=1/L\) has modulus less than one. Successive logarithms therefore draw nearby points toward \(L\). The normalized Koenigs coordinate rescales the displacement after each logarithm.</p>
+\[
+\chi(w)=\lim_{n\to\infty}L^n\bigl(g^{\circ n}(w)-L\bigr),\qquad
+\chi(L)=0,\qquad \chi'(L)=1.
+\]
+<p>Koenigs’ linearization theorem gives locally uniform convergence near \(L\). Shifting the index gives \(\chi(g(w))=\chi(w)/L\). For the corresponding inverse branch this says \(\chi(f(w))=L\chi(w)\). Iterated principal logarithms converge to \(L\) throughout the open upper half-plane. Thus any point of the open upper half-plane can be brought into the local chart, and \(\chi(w)=L^n\chi(g^{\circ n}(w))\) continues the coordinate back to that point. The forward identity applies wherever the two chosen charts match. In particular, \(\operatorname{Log}(e^w)=w\) holds for \(-\pi&lt;\Im w&lt;\pi\). <a href="#ref-kneser">Kneser</a> · <a href="#ref-abel">Trappmann &amp; Kouznetsov, §4</a></p>
+
+<h3>Choose one step and take its logarithm</h3>
+<p>Draw the chord \(\ell(t)=\Re L+it\Im L\) for \(-1&lt;t&lt;1\). Exponentiating the chord gives an arc of the circle \(|w|=|L|\). Together they bound the initial region \(H=\{w:\Re w\ge\Re L,\ |w|\le |L|\}\setminus\{L,L^*\}\), where \(L^*=\overline L\).</p>
+<figure class="kneser-region" id="kneser-region">
+<div class="kr-body">
+<svg class="kr-diagram" viewBox="25 0 235 284" role="img" aria-labelledby="kr-title kr-desc">
+<title id="kr-title">One exponential step on the boundary of the initial region</title><desc id="kr-desc">The chord and the circular arc share the fixed endpoints L and L*. An open marker on the chord and a filled marker on the arc represent one exponential step.</desc>
+<path d="M 117.0412 28.3350 A 116.8373 116.8373 0 0 1 117.0412 255.6650 Z" fill="#202020"/>
+<g stroke="#656565" stroke-width="1"><path d="M 35 142 H 249 M 90 257 V 15"/><path d="M 175 139 V 145 M 87 57 H 93 M 87 227 H 93"/></g>
+<g><text x="79" y="157">0</text><text x="172" y="158">1</text><text x="75" y="61">1</text><text x="65" y="230">−1</text><text x="224" y="134">Re w</text><text x="52" y="19">Im w</text></g>
+<path d="M 117.0412 28.3350 V 255.6650" stroke="#eee" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<path d="M 117.0412 28.3350 A 116.8373 116.8373 0 0 1 117.0412 255.6650" stroke="#fff" stroke-width="1.8" fill="none"/>
+<line data-region-pair x1="117.041" y1="85.167" x2="181.680" y2="69.572" stroke="#aaa" stroke-width="1"/>
+<g fill="#000" stroke="#ccc"><circle cx="117.041" cy="28.335" r="3"/><circle cx="117.041" cy="255.665" r="3"/></g>
+<text class="kr-label" x="126" y="24">L</text><text class="kr-label" x="126" y="268">L*</text>
+<circle data-region-chord cx="117.041" cy="85.167" r="4" fill="#000" stroke="#fff" stroke-width="2"/>
+<circle data-region-arc cx="181.680" cy="69.572" r="4" fill="#fff"/>
+</svg>
+<div class="kr-controls">
+<label for="kr-slider">Position on the chord</label><input id="kr-slider" type="range" min="-1" max="1" step="0.01" value="0.5">
+<dl class="kr-data"><dt>\(t\)</dt><dd data-region-t>0.5</dd><dt>\(w=\ell(t)\)</dt><dd data-region-w>0.318 + 0.669i</dd><dt>\(e^w\)</dt><dd data-region-ew>1.079 + 0.852i</dd></dl>
+</div></div>
+<figcaption>One step in the value plane. The open point follows the chord, and its image follows the circular arc. At either endpoint the points coincide because \(e^L=L\) and \(e^{L^*}=L^*\). The initial region omits the two endpoints.</figcaption>
+</figure>
+<p>Work first on its upper half, with \(L\) at the end and the exceptional boundary point \(1\) handled by continuation later. On this piece and matching neighboring charts, the construction permits a continuous analytic determination of \(\log\chi\). Define</p>
+\[ \beta(w)=\frac{\log\chi(w)}{\operatorname{Log} L},\qquad \operatorname{Log} L=L. \]
+<p>Choose the continuation on corresponding sides so that \(\log\chi(e^w)-\log\chi(w)=\operatorname{Log}L\). Consequently \(\beta(e^w)=\beta(w)+1\). An independent principal logarithm at each point can introduce jumps of \(2\pi i\). The real boundary generally has nonreal \(\beta\) coordinates. Its shape determines the final conformal change of variable. <a href="#ref-abel">Trappmann &amp; Kouznetsov, Eq. (10) and §4</a></p>
+
+<h3>Uniformize the periodic domain</h3>
+<p>Glue the upper height charts \(\beta(H_+)+k\), \(k\in\mathbb Z\), along the corresponding sides. Write \(P\) for the resulting open periodic domain. Its translation \(\tau(s)=s+1\) is a conformal automorphism. Kneser shows that \(P\) is simply connected and proper, and that this translation becomes a <em>parabolic</em> disk automorphism under a Riemann map \(r:P\to\mathbb D\). Parabolic means that \(r\circ\tau\circ r^{-1}\) has a single fixed point on the boundary circle. A disk automorphism with two boundary fixed points would give a different conjugacy class, so this part uses the geometry of the translated charts. <a href="#ref-kneser">Kneser</a> · <a href="#ref-abel">Trappmann &amp; Kouznetsov, §4</a></p>
+<p>A Möbius map \(m\) takes the disk onto the upper half-plane and the parabolic fixed point to infinity. With the orientation from Kneser’s upper chart and a positive rescaling, the conjugated automorphism is \(z\mapsto z+1\). Hence \(R=m\circ r\) is a conformal bijection satisfying</p>
+\[ R(s+1)=R(s)+1,\qquad A_+(w)=R(\beta(w)),\qquad A_+(e^w)=A_+(w)+1. \]
+<p>The same step has a useful quotient interpretation. Put \(q(s)=e^{2\pi i s}\), which identifies exactly the translates \(s+k\). The map \(R\) descends to a conformal map \(Q:q(P)\to\mathbb D\setminus\{0\}\) defined by \(Q(q(s))=q(R(s))\). This definition is independent of the representative \(s\). Conversely, a compatible analytic lift of \(Q(q(s))\) through \(q\) recovers \(R\).</p>
+\[ R(s)=\frac{1}{2\pi i}\log\bigl(Q(e^{2\pi i s})\bigr). \]
+<p>The logarithm here is continued on \(P\) from a chosen initial value. Going once around the quotient raises the lifted coordinate by one. Thus a periodic correction \(R(s)-s\) can change the shape of the boundary while leaving the Abel equation intact. <a href="#ref-kneser">Kneser</a> · <a href="#ref-abel">Trappmann &amp; Kouznetsov, §4</a></p>
+
+<h3>Reflect, normalize and invert</h3>
+<p>The boundary corresponding to real input now maps to the real axis. Kneser’s boundary analysis extends \(A_+\) across its real intervals, including through \(w=1\). Schwarz reflection gives the lower chart by \(A(\bar w)=\overline{A(w)}\), whose distinguished endpoint is \(L^*=\bar L\). Real translation is the remaining additive freedom. Subtract \(A(1)\) to make the value at \(1\) zero. The Abel equation propagates this strictly increasing real coordinate by \(A(e^x)=A(x)+1\) and \(A(x)=A(e^x)-1\). At the integer tower values its heights are all the nonnegative integers, so it is unbounded above. Its real range is \((-2,\infty)\). In particular, \(A(0)=-1\), and \(x\to-\infty\) gives \(A(x)\to A(0)-1=-2\). <a href="#ref-kneser">Kneser</a> · <a href="#ref-abel">Trappmann &amp; Kouznetsov, §§3–4</a></p>
+<p>Invert \(A\) on its real range and on each compatible complex chart. From \(A(1)=0\) and Abel’s equation one gets \(T(0)=1\) and \(T(z+1)=e^{T(z)}\). Exponentials and the corresponding logarithm branches continue this inverse to \(\mathbb C\setminus(-\infty,-2]\). The real inverse is single-valued on its full real range. Complex inversion uses univalent charts. The two height limits are \(L\) for \(\Im z\to+\infty\) and \(L^*\) for \(\Im z\to-\infty\) at fixed real part. These vertical limits concern complex height. Integer heights on the positive real axis grow without bound. <a href="#ref-kouznetsov">Kouznetsov, §2</a> · <a href="#ref-paulsen">Paulsen &amp; Cowgill</a></p>
+
+<h3>Where uniqueness enters</h3>
+<p>On the initial region \(H\), Trappmann and Kouznetsov require a holomorphic, injective Abel coordinate satisfying</p>
+\[A(1)=0,\qquad \bigcup_{j\in\mathbb Z}\bigl(A(H)+j\bigr)=\mathbb C.\]
+<p>Kneser’s coordinate satisfies this criterion. If two coordinates satisfied it, the coverage condition would extend their change of variables and its inverse by integer translates to the whole complex plane. The change of coordinates must be affine, and the fixed unit step and origin force the identity. In the numerical construction, the two vertical limits supply boundary data and Cauchy’s formula computes a self-consistent strip. An accurate residual tests a calculation. The geometric theorem establishes uniqueness. <a href="#ref-abel">Trappmann &amp; Kouznetsov, Theorems 1 and 5</a> · <a href="#ref-kouznetsov">Kouznetsov, §§4–6</a></p>
+</section>

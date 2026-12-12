@@ -1,0 +1,12 @@
+<section id="calculus">
+<h2>Reading the grid with complex calculus</h2>
+<p>Kneser’s base-\(e\) branch is holomorphic on \(D=\mathbb C\setminus(-\infty,-2]\). Near a regular point \(z\), a tiny displacement \(d\) maps to \(T'(z)d+O(d^2)\). Thus a tiny circle stays circular to first order, two grid lines keep their crossing angle, and a cell’s area scales by \(|T'(z)|^2\), wherever \(T'(z)\ne0\). Differentiating the height equation gives an exact relationship between neighboring strips.</p>
+\[T'(z+1)=T(z+1)T'(z),\qquad
+T'(z+n)=T'(z)\prod_{j=1}^{n}T(z+j)\quad(n\ge1).\]
+<p>A move one unit to the right multiplies the local magnification by the magnitude of the new output and adds its argument to the local rotation. In the polar grid, the hub maps from \(0\) to \(1\). Since \(T'(0)\approx1.09176735126\) is positive real, a ring of small input radius \(r\) maps to within \(O(r^2)\) of a circle of radius \(T'(0)r\), centered at \(1\). The linear term introduces zero rotation. <a href="#ref-kouznetsov">Kouznetsov, Table 2</a></p>
+<h3 id="zeros-and-poles">One simple zero and no poles</h3>
+<p>On the real interval \((-2,\infty)\), \(T\) is strictly increasing. The normalization gives \(e^{T(-1)}=1\), so its only real zero is \(-1\). At every nonreal height \(z\), its predecessor \(z-1\) also lies in \(D\). Hence \(T(z)=e^{T(z-1)}\ne0\). The derivative identity gives \(T'(-1)=T'(0)&gt;0\), so the zero is simple. On a Cartesian contour plot it is the unique intersection of the two zero-level curves. <a href="#ref-kouznetsov">Kouznetsov, §§2–4</a></p>
+<p>Holomorphy excludes poles throughout \(D\). At its boundary, taking a logarithm of the simple zero gives</p>
+\[T(-2+\zeta)=\operatorname{Log}\zeta+\ln T'(-1)+O(\zeta).\]
+<p>Thus the real vertical asymptote at \(-2\) comes from a <a href="#height-branch-point">logarithmic branch point</a>. Its distance from zero is exactly 2, the radius of the Maclaurin series. On smaller circles <a href="#cauchy-strip">Cauchy’s formula</a> recovers values and derivatives from the boundary data.</p>
+</section>

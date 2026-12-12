@@ -1,0 +1,28 @@
+<section id="infinity">
+<h2>When a power tower converges</h2>
+<h3 id="base-convergence">The two real endpoints</h3>
+<p>At integer height \(n\), write \(w_n=T(n)\) for the tower of a positive real base \(a\). Start with \(w_0=1\) and set \(w_{n+1}=a^{w_n}\). The infinite tower means the limit of this sequence, when it exists. A finite limit \(q\) must satisfy \(a^q=q\). For \(a\ne1\) the limiting value on the convergence interval is \(q=-W_0(-\ln a)/\ln a\), where the principal Lambert function solves \(W(s)e^{W(s)}=s\). At \(a=1\) every term is 1. <a href="#ref-towers">Toledo</a> · <a href="#ref-lambert">Corless et al.</a></p>
+<p>For the seed \(w_0=1\), the real tower converges to a finite limit exactly on</p>
+\[e^{-e}\le a\le e^{1/e}\qquad (0.065988\ldots\le a\le1.444668\ldots).\]
+<table><thead><tr><th>Positive real base</th><th>Behavior from the starting value 1</th></tr></thead><tbody>
+<tr><td>\(0&lt;a&lt;e^{-e}\)</td><td>Even and odd heights tend to different values. The limiting pair satisfies \(u=a^v,\ v=a^u\).</td></tr>
+<tr><td>\(a=e^{-e}\)</td><td>The alternating heights converge to \(1/e\).</td></tr>
+<tr><td>\(e^{-e}&lt;a&lt;1\)</td><td>The heights alternate about their attracting fixed point and converge.</td></tr>
+<tr><td>\(a=1\)</td><td>Every tower equals 1.</td></tr>
+<tr><td>\(1&lt;a&lt;e^{1/e}\)</td><td>The heights increase to the smaller of the two positive fixed points.</td></tr>
+<tr><td>\(a=e^{1/e}\)</td><td>The heights increase to \(e\).</td></tr>
+<tr><td>\(a&gt;e^{1/e}\)</td><td>The tower grows without bound. This includes the base \(e\) used in the reference plates.</td></tr>
+</tbody></table>
+<div id="integer-limit-trace"></div>
+<p>At a positive fixed point \(q\), the base is \(a=q^{1/q}\) and the derivative of \(w\mapsto a^w\) is \(\mu=q\ln a=\ln q\). Small errors shrink when \(|\ln q|&lt;1\). At the borderline values \(q=1/e\) and \(q=e\) the multiplier is respectively \(-1\) and \(+1\). The linear test alone is inconclusive there, and both endpoints are included in the convergence theorem. For example, \(2\) and \(4\) both solve \((\sqrt2)^q=q\). Iteration from \(1\) selects \(2\), whose multiplier is \(\ln2&lt;1\). <a href="#ref-towers">Toledo</a> · <a href="#ref-euler">Euler</a></p>
+<p>Both endpoints converge slowly from the prescribed seed. To see what replaces the linear contraction, put \(v=(w-q)/q\). One step is \(g(v)=e^{\mu v}-1\). At the upper endpoint, \(q=e\) and \(g(v)=v+v^2/2+O(v^3)\). The negative displacements of the real orbit approach zero. At the lower endpoint, \(q=1/e\) and \(\mu=-1\). Two steps give \(g(g(v))=v-v^3/6+O(v^4)\), drawing both sides toward zero. These expansions give the rates of convergence from 1. At the upper endpoint the increment of \(1/v_n\) tends to \(-1/2\), so \(v_n\sim-2/n\). At the lower endpoint the increment of \(1/v_{2m}^2\) over two steps tends to \(1/3\), so \(v_{2m}\sim\sqrt{3/m}\) and \(v_{2m+1}\sim-\sqrt{3/m}\). <a href="#ref-towers">Toledo, Theorem 8</a> · <a href="#ref-critical">Trappmann and Kouznetsov</a></p>
+
+<h3 id="complex-tower-limits">The attraction boundary in the base plane</h3>
+<p>For a nonzero complex base choose \(k=\operatorname{Log}\lambda\), with \(-\pi&lt;\arg\lambda\le\pi\). Begin with \(w_0=1\) and iterate \(w_{n+1}=e^{kw_n}\). If there is a finite limit \(q\), then \(q=e^{kq}\). Put \(\mu=kq\), the derivative of one step at the fixed point. The base and its fixed point can both be expressed in terms of this multiplier.</p>
+\[
+q=e^\mu,\qquad k=\mu e^{-\mu},\qquad \lambda=\exp(\mu e^{-\mu}).
+\]
+<p>For \(|\mu|&lt;1\), nearby displacements shrink. Baker and Rippon prove that for these parameters the orbit from \(1\) converges to \(e^\mu\). The resulting open region in the complex base plane is the interior of the Shell–Thron region. At \(|\mu|=1\), their theorem gives convergence when \(\mu\) is a root of unity, and divergence for almost every angle. The two real endpoints correspond to \(\mu=-1\) and \(+1\). More precisely, a finite limit for an orbit that never lands on a fixed point requires an attracting multiplier or a root of unity. <a href="#ref-escape-classification">Förster, Rempe and Schleicher, introduction</a> An exactly landed fixed point is another possibility. At \(\lambda=-1\), the integer orbit is \(1,-1,-1,\ldots\), even though the fixed point \(-1\) is repelling. <a href="#ref-baker">Baker and Rippon, Theorem 1</a></p>
+<p id="base-plane-plate">In the <a href="index.html#height-map">interactive base plane</a>, shading marks the attracting region and diamonds mark its two real endpoints. Select a base to see the corresponding height contours.</p>
+<p>At \(\lambda=i\) the orbit spirals toward \(q\approx0.438283+0.360592i\), with \(|kq|\approx0.891514\). An apparent pause in a finite orbit supplies only numerical evidence of convergence.</p>
+</section>

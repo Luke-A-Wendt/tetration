@@ -1,0 +1,22 @@
+.base-field-view {min-width:0;color:#eee;font:normal .91rem/1.45 system-ui,sans-serif;color-scheme:dark}
+.base-field-view * {box-sizing:border-box}
+.base-field-view [hidden] {display:none!important}
+.base-field-view h3 {margin:0 0 6px;font:600 1rem/1.35 system-ui,sans-serif;color:#fff}
+.bfv-description,.bfv-hint,.bfv-status {margin:0 0 8px;color:#c7c7c7;font-size:.82rem}
+.bfv-stage {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bfv-stage.bfv-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.bfv-stage canvas {display:block;width:100%;height:clamp(300px,44vw,550px);touch-action:none;background:#000;cursor:crosshair}
+.bfv-stage.bfv-pair canvas {height:clamp(280px,32vw,410px)}
+.bfv-stage canvas:focus-visible,.bfv-tools :focus-visible,.bfv-settings :focus-visible {outline:2px solid white;outline-offset:2px}
+.bfv-legend {margin:8px 0;font-size:.8rem;color:#ddd}
+.bfv-read {font: .86rem/1.55 ui-monospace,monospace;border-block:1px solid #404040;padding:6px 0;margin:0 0 8px;overflow-wrap:anywhere}
+.bfv-tools,.bfv-options {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bfv-tools {margin:8px 0}
+.bfv-mask-toggle {display:inline-flex;align-items:center;gap:.45em;min-height:34px;cursor:pointer;font-size:.85rem}
+.bfv-mask-toggle input {accent-color:white;inline-size:1em;block-size:1em;margin:0}
+.bfv-tools button,.bfv-options select {border:1px solid #666;border-radius:4px;background:#0b0b0b;color:#fff;padding:4px 9px;min-width:34px;min-height:34px;font:inherit;cursor:pointer}
+.bfv-settings summary {cursor:pointer;font-size:.83rem;width:fit-content;padding:5px 0}
+.bfv-options label {display:grid;gap:2px;font-size:.8rem}
+.bfv-status {margin:6px 0;min-height:1.45em;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.bfv-status{min-height:2.9em}}
+@media(max-width:560px){.bfv-stage.bfv-pair {grid-template-columns:1fr}.bfv-stage.bfv-pair canvas {height:245px}.bfv-tools button,.bfv-options select{min-height:40px}}

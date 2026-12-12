@@ -1,0 +1,92 @@
+<section id="algorithms">
+<h2>Computing complex tetration</h2>
+<p>The base-\(e\) recurrence propagates values horizontally. Repeated shifts from \(0\) therefore never reach \(i\). Kouznetsov recovers the imaginary axis by solving a single coupled integral equation, with the two fixed points supplying the boundary behavior. Once a strip one unit wide is known, the recurrence supplies the rest of the map. The browser takes a faster route for each pixel, using published expansions of the same branch. <a href="#ref-kouznetsov">Cauchy method</a> · <a href="#ref-series">Series method</a></p>
+
+<h3 id="cauchy-strip">A rectangle with two unknown sides determined by one line</h3>
+<p>Work initially with a horizontally shifted solution \(F\), and write \(E(t)=F(it)\). On the right wall of the rectangle \(-1\le\Re z\le1,\ |\Im z|\le H\), the recurrence gives \(F(1+it)=\exp E(t)\). On the left wall, \(F(-1+it)=\operatorname{Log}E(t)\). Here \(\operatorname{Log}\) is the principal logarithm, appropriate to this backward step on the chosen branch. The strip has width two so that both wall values come from the same unknown line. Its inner strip of width one will later suffice for continuation.</p>
+<p>Orient the boundary counterclockwise. Along the right wall \(\zeta=1+it\), \(t\) runs from \(-H\) to \(H\) and \(d\zeta=i\,dt\). Along the left wall \(t\) runs in the opposite direction. The reversal of direction accounts for the minus sign in the vertical contribution to Cauchy’s formula.</p>
+\[
+F(z)=\frac{1}{2\pi}\int_{-H}^{H}
+\left(\frac{\exp E(t)}{1+it-z}
+-\frac{\operatorname{Log} E(t)}{-1+it-z}\right)\,dt
++C_H(z).
+\]
+<p>Here \(C_H\) denotes the contributions of the horizontal edges with their true boundary values. For the Kneser branch, \(F(x+it)\) approaches \(L\) as \(t\to+\infty\) and \(\overline L\) as \(t\to-\infty\) for bounded \(x\), where \(e^L=L\) and \(L\approx0.3181315052+1.3372357014i\). The finite-height solver substitutes these constants on the top and bottom edges. Integrating the Cauchy kernel exactly along each edge gives</p>
+\[
+C_H(z)\ \approx\ \frac{L\,B_+(z)+\overline L\,B_-(z)}{2\pi i},
+\]
+\[
+\begin{aligned}
+B_+(z)&=\operatorname{Log}(-1+iH-z)-\operatorname{Log}(1+iH-z),\\
+B_-(z)&=\operatorname{Log}(1-iH-z)-\operatorname{Log}(-1-iH-z).
+\end{aligned}
+\]
+<p>The top edge is traversed right to left and the bottom edge left to right. For interior \(z\), each difference uses logarithms continuous along its edge. The replacement of the horizontal boundary data is an approximation even before discretizing the vertical integral. <a href="#ref-kouznetsov">Kouznetsov, §§4–6</a></p>
+
+<h3 id="cauchy-solve">Discretization, iteration, and normalization</h3>
+<p>Scale the \(N\) Gauss–Legendre nodes and weights from \([-1,1]\) to \([-H,H]\), obtaining \(t_j\) and \(w_j\). Set \(z=it_k\) in the integral formula. These \(N\) collocation equations use the same unknowns \(E_j\approx F(it_j)\) on both sides. The quadrature rule fixes both kernel matrices for every sweep.</p>
+\[
+K_{kj}^{\pm}=\frac{w_j}{2\pi\,[\,\pm1+i(t_j-t_k)\,]}.
+\]
+<p>The reference solver takes \(H=24\) and \(N=800\). Its initial profile interpolates between the two fixed points and takes the value one at the origin.</p>
+\[
+E_j^{(0)}=\Re L+(1-\Re L)\operatorname{sech}(t_j)
+             +i\,\Im L\,\tanh(t_j).
+\]
+<pre aria-label="Pseudocode for the Cauchy strip solver"><code>Build nodes, weights, the two kernel matrices, and both cap terms.
+Initialize E at every node and cache exp(E) and Log(E).
+For up to 80 sweeps:
+    For each positive node k, from the center upward:
+        v ← sum_j [Kplus[k,j] * exp(E[j]) − Kminus[k,j] * Log(E[j])]
+            + cap(i*t[k])
+        Record |v − E[k]| before replacing E[k] with v.
+        Set the reflected node to conjugate(v).
+        Refresh both cached functions at both nodes immediately.
+    Stop if the largest update in this sweep is below 10⁻¹³.
+Report failure if the sweep limit is reached.
+Evaluate F(z) inside the rectangle with these final wall values.
+Solve Re F(δ) = 1 on [−0.45, 0.45]. Return T(z) ≈ F(z + δ).</code></pre>
+<p>The immediate replacement makes this a Gauss–Seidel iteration. Conjugate symmetry keeps \(F\) real on the real axis. The final real shift matters because \(F(z+\delta)\) satisfies the same recurrence for every real \(\delta\). Brent’s method selects the shift giving the required normalization. <a href="source/kneser_numerics.py" download>Download the reference solver</a> (Python, NumPy and SciPy). In the default run \(\delta\approx0.01977866750\). The direct Cauchy evaluation requires \(|\Re(z+\delta)|\lt1\) and \(|\Im z|\lt H\). For horizontal continuation the solver uses the narrower strip \(-\tfrac12\le\Re z\lt\tfrac12\).</p>
+
+<h3 id="browser-approximations">Three local formulas for the browser</h3>
+<p>Per-pixel quadrature would repeatedly sum hundreds of complex terms. The browser instead reflects the input into the upper half-plane, setting \(u=x+i|y|\). For \(|y|\le4.5\), it writes \(u=s+m\) with \(m=\lfloor x+\tfrac12\rfloor\), placing \(s\) in the central strip. Each polynomial is evaluated by Horner’s rule. <a href="#ref-series">Kouznetsov, §§3–5</a></p>
+<p><strong>Near the real axis, \(|y|\le1.5\).</strong> Put \(q=s/2\). The browser evaluates the small difference</p>
+\[
+D=T(s)-1\ \approx\ \operatorname{Log}(1+q)+\sum_{k=1}^{100}d_k q^k.
+\]
+<p>Removing the explicit logarithm at \(s=-2\) leaves a smoother function to expand. For example, \(d_1\approx1.1835347025\), so the formula gives \(T'(0)=(1+d_1)/2\approx1.0917673513\). For a rightward shift the starting value is \(1+D\). When a backward shift is needed it computes \(\operatorname{Log}(1+D)\) directly with a complex <code>log1p</code> routine. This preserves small increments close to the zero at \(-1\), where forming \(1+D\) first could erase significant digits.</p>
+<p><strong>Intermediate heights, \(1.5\lt|y|\le4.5\).</strong> The browser uses 50 coefficients of the Taylor series centered at \(3i\).</p>
+\[
+T(s)\ \approx\ \sum_{k=0}^{49}b_k\left(\frac{s-3i}{2}\right)^k,\qquad
+b_0\approx0.3709065890+1.3368216708i.
+\]
+<p><strong>Higher in the plane, \(|y|\gt4.5\).</strong> Set \(\epsilon=\exp(Ls+R)\) with \(R\approx1.0779614375-0.9465409639i\). Choose the smallest nonnegative integer \(m\) with \(s=u-m\) and \(\Re(Ls+R)\le-5.2\). This keeps \(|\epsilon|\) small while minimizing subsequent exponentiations. The approximation at the starting point uses five powers and the first periodic correction.</p>
+\[
+T(s)\ \approx\ L+\sum_{k=1}^{5}a_k\epsilon^k+
+         \beta\epsilon\,e^{2\pi i s},\qquad
+\beta\approx0.12233176-0.02366108i.
+\]
+<p>The leading correction has a simple explanation. Writing \(T=L+v\) gives \(v(s+1)=L(e^{v(s)}-1)=Lv(s)+O(v(s)^2)\). Because \(e^L=L\), the factor \(e^{Ls}\) acquires exactly the multiplier \(L\) under a unit shift. Matching powers in the recurrence gives \(a_1=1\) in this normalization and \(a_2=1/[2(L-1)]\). The factor \(e^{2\pi i s}\) is unchanged by the same shift.</p>
+
+<h3 id="continue-strip">Unit shifts, log magnitude, and the branch cut</h3>
+<pre aria-label="Pseudocode for the browser evaluator"><code>Check the input and mark the real cut x ≤ −2.
+Reflect a lower-half-plane input into the upper half-plane.
+Choose the starting point s, the shift count m, and its local formula.
+Compute w ≈ T(s).
+For negative m, apply the principal Log to w a total of −m times.
+For positive m, apply exp to w a total of m times.
+    For a final log-polar result, use log magnitude = Re(w)
+    and phase = Im(w) reduced modulo 2π, before exponentiating.
+Conjugate the result if the input was reflected.</code></pre>
+<p>For example, \(T(3)\approx3{,}814{,}279.10476\), so the real value of \(T(4)=e^{T(3)}\) exceeds ordinary floating-point range. Its log magnitude still equals \(T(3)\), and its phase is zero. In the other direction, \(T(-1)=0\), and taking the next logarithm produces the branch point at \(-2\). Approaching a point of the cut from above and below can give different limiting values. The explorer excludes the ray itself. At the zero, the log magnitude is \(-\infty\) and the phase is undefined.</p>
+<p>The browser accepts finite inputs with \(|\Re z|\le1024\). An intermediate overflow, or underflow to zero in the last Cartesian exponential, raises a numerical range status. Repeated exponentiation can also amplify a small upstream phase error. The code starts with a heuristic absolute uncertainty \(6\times10^{-15}\), propagates it through each exponential with local multiplier \(|e^w|\), and stops on a nonreal input if the estimate entering a further exponential exceeds \(10^{-3}\). These limits describe the evaluator and the precision of the displayed map. <a href="assets/tetration.js">Browser implementation</a></p>
+
+<h3 id="numerical-checks">What the checks measure</h3>
+<p>A strong local test evaluates both edges of the central strip directly. For 1,001 evenly spaced values of \(t\in[-4,4]\), the default Cauchy solver gave</p>
+\[
+\max_t\left|T\!\left(\tfrac12+it\right)
+       -\exp T\!\left(-\tfrac12+it\right)\right| \lt 3.8\times10^{-14}.
+\]
+<p>A recurrence test downstream of the strip feeds one computed value into the exponential that produced the other. The direct-edge test compares two independent evaluations of the same quadrature formula. A second check compares the browser evaluator with the Cauchy solver. Over 3,000 uniformly sampled points with \(-4.5\le x\le3.25\) and \(-8\le y\le8\), their largest observed scaled difference was below \(1.36\times10^{-13}\), using \(|u-v|/\max(1,|v|)\) for the browser value \(u\) and the Cauchy value \(v\). The two approaches give \(T(i)\approx0.7856963885802+0.9163026210813i\).</p>
+<p>The sweep tolerance measures the change between successive iterates. The sampling comparisons measure agreement on a finite test set. A uniform error bound on the slit plane would require additional analysis. Truncating the rectangle, approximating its cap data, discretizing the integral, and amplifying rounding errors in exponentials all affect individual values. Existence and uniqueness under additional analytic hypotheses are separate mathematical results. <a href="#ref-paulsen">Paulsen and Cowgill</a> · <a href="#ref-kouznetsov">Kouznetsov’s numerical checks</a></p>
+</section>

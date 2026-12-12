@@ -1,0 +1,25 @@
+<section id="rational-iteration">
+<h2>Rational heights and iterative roots</h2>
+<p>Write \(f^{\circ n}\) for \(n\) compositions of \(f(x)=\lambda^x\). For integers \(p\ge0\) and \(q\ge1\), applying the <a href="#iteration">fractional iteration law</a> on a common chart gives</p>
+\[
+(E_{p/q})^{\circ q}=f^{\circ p},\qquad E_{p/q}=(E_{1/q})^{\circ p},\qquad T(p/q)=E_{p/q}(1).
+\]
+<p>In particular, two half-steps give one exponential, and three two-thirds steps give two exponentials. The converse requires an extra choice. Solving a composition equation at each denominator separately can give different results for the same rational height. For example, the half-step chosen directly must agree with two quarter-steps. Recovering irrational heights by rational limits also requires continuity of the chosen family.</p>
+<p>Negative steps use the inverse on the same chart, \(E_{-t}=E_t^{-1}\). In particular \(f(E_{-1/2}(x))=E_{1/2}(x)\). Solving for the backward half-step requires a compatible inverse of \(f\).</p>
+<p>For the simpler map \(f(x)=e\,x\) on the positive real axis, the Abel coordinate \(A(x)=\ln x\) gives \(E_t(x)=e^t x\) and \(E_t(1)=e^t\). For \(f(x)=e^x\), the same proof applies with the super-logarithm as the Abel coordinate. Kneser’s 1950 paper studied precisely the half-iterate of the exponential. Its complex-analytic construction selects a particular coordinate. <a href="#ref-kneser">Kneser (1950)</a> <a href="#ref-abel">Trappmann and Kouznetsov</a> <a href="#ref-paulsen">Paulsen and Cowgill</a></p>
+<p>The <a href="#extension">periodic change of height</a> \(H\) turns \(A\) into a different Abel coordinate \(H\circ A\). Its fractional steps still satisfy the composition law at every denominator. Consistency alone therefore leaves the value at half-height undetermined.</p>
+<h3>Numerical checks at base \(e\)</h3>
+<table><thead><tr><th>Height \(t\)</th><th>Kneser value \(T(t)\)</th></tr></thead><tbody>
+<tr><td>\(1/2\)</td><td>\(1.6463542337512\)</td></tr>
+<tr><td>\(2/3\)</td><td>\(1.9329871767977\)</td></tr>
+<tr><td>\(\pi\)</td><td>\(3.714980196\times10^{10}\)</td></tr>
+<tr><td>\(22/7\)</td><td>\(4.174233705\times10^{10}\)</td></tr>
+<tr><td>\(355/113\)</td><td>\(3.715071225\times10^{10}\)</td></tr>
+</tbody></table>
+<p>Replacing \(\pi\) by \(22/7\) increases the height by only \(0.00126449\ldots\) and the tower value by about 12.36%. A candidate for \(E_{22/7}\) must satisfy \(g^{\circ7}=f^{\circ22}\). Many distinct choices of height coordinate obey this test.</p>
+<p>One way to reproduce the value at π is to evaluate the local chart at \(\pi-3\), then apply the ordinary exponential three times.</p>
+\[1.16066275778836\;\longmapsto\;3.19204812997980\;\longmapsto\;24.3382242772900\;\longmapsto\;3.714980196\times10^{10}.\]
+<p>The reference series and a separate Cauchy-quadrature computation agree at the displayed precision. Using \(355/113\) raises the value by about 0.00245%.</p>
+<p><strong>A different value at the same height.</strong> Take \(u=T^{-1}(8.9424\times10^9)\approx3.12538120016\) in the Kneser coordinate. In the <a href="#extension">periodic change of height</a>, choose \(\varepsilon=(\pi-u)/(1-\cos(2\pi u))\approx0.05503077\). Then \(H(u)=\pi\), so \(T(H^{-1}(\pi))=8.9424\times10^9\). The perturbed coordinate preserves every integer tower while changing the value at π by a factor of more than four.</p>
+<p>A <a href="#abel-polynomial-experiment">finite-degree fitting experiment</a> compares five proposed height coordinates against these values.</p>
+</section>

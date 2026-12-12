@@ -1,0 +1,19 @@
+<section id="iteration">
+<h2>Fractional iteration</h2>
+<p>To apply a fraction of an exponential step to any starting value \(u\), find its height with \(T^{-1}\), add the step \(t\), and return to the value plane with \(T\). For a fixed base \(\lambda\) and compatible inverse chart this gives</p>
+\[E_t(u)=T\!\left(T^{-1}(u)+t\right),\qquad E_0(u)=u,\qquad E_1(u)=\lambda^u.\]
+<p>Translations compose by addition, so \(E_s(E_t(u))=E_{s+t}(u)\) wherever both steps are defined. For the real Kneser branch, \(E_t(u)\) exists exactly when \(t&gt;-2-T^{-1}(u)\). Every forward step is defined on the real line. The available backward time depends on the starting value. In particular \(E_{-1}(u)=\ln u\) for \(u&gt;0\). <a href="#ref-kneser">Kneser (1950)</a></p>
+<h3 id="half-iterate">Three meanings of a square root</h3>
+<table><thead><tr><th>Object</th><th>Defining equation</th><th>Example</th></tr></thead><tbody>
+<tr><td>Ordinary square root</td><td>\(r^2=u\), \(r\ge0\)</td><td>\(\sqrt{4}=2\)</td></tr>
+<tr><td>Square super-root</td><td>\(a^a=u\)</td><td>\(3\) is the positive square super-root of \(27\).</td></tr>
+<tr><td>Compositional square root of the exponential</td><td>\(H(H(u))=e^u\)</td><td>\(H(u)=T(T^{-1}(u)+1/2)\).</td></tr>
+</tbody></table>
+<p>For the last row, \(H(1)=T(1/2)\approx1.64635423375\). Feeding that output to the same function gives \(H(1.64635423375\ldots)=e\), since two half-steps have traversed one full unit of height. <a href="#ref-paulsen">Paulsen and Cowgill (2017)</a>.</p>
+<h3 id="iteration-generator">The infinitesimal generator</h3>
+<p>Write \(A=T^{-1}\). The identity \(A(E_t(u))=A(u)+t\) gives two derivatives on any locally invertible chart.</p>
+\[\partial_u E_t(u)=\frac{A'(u)}{A'(E_t(u))},\qquad \partial_t E_t(u)=\frac{1}{A'(E_t(u))}.\]
+<p>The time derivative gives the velocity field \(v(u)=1/A'(u)=T'(A(u))\). Differentiating \(E_t(f(u))=f(E_t(u))\) at \(t=0\) shows how the exponential step transports that velocity.</p>
+\[\frac{d}{dt}E_t(u)=v(E_t(u)),\qquad v(f(u))=f'(u)\,v(u).\]
+<p>For base \(e\), this reads \(v(e^u)=e^u v(u)\). The tabulated value \(T'(0)\approx1.09176735\) is the orbit’s initial velocity at the <em>value</em> \(u=1\), whose <em>height</em> is zero. <a href="#ref-kouznetsov">Kouznetsov (2009)</a>.</p>
+</section>

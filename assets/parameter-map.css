@@ -1,0 +1,27 @@
+#parameter-contours{margin:1.7rem 0 0;padding-top:1.4rem;border-top:1px solid #555;min-width:0;color:#fff}
+#parameter-contours .pm-controls{display:flex;flex-wrap:wrap;gap:.7rem 1rem;align-items:end;margin:1rem 0}
+#parameter-contours .pm-controls label{display:grid;gap:.22rem;font:600 .87rem/1.4 system-ui,sans-serif}
+#parameter-contours select{font:400 .92rem/1.4 system-ui,sans-serif;color:#fff;background-color:#000;border:1px solid #555;border-radius:.35rem;padding:.4rem 1.6rem .4rem .55rem;min-height:2.3rem;max-width:100%}
+#parameter-contours .pm-slice{display:inline-flex;align-items:center;gap:.4rem;padding:.48rem .76rem;font:500 .85rem/1.35 system-ui,sans-serif;border:1px solid #555;background:#000;color:#fff;border-radius:.3rem}
+#parameter-contours .pm-slice i{width:1.25rem;border-top:2px dashed #555}
+#parameter-contours .pm-slice strong,#parameter-contours .pm-readout output{font-variant-numeric:tabular-nums}
+#parameter-contours .pm-figure{margin:.7rem 0;min-width:0}
+#parameter-contours canvas{display:block;background:#000;color:#fff;width:100%;height:clamp(255px,43vw,370px);border-radius:.4rem;cursor:crosshair;touch-action:pan-y}
+#parameter-contours canvas:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#parameter-contours .pm-figure figcaption,#parameter-contours .pm-status,#parameter-contours .pm-foot{font:400 .85rem/1.5 system-ui,sans-serif;color:#fff}
+#parameter-contours .pm-figure figcaption{margin:.4rem 0}
+#parameter-contours .pm-readout{background:#000;border-left:3px solid #555;padding:.55rem .8rem;display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+#parameter-contours .pm-readout span,#parameter-contours .pm-scale>span{font:600 .83rem/1.4 system-ui,sans-serif;color:#fff}
+#parameter-contours .pm-readout output{font:500 .87rem/1.55 ui-monospace,monospace;color:#fff}
+#parameter-contours .pm-scale{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .65rem;margin-top:.85rem}
+#parameter-contours .pm-scale>div{display:flex;flex-wrap:wrap;gap:.34rem}
+#parameter-contours .pm-scale button{display:inline-flex;align-items:center;gap:.35rem;border:1px solid #555;background:#000;color:#fff;font:500 .83rem/1.25 system-ui,sans-serif;min-height:1.9rem;padding:.16rem .4rem;border-radius:.3rem}
+#parameter-contours .pm-scale button:before{content:"";display:block;width:.95rem;height:.32rem;background:var(--pm-line);box-shadow:0 0 0 .5px #555;border-radius:2px}
+#parameter-contours .pm-scale button[aria-pressed=true]{background:#fff;border-color:#fff;color:#000}
+#parameter-contours .pm-scale button[aria-pressed=true]:before{background:#000}
+#parameter-contours .pm-status,#parameter-contours .pm-foot{margin:.55rem 0}
+@media(max-width:540px){#parameter-contours .pm-controls{gap:.5rem}#parameter-contours .pm-controls label:first-child{width:min(100%,17rem)}#parameter-contours .pm-readout{gap:.35rem .6rem}}
+
+#parameter-contours .pm-method{border-top:1px solid #555;margin-top:.8rem;padding-top:.55rem;font:.9rem/1.55 system-ui,sans-serif;color:#fff}
+#parameter-contours .pm-method summary{cursor:pointer;font-weight:600;color:#fff}
+#parameter-contours .pm-method p{margin:.45rem 0}

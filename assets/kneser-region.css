@@ -1,0 +1,16 @@
+.kneser-region { margin:1.25rem 0; max-width:44rem; }
+.kr-body { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:clamp(10px,2vw,28px); padding:12px clamp(10px,2vw,25px); border:1px solid #444; }
+.kr-diagram { display:block; width:100%; height:auto; background:#000; }
+.kr-diagram text { font:12px system-ui,sans-serif; fill:#c8c8c8; }
+.kr-diagram .kr-label { font:italic 15px Georgia,serif; fill:#fff; }
+.kr-controls { min-width:0; margin:0; }
+.kr-controls label { display:block; color:white; font-weight:600; }
+.kr-controls input { width:100%; margin:.6rem 0; accent-color:white; }
+.kr-data { display:grid; grid-template-columns:auto 1fr; gap:5px 12px; margin:.45rem 0 0; font-variant-numeric:tabular-nums; }
+.kr-data dt,.kr-data dd { margin:0; }
+.kr-data dd { color:#e3e3e3; }
+.kneser-region figcaption { margin:.55rem 0 0; }
+@media (max-width:550px) {
+  .kr-body { grid-template-columns:1fr; padding:10px 15px 15px; }
+  .kr-diagram { max-width:290px; margin:auto; }
+}

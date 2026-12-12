@@ -1,0 +1,8 @@
+{
+  "name": "kneser-tetration-report-builder",
+  "private": true,
+  "description": "Build-time mathematics for the static tetration report",
+  "devDependencies": {
+    "katex": "0.16.47"
+  }
+}

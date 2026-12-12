@@ -1,0 +1,10 @@
+<section id="dynamics">
+<h2>The exponential’s two nearest fixed points</h2>
+<p>On the positive real height axis, base-\(e\) tetration grows beyond every finite value. Along a vertical line in the height plane, Kneser’s extension approaches two finite limits. For fixed real \(x\),</p>
+\[\lim_{y\to+\infty}T(x+iy)=L,\qquad
+\lim_{y\to-\infty}T(x+iy)=L^*,\quad L^*=\overline L,\qquad
+L\approx0.3181315052+1.3372357014i.\]
+<p>These are <em>output</em> values for base \(e\). The height coordinate moves vertically while the base stays fixed. Taking the upper limit in the shift equation gives \(e^L=L\). All complex exponential fixed points can be written \(-W_k(-1)\) using the branches of Lambert \(W\). The pair closest to the real axis supplies these two limits. Conjugation symmetry, \(T(\bar z)=\overline{T(z)}\), explains why the two centers mirror each other. <a href="#ref-kouznetsov">Kouznetsov, §2</a> · <a href="#ref-lambert">Corless et al.</a></p>
+<p>To read the curl of a grid line, set \(T(z)=L+d\). Then one step to the right gives \(T(z+1)-L=L(e^d-1)=Ld+O(d^2)\). Near \(L\), each forward step therefore stretches the displacement by about \(1.375\) and turns it by about \(76.6^\circ\). A backward logarithm contracts by the reciprocal factor and reverses the turn. This local calculation explains how the plot can show crowding around \(L\) although \(L\) repels forward exponential iteration. <a href="#ref-kouznetsov">Kouznetsov, §§2–3</a></p>
+<p>Because the inverse step contracts near \(L\), repeated logarithms provide a convergent way to define a local coordinate. This is the starting point for <a href="#construction">Kneser’s construction</a>.</p>
+</section>

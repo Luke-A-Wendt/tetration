@@ -1,0 +1,81 @@
+/* Complex-base controls. The slider is the primary input. Its numeric
+   readout also accepts full-precision keyboard entry. */
+#explorer form.txbaseform {
+  background:#090909;border:1px solid #3c3c3c;border-radius:9px;
+  padding:13px 17px 9px;margin:0 0 9px;min-width:0;
+}
+#explorer .base-head, #explorer .coordinate-head, #explorer .base-actions {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+#explorer .base-head{min-height:30px;margin-bottom:12px}
+#explorer .base-head h3{display:flex;align-items:baseline;gap:10px;margin:0;font:600 15px/1.35 system-ui,sans-serif;letter-spacing:0}
+#explorer .base-equation{color:#bebebe;font:italic 18px/1.2 Georgia,serif;white-space:nowrap}
+#explorer .base-actions{gap:6px;min-width:0}
+#explorer .base-head select,#explorer .base-head .base-options{
+  min-height:32px;height:32px;font:500 13px/1.2 system-ui,sans-serif;
+  color:#eee;background-color:#111;border:1px solid #494949;border-radius:5px;
+}
+#explorer .base-head select{width:auto;max-width:12rem}
+#explorer .base-options{display:flex;align-items:center;gap:8px;padding:0 10px}
+#explorer .base-options::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+#explorer .base-options[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#explorer form .txbasefields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4.4vw,62px);align-items:start}
+#explorer .coordinate{min-width:0}
+#explorer .coordinate-head{margin-bottom:1px}
+#explorer .txbasefields .coordinate-name{display:inline-flex;align-items:baseline;gap:7px;font:550 14px/1.35 system-ui,sans-serif;color:#eee}
+#explorer .coordinate-name i{font:italic 15px/1 Georgia,serif;color:#b4b4b4}
+#explorer .coordinate-value{position:relative;display:grid;align-items:center;justify-items:end;height:29px;min-width:76px;width:11ch;max-width:46%}
+#explorer .coordinate-value span,#explorer .coordinate-value input[type=number]{
+  width:100%;height:100%;min-height:0;box-sizing:border-box;
+  font:12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;
+  border:1px solid #474747;border-radius:4px;background:#121212;color:#fff;padding:5px 7px;text-align:right;
+}
+#explorer .coordinate-value span{display:block;text-align:right}
+#explorer .coordinate-value input[type=number]{position:absolute;inset:0;opacity:0;-moz-appearance:textfield;appearance:textfield}
+#explorer .coordinate-value input::-webkit-inner-spin-button,#explorer .coordinate-value input::-webkit-outer-spin-button{appearance:none;margin:0}
+#explorer .coordinate-value input:focus{opacity:1}
+#explorer .coordinate-track{position:relative;margin:0;min-width:0;height:26px;display:flex;align-items:center}
+#explorer .txbasefields .coordinate-track input[type=range]{
+  --coordinate-progress:50%;-webkit-appearance:none;appearance:none;display:block;
+  background:transparent;color:#fafafa;width:100%;max-width:none;height:26px;min-height:0;
+  margin:0;padding:0;border:0;border-radius:0;cursor:pointer;
+}
+#explorer .coordinate-track input::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,#f3f3f3 var(--coordinate-progress),#555 var(--coordinate-progress))}
+#explorer .coordinate-track input::-moz-range-track{height:4px;border-radius:3px;background:#555}
+#explorer .coordinate-track input::-moz-range-progress{height:4px;border-radius:3px;background:#f3f3f3}
+#explorer .coordinate-track input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:white;border:2px solid #101010;box-shadow:0 0 0 1px white}
+#explorer .coordinate-track input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:white;border:2px solid #101010;box-shadow:0 0 0 1px white}
+#explorer .coordinate-ticks{position:absolute;left:8px;right:8px;bottom:0;height:4px;pointer-events:none}
+#explorer .coordinate-ticks i{position:absolute;height:4px;border-left:1px solid #aaa}
+#explorer .coordinate-ticks i.at-boundary{width:5px;height:5px;bottom:0;box-sizing:border-box;border:1px solid #eee;background:#0a0a0a;transform:translateX(-50%) rotate(45deg)}
+#explorer .coordinate-marks{position:relative;margin:0 8px;height:23px}
+#explorer .coordinate-marks span{position:absolute;top:3px;width:max-content;color:#ccc;font:14px/1.1 Georgia,serif;white-space:nowrap}
+#explorer .coordinate-marks sup,#explorer .coordinate-value sup{font-size:.74em}
+#explorer .coordinate-marks sub{font-size:.7em}
+#explorer .coordinate-value span:has(i){font:16px/1.1 Georgia,serif}
+#explorer #base-options-panel{border-top:1px solid #383838;margin:8px 0 0;padding:12px 0 3px}
+#explorer .base-bounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+#explorer fieldset.coordinate-bounds{padding:0;margin:0;border:0;min-width:0}
+#explorer .coordinate-bounds legend{font-size:14px;font-weight:650;color:#fff;padding:0;margin:0 0 4px}
+#explorer .coordinate-bounds>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#explorer .coordinate-bounds label,#explorer [data-branch-field]{display:grid;gap:3px;font-size:12px;color:#c4c4c4;min-width:0}
+#explorer .coordinate-bounds input{width:100%;min-width:0}
+#explorer [data-branch-field]{width:fit-content;max-width:100%;margin:12px 0 0}
+#explorer #base-options-panel p{font-size:13px;color:#ccc;margin:8px 0 0}
+#explorer .base-head select:focus-visible,#explorer .coordinate input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:640px){
+  #explorer form.txbaseform{padding:10px 13px 8px}
+  #explorer .base-head{flex-wrap:wrap;gap:7px;margin-bottom:8px}
+  #explorer .base-head h3{gap:6px;font-size:14px}
+  #explorer .base-equation{font-size:16px}
+  #explorer .base-head select{max-width:9rem}
+  #explorer form .txbasefields{grid-template-columns:1fr;gap:4px}
+  #explorer .base-bounds{grid-template-columns:1fr}
+  #explorer .coordinate-value input[type=number],#explorer .coordinate-bounds input[type=number]{font-size:16px}
+}
+
+#explorer .txlegend .txline{width:22px;height:0;border-top:1.5px solid white;display:inline-block}
+#explorer .txlegend .txline.dashed{border-top-style:dashed}
+#explorer .txlegend .txline.heavy{border-top-width:3px}
+#explorer .txread{font-size:clamp(12px,1.65vw,14px);overflow-wrap:anywhere}
+@media(max-width:640px){#explorer .txstatus{margin-left:0;flex-basis:100%}}

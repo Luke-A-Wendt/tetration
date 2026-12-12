@@ -1,0 +1,55 @@
+#real-height-curve {--rc-line: #555;--rc-green: #fff;--rc-chart: #000;--rc-mint: #fff;--rc-orange: #fff;
+  margin-block: 1rem 1.6rem;
+  min-width: 0;color: #fff;
+}
+#real-height-curve .rc-shell {border: 1px solid var(--rc-line);border-radius: 6px; overflow: hidden;background: #000}
+#real-height-curve .rc-head,
+#real-height-curve .rc-foot {display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .85rem 1.8rem; padding: .95rem 1.2rem}
+#real-height-curve .rc-head h3 {font: 500 1.43rem/1.18 Georgia,serif; letter-spacing: -.025em; margin: 0}
+#real-height-curve .rc-fields {display: flex; gap: .6rem 1rem; align-items: end; flex-wrap: wrap}
+#real-height-curve .rc-fields label {display: grid; gap: .2rem; font: 600 .84rem/1.35 system-ui,sans-serif;color: #fff}
+#real-height-curve :where(input:not([type="range"]),select,button) {background: #000;border: 1px solid #555;border-radius: 4px;
+  padding: .37rem .5rem; font: 500 .91rem/1.4 system-ui,sans-serif; min-height: 2.18rem;color: #fff;
+}
+#real-height-curve input[type="number"] {width: 7.75rem}
+#real-height-curve [data-r="base"] {width: 9rem}
+#real-height-curve button {white-space: nowrap}
+#real-height-curve .rc-stage {padding: .75rem .8rem .15rem;color: #fff;background: var(--rc-chart)}
+#real-height-curve .rc-band {display:flex; gap:.4rem 1.1rem; align-items:center; flex-wrap:wrap; padding: .16rem .6rem .13rem; font: 500 .79rem/1.45 system-ui,sans-serif;color:#fff}
+#real-height-curve .rc-band i {display:inline-block; width:1.3em; vertical-align:.22em;border-top:2.5px solid var(--rc-mint); margin-right:.35em}
+#real-height-curve .rc-band [data-r="limit-key"] i {border-top:1.5px dashed #555}
+#real-height-curve .rc-band .rc-point {width:.46em; height:.46em;border:1.5px solid white;border-radius:50%; vertical-align:.09em; margin-right:.42em}
+#real-height-curve svg {display:block;width:100%;height:auto;touch-action:pan-y}
+#real-height-curve svg text {font: 13px system-ui,sans-serif;fill:#fff}
+#real-height-curve svg .rc-grid {stroke:#444;stroke-width:1}
+#real-height-curve svg .rc-zero {stroke:#aaa;stroke-width:1}
+#real-height-curve svg .rc-tick-title {font-size:13px;fill:#fff}
+#real-height-curve .rc-foot {background:#000;align-items:center;padding-block:.7rem}
+#real-height-curve .rc-probe {display:flex;align-items:center;gap:.45rem; font:600 .88rem/1.5 system-ui,sans-serif}
+#real-height-curve .rc-probe input {width:6.75rem;font-weight:500}
+#real-height-curve output {font: 500 .91rem/1.5 ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+#real-height-curve .rc-info {padding:.6rem 1.2rem; font:.87rem/1.45 system-ui,sans-serif;color:#fff; margin:0;border-top:1px solid #555}
+#real-height-curve .rc-tools {display:flex;flex-wrap:wrap;gap:0 2rem;padding:0 1.2rem .35rem;border-top:1px solid var(--rc-line)}
+#real-height-curve .rc-tools details {flex:1 1 14rem; margin:0}
+#real-height-curve .rc-tools details[open] {flex:1 1 100%}
+#real-height-curve .rc-tools summary {cursor:pointer;padding:.65rem 0;color:var(--rc-green);font:650 .92rem/1.4 system-ui,sans-serif}
+#real-height-curve .rc-tools .rc-fields {padding-bottom:.75rem}
+#real-height-curve .rc-tools p {font:.85rem/1.45 system-ui,sans-serif;margin:0 0 .65rem;color:#fff}
+#real-height-curve button[data-r="play"] {background:#000;color:#fff;border-color:var(--rc-green);min-width:6rem}
+#real-height-curve .rc-status {color:#fff}
+#real-height-curve .rc-info:empty, #real-height-curve .rc-status:empty {display:none}
+@media(max-width:540px) {
+  #real-height-curve .rc-fields {gap:.5rem .7rem}
+  #real-height-curve .rc-head,#real-height-curve .rc-foot {padding:.8rem;gap:.7rem}
+  #real-height-curve .rc-stage {padding:.55rem .15rem .15rem}
+  #real-height-curve .rc-band {padding-left:.65rem}
+  #real-height-curve .rc-tools {padding-inline:.8rem; gap:0 .8rem}
+  #real-height-curve .rc-tools details {flex-basis:100%}
+}
+
+@media(max-width:540px){
+  #real-height-curve .rc-head{display:grid;grid-template-columns:minmax(0,1fr)}
+  #real-height-curve .rc-head .rc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+  #real-height-curve .rc-fields :is(label,input,select){min-width:0;max-width:100%}
+  #real-height-curve .rc-head .rc-fields :is(input,select){width:100%;font-size:1rem}
+}

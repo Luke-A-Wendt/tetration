@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="A power tower of three lambdas">
+
+<rect width="64" height="64" rx="6" fill="#000"/>
+<defs><path id="lambda" d="M33 656 Q95 687 143 632 Q176 597 190 535 L300 108 Q318 40 352 48 Q369 51 385 76 L402 61 Q376 -2 323 -4 Q262 -7 239 80 L179 323 L45 7 L-24 7 L158 399 L129 523 Q102 641 43 631 Z"/></defs>
+<g fill="white">
+<use href="#lambda" transform="translate(5 58) scale(.070 -.070)"/>
+<use href="#lambda" transform="translate(32 37) scale(.044 -.044)"/>
+<use href="#lambda" transform="translate(51 22) scale(.028 -.028)"/>
+</g>
+</svg>

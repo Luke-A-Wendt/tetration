@@ -1,0 +1,19 @@
+.slice-switch {border:0; padding:0; margin:0 0 14px; display:flex; flex-wrap:wrap; gap:4px;}
+.slice-switch legend {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+.slice-switch label {position:relative;min-width:0;cursor:pointer;}
+.slice-switch input {position:absolute;opacity:0;width:1px;height:1px;}
+.slice-switch span {display:block;}
+.slice-switch label > span {padding:7px 12px;border:1px solid #515151;border-radius:4px;color:#ddd;font:550 14px/1.45 system-ui,sans-serif;}
+.slice-switch label .report-math {display:inline;}
+.slice-switch input:checked + span {background:#eee;border-color:#eee;color:#080808;}
+.slice-switch input:focus-visible + span {outline:2px solid white;outline-offset:2px;}
+.field-panes {display:grid;grid-template-columns:clamp(230px,23vw,306px) minmax(0,1fr);gap:clamp(12px,1.8vw,26px);align-items:start;}
+.field-panes > div {min-width:0;}
+#height-picker {border-right:1px solid #383838;padding-right:clamp(10px,1.4vw,20px);}
+.field-tools,.field-links {display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center;}
+.field-tools {padding:5px 0 12px;margin-bottom:12px;border-bottom:1px solid #333;}
+.field-tools label,.field-tools a,.field-links button {font:550 13px/1.5 system-ui,sans-serif;}
+.field-tools select,.field-links button {color:white;border:1px solid #555;background:#080808;border-radius:4px;padding:6px 8px;min-height:34px;}
+.field-links {margin-block:12px;}
+@media(max-width:850px){.field-panes{grid-template-columns:minmax(0,1fr);}.field-panes #height-picker{border-right:none;padding:0 0 12px;border-bottom:1px solid #333;}}
+@media(max-width:440px){.slice-switch label>span{font-size:12px;padding:7px 8px;}.slice-switch{gap:4px;}}

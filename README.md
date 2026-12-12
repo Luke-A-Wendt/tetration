@@ -1,4 +1,4 @@
-# Tetration
+# [Tetration](https://luke-a-wendt.github.io/tetration/)
 
 Edition 1.40. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
 

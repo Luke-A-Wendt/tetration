@@ -36,6 +36,10 @@
   }
   chooseMode(legacy?(params.get('tmode')==='magnitude'?'modulus':params.get('tmode')||'phase'):params.get('field'));
   const web=()=>/^https?:$/.test(location.protocol);
+  function mapPath(url,view){
+    url.pathname=new URL('../'+view+'/',url).pathname;
+    url.hash='';
+  }
   function shareField(){
     if(current!=='base'||!web()||!chart||!initial||!picker)return;
     const url=new URL(location.href);
@@ -50,7 +54,7 @@
       if(v===d)url.searchParams.delete(k);else url.searchParams.set(k,String(v));
     }
     for(const key of oldKeys)url.searchParams.delete(key);
-    url.hash='base';
+    mapPath(url,'base');
     if(url.href!==location.href)history.replaceState(null,'',url);
   }
   function updateProbe(){
@@ -104,7 +108,7 @@
     if(changed){
       panels[view].querySelector('.guide-slot').append(intro);
       toggleHelp(false);
-      id('plot-guide').href='math.html#'+(view==='height'?'base-plane-plate':'tower-dynamics');
+      id('plot-guide').href='../math/#'+(view==='height'?'base-plane-plate':'tower-dynamics');
       reading.textContent=view==='height'?id('tx-mode-reading').textContent:(id('field-description')?.textContent||'');
       description.innerHTML=view==='height'?original:
         'Each point is a complex base λ. Choose an integer height <i>n</i> from 1 to 100 to compare towers of that height.';
@@ -128,7 +132,7 @@
     const url=new URL(location.href);
     for(const key of oldKeys)url.searchParams.delete(key);
     if(view!=='base')for(const key of fieldKeys)url.searchParams.delete(key);
-    url.hash=view;
+    mapPath(url,view);
     if(web()&&url.href!==location.href)history.replaceState(null,'',url);
     window.scrollTo(0,0);
   }
@@ -166,14 +170,14 @@
   function route(){
     const hash=location.hash.slice(1);
     const chapters={super:'inverses',sexp:'iteration',ssqrt:'super-root',srt:'super-roots',slog:'super-logarithm'};
-    if(Object.hasOwn(chapters,hash)){location.replace('math.html#'+chapters[hash]);return;}
-    if(['base','base-field','tower-plane'].includes(hash))select('base');
+    if(Object.hasOwn(chapters,hash)){location.replace('../math/#'+chapters[hash]);return;}
+    if((!hash&&/\/base\/(?:index\.html)?$/.test(location.pathname))||['base','base-field','tower-plane'].includes(hash))select('base');
     else if(!hash||hash==='height'||hash==='explore'){
       select('height');
-      if(web()&&hash!=='height'){
+      if(web()){
         const url=new URL(location.href);
-        url.hash='height';
-        history.replaceState(null,'',url);
+        mapPath(url,'height');
+        if(url.href!==location.href)history.replaceState(null,'',url);
       }
     }
     else if(!current)select('height');

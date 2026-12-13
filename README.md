@@ -1,14 +1,14 @@
 # Tetration Explorer
 
-Edition 1.57. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
+Edition 1.58. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
 
 ## Publish on GitHub Pages
 
-1. Extract the **contents** of the release ZIP into your repository. The top level should contain `index.html`, `math.html`, `assets/`, `source/`, and `.nojekyll`.
+1. Extract the **contents** of the release ZIP into your repository. The top level should contain `index.html`, `math.html`, `height/`, `base/`, `math/`, `assets/`, `source/`, and `.nojekyll`.
 2. Commit and push those files. In the repository’s **Settings → Pages**, choose **Deploy from a branch**, select the branch you pushed, and choose **/ (root)**.
 3. Open the Pages URL shown by GitHub when deployment completes. The site uses relative paths, including when published under a repository name.
 
-The published files need no build step. You can also open `index.html` locally or serve the same folder on another static host. Access permissions are determined by the host. [GitHub Pages publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+The published files need no build step. For local testing, serve the extracted folder over HTTP. After editing either top-level HTML file, run `python source/clean-paths.py` to regenerate the three directory pages. Access permissions are determined by the host. [GitHub Pages publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## Explore
 

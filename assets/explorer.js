@@ -183,9 +183,9 @@
     <div class="base-bounds"></div>
     <label data-branch-field>Height branch<select data-height-branch aria-label="Height branch"><option value="default">Default for this base</option><option value="alternate">Repelling alternative</option></select></label>
     <p class="txbasenote" aria-live="polite"></p>
-    <p class="txbase-range">Integer towers converge for e⁻ᵉ ≤ a ≤ exp(1/e) on the positive real axis. <a href="math.html#base-convergence" target="_blank" rel="noopener">Real convergence</a></p>
-    <p class="txbase-complex" hidden><a href="math.html#base-continuity" target="_blank" rel="noopener">Base continuity</a> · <a href="math.html#complex-base-chart" target="_blank" rel="noopener">Branch choice</a></p>
-    <p class="base-boundary-help">Slider labels mark fixed coordinates. Diamonds show where the current slice meets the <a href="math.html#complex-tower-limits" target="_blank" rel="noopener">neutral fixed-point curve</a>. Negative real bases use the principal logarithm with argument +π.</p>
+    <p class="txbase-range">Integer towers converge for e⁻ᵉ ≤ a ≤ exp(1/e) on the positive real axis. <a href="../math/#base-convergence" target="_blank" rel="noopener">Real convergence</a></p>
+    <p class="txbase-complex" hidden><a href="../math/#base-continuity" target="_blank" rel="noopener">Base continuity</a> · <a href="../math/#complex-base-chart" target="_blank" rel="noopener">Branch choice</a></p>
+    <p class="base-boundary-help">Slider labels mark fixed coordinates. Diamonds show where the current slice meets the <a href="../math/#complex-tower-limits" target="_blank" rel="noopener">neutral fixed-point curve</a>. Negative real bases use the principal logarithm with argument +π.</p>
   </div>
   <p class="txbase-error" role="alert" hidden></p>
 </form>
@@ -200,7 +200,7 @@
 <div class="bfv-tools" data-contour-tools>
   <label class="bfv-mask-toggle" title="Add closer contour levels when the visible output range is narrow"><input type="checkbox" data-ctl="autoLevels" checked> Fit levels to view</label>
   <label class="bfv-mask-toggle"><input type="checkbox" data-ctl="showMask" checked> Shade unresolved regions</label>
-  <a href="math.html#precision" target="_blank" rel="noopener" data-precision-help hidden>Why gray?</a>
+  <a href="../math/#precision" target="_blank" rel="noopener" data-precision-help hidden>Why gray?</a>
 </div>
 <details class="txsettings"><summary>Levels &amp; overlays</summary><div class="txopts">
   <label class="txfield" data-wrap="spacing">Contour interval<select data-ctl="spacing"><option value=".1" selected>0.1 · reference</option><option value=".25">0.25</option><option value=".5">0.5</option><option value="1">1</option><option value="2">2</option></select></label>

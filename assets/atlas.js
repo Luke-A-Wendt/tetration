@@ -52,7 +52,7 @@
     if(a===Math.E && b===0)url.searchParams.delete('base');else url.searchParams.set('base',alias||String(a));
     if(!alias && b!==0)url.searchParams.set('im',String(b));else url.searchParams.delete('im');
     if(alternate)url.searchParams.set('chart','alternate');else url.searchParams.delete('chart');
-    if((a!==Math.E || b!==0) && (url.hash.startsWith('#preset-') || url.hash==='#phase-growth'))url.hash='height';
+    if((a!==Math.E || b!==0) && (url.hash.startsWith('#preset-') || url.hash==='#phase-growth'))url.hash='';
     if(url.href!==location.href)history.replaceState(null,'',url);
   }
   explorer.addEventListener('tetration:base',event=>{
@@ -65,9 +65,9 @@
       shareBase(event.detail.base,event.detail.baseIm??0,!!event.detail.isAlternate);
   }
   explorer.addEventListener('tetration:base-map-commit',shareSelection);
-  const link=explorer.querySelector('a[href="math.html#base-convergence"]');
+  const link=explorer.querySelector('a[href="../math/#base-convergence"]');
   function convergenceLink(a,b){
-    if(link)link.href='math.html?'+new URLSearchParams({base:a,im:b})+'#base-convergence';
+    if(link)link.href='../math/?'+new URLSearchParams({base:a,im:b})+'#base-convergence';
   }
   explorer.addEventListener('tetration:base',e=>convergenceLink(e.detail.base,e.detail.baseIm));
   convergenceLink(Math.E,0);
@@ -80,7 +80,7 @@
     if(Number.isFinite(a)&&Number.isFinite(b)&&(a!==0||b!==0))
       window.TetrationExplorer.setComplexBase(a,b,params.get('chart')==='alternate');
   }
-  if(['#height','#explore'].includes(location.hash) && params.has('zre')){
+  if((['#height','#explore'].includes(location.hash)||(!location.hash&&location.pathname.endsWith('/height/'))) && params.has('zre')){
     const x=Number(params.get('zre')),y=Number(params.get('zim')??0);
     if(Number.isFinite(x)&&Number.isFinite(y))explorerApi.probe(x,y);
   }

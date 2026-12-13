@@ -78,7 +78,7 @@
     const value = evaluate(height.re, height.im);
     part('t').textContent = t.toFixed(2);
     const query = new URLSearchParams({zre: Number(height.re.toFixed(2)), zim: height.im});
-    part('inspect').href = 'index.html?' + query + '#height';
+    part('inspect').href = '../height/?' + query;
     if (value.status !== 'ok') { readout.textContent = 'This height lies outside the numerical chart.'; return; }
     moveHeight(height); moveValue(value);
     const reading = 'T(' + complex(height) + ') ≈ ' + complex(value);

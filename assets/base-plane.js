@@ -83,7 +83,7 @@
 
       <canvas class="bm-canvas" data-bm-canvas tabindex="0" role="group" aria-label="Complex base selector. Click, drag or use the arrow keys to move λ." aria-describedby="bm-value-${kind} bm-help-${kind}"></canvas>
       <div class="bm-foot"><output class="bm-value" aria-live="off" id="bm-value-${kind}"></output>
-      <a class="bm-attraction" href="math.html#complex-tower-limits" target="_blank" rel="noopener">Attracting region</a></div>
+      <a class="bm-attraction" href="../math/#complex-tower-limits" target="_blank" rel="noopener">Attracting region</a></div>
       <p class="bm-help" id="bm-help-${kind}"><span>Drag to set λ</span></p><p class="bm-notice" role="status"></p>`;
     const canvas=mount.querySelector('canvas'),ctx=canvas.getContext('2d');
     const value=mount.querySelector('.bm-value');

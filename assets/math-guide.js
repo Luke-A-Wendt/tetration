@@ -54,12 +54,12 @@
   plateList.append(picker,fig);
   function selectPlate() {
     const plate=plates[choices.selectedIndex];
-    img.src='assets/figures/'+plate.file+'.webp';
+    img.src='../assets/figures/'+plate.file+'.webp';
     img.alt=plate.name;
     type.textContent=plate.kind;
     caption.textContent=plate.caption;
     explore.hidden=!plate.preset;
-    if(plate.preset)explore.href='index.html#preset-'+plate.preset;
+    if(plate.preset)explore.href='../height/#preset-'+plate.preset;
     else explore.removeAttribute('href');
   }
   choices.selectedIndex=0;
@@ -69,7 +69,7 @@
   function showPlate(i) {
     const p=plates[i];
     byId('plate-title').textContent=p.name;byId('plate-caption').textContent=p.caption;
-    byId('plate-large').src='assets/figures/'+p.file+'.webp';byId('plate-large').alt=p.name;
+    byId('plate-large').src='../assets/figures/'+p.file+'.webp';byId('plate-large').alt=p.name;
     byId('plate-dialog').showModal();
   }
   const plateDialog=byId('plate-dialog');

@@ -122,11 +122,6 @@
       const X=x=>mx+(x*scale-camera.x*scale),Y=y=>my-(y*scale-camera.y*scale);
       d={l,r,t,b,scale,X,Y,a:x=>(x-mx)/scale+camera.x,im:y=>(my-y)/scale+camera.y};
       const line=(x0,y0,x1,y1)=>{ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();};
-      const ring=(x,y,radius,fill,stroke)=>{
-        if(!Number.isFinite(x+y+radius) || radius<=0)return;
-        ctx.beginPath();ctx.arc(x,y,radius,0,turn);
-        if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
-      };
       ctx.save();ctx.beginPath();ctx.rect(l,t,r-l,b-t);ctx.clip();
       ctx.beginPath();neutral.forEach(([a,im],i)=>{if(i)ctx.lineTo(X(a),Y(im));else ctx.moveTo(X(a),Y(im));});
       ctx.closePath();ctx.fillStyle='#202020';ctx.fill();ctx.strokeStyle='#c9c9c9';ctx.lineWidth=1.2;ctx.stroke();
@@ -138,10 +133,7 @@
       for(const m of landmarks){
         const x=X(m.point[0]),y=Y(m.point[1]);
         if(x<l-4||x>r+4||y<t-4||y>b+4)continue;
-        if(m.key==='lower'||m.key==='upper'){
-          ctx.beginPath();ctx.moveTo(x,y-3);ctx.lineTo(x+3,y);ctx.lineTo(x,y+3);ctx.lineTo(x-3,y);ctx.closePath();
-          ctx.fillStyle='#111';ctx.fill();ctx.strokeStyle='#eee';ctx.stroke();
-        }else ring(x,y,2.1,'#eee',null);
+        window.BaseFieldView.drawMarker(ctx,x,y);
         const sup=m.key==='lower'?'−e':m.key==='upper'?'1/e':'';
         const text=sup?'e':m.label;
         const face='italic 13px Georgia, serif', exponent='italic 10px Georgia, serif';
@@ -159,8 +151,7 @@
         ctx.lineWidth=1;
       }
       const sx=X(selected[0]),sy=Y(selected[1]);
-      ctx.lineWidth=4.4;ring(sx,sy,6,null,'#050505');ctx.lineWidth=2;ring(sx,sy,6,null,'#fff');
-      ring(sx,sy,2.2,'#fff',null);
+      window.BaseFieldView.drawMarker(ctx,sx,sy,true);
       if(pointerTarget && !same(pointerTarget,selected)){
         const x=X(pointerTarget[0]),y=Y(pointerTarget[1]);
         ctx.strokeStyle='#bbb';ctx.lineWidth=1;line(x-4,y,x+4,y);line(x,y-4,x,y+4);

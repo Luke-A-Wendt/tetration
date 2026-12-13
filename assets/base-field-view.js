@@ -31,7 +31,21 @@
   function point(s,g,x,y){
     return [g.x+g.pw/2+(x-s.cx)*g.pw/s.span,g.y+g.ph/2-(y-s.cy)*g.pw/s.span];
   }
-  const landmarks=[[Math.exp(-Math.E),'−e'],[Math.exp(1/Math.E),'1/e']];
+  const landmarks=[[Math.exp(-Math.E),'−e'],[Math.exp(1/Math.E),'1/e'],[Math.E,'']];
+  function drawMarker(ctx,x,y,selected=false){
+    if(!Number.isFinite(x+y))return;
+    ctx.save();
+    ctx.setLineDash([]);
+    if(selected){
+      ctx.beginPath();ctx.arc(x,y,6,0,TAU);
+      ctx.strokeStyle='#050505';ctx.lineWidth=4;ctx.stroke();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.7;ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(x,y,2.6,0,TAU);
+    ctx.strokeStyle='#050505';ctx.lineWidth=2.4;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fill();
+    ctx.restore();
+  }
   function drawLandmarks(ctx,g,cam){
     ctx.save();
     ctx.setLineDash([]);
@@ -42,12 +56,7 @@
     for(const [base,power] of landmarks){
       const [x,y]=point(cam,g,base,0);
       if(x<g.x||x>g.x+g.pw||y<g.y||y>g.y+g.ph)continue;
-      ctx.beginPath();
-      ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();
-
-      ctx.strokeStyle='#050505';ctx.lineWidth=3.5;ctx.stroke();
-      ctx.fillStyle='#111';ctx.fill();
-      ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.stroke();
+      drawMarker(ctx,x,y);
       const face='italic 15px Georgia, serif',sup='italic 11px Georgia, serif';
       ctx.font=face;
       const advance=ctx.measureText('e').width;
@@ -756,7 +765,7 @@
     host.innerHTML=`
       <div class="field-head"><h3>Base plane <i>λ</i></h3><div id="field-nav" class="field-nav"></div></div>
       <p class="bfv-description visually-hidden" id="field-description"></p>
-      <div class="bfv-stage"><canvas tabindex="0" aria-describedby="field-description" aria-label="Base-plane field at fixed height. Real-axis landmarks at e to the power minus e and e to the power one over e. Click to inspect a base, drag to pan, or use arrow keys and plus or minus."></canvas><canvas tabindex="0" hidden aria-label="Mapped output grid. Drag to pan, or use arrow keys and plus or minus."></canvas></div>
+      <div class="bfv-stage"><canvas tabindex="0" aria-describedby="field-description" aria-label="Base-plane field at fixed height. Real-axis landmarks at e to the power minus e, e to the power one over e, and e. Click to inspect a base, drag to pan, or use arrow keys and plus or minus."></canvas><canvas tabindex="0" hidden aria-label="Mapped output grid. Drag to pan, or use arrow keys and plus or minus."></canvas></div>
       <div class="probe-bar"><p class="bfv-read" aria-live="polite"></p></div>
       <div class="plot-key"><p class="bfv-legend"></p>
         <details class="plot-info"><summary>Details</summary>
@@ -901,8 +910,7 @@
         if(!mapped){
           drawLandmarks(ctx,g,cam);
           const [x,y]=point(cam,g,probe.re,probe.im);
-          ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.stroke();
-          ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();
+          drawMarker(ctx,x,y,true);
         }
         ctx.restore();axes(ctx,g,cam,mapped?'w':options.symbol||'λ');
       }
@@ -1207,5 +1215,5 @@
     return {setMode,setActive,setHeight,setProbe,setViewport,reset,destroy,setRadius,
       getSelection:()=>({base:{...probe},viewport:{...camera},atHome:atHome(),radius:config.radius})};
   }
-  window.BaseFieldView=Object.freeze({mount});
+  window.BaseFieldView=Object.freeze({mount,drawMarker});
 })();

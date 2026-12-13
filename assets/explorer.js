@@ -184,7 +184,7 @@
     <p class="txbasenote" aria-live="polite"></p>
     <p class="txbase-range">Integer towers converge for e⁻ᵉ ≤ a ≤ exp(1/e) on the positive real axis. <a href="../math/#base-convergence" target="_blank" rel="noopener">Real convergence</a></p>
     <p class="txbase-complex" hidden><a href="../math/#base-continuity" target="_blank" rel="noopener">Base continuity</a> · <a href="../math/#complex-base-chart" target="_blank" rel="noopener">Branch choice</a></p>
-    <p class="base-boundary-help">Slider labels mark fixed coordinates. Diamonds show where the current slice meets the <a href="../math/#complex-tower-limits" target="_blank" rel="noopener">neutral fixed-point curve</a>. Negative real bases use the principal logarithm with argument +π.</p>
+    <p class="base-boundary-help">Slider labels mark fixed coordinates. Dots show where the current slice meets the <a href="../math/#complex-tower-limits" target="_blank" rel="noopener">neutral fixed-point curve</a>. Negative real bases use the principal logarithm with argument +π.</p>
   </div>
   <p class="txbase-error" role="alert" hidden></p>
 </form>
@@ -582,8 +582,7 @@
     function marker(x,y,label,delta=1){
       const a=px(d,x),b=py(d,y);
       if(!inPanel(d,a,b))return;
-      ctx.setLineDash([]);ctx.beginPath();ctx.arc(a,b,3,0,TAU);
-      ctx.lineWidth=1.5;ctx.fillStyle="#000";ctx.fill();ctx.strokeStyle="#fff";ctx.stroke();
+      window.BaseFieldView.drawMarker(ctx,a,b);
       if(!label)return;
       ctx.font="600 11px system-ui, sans-serif";
       const width=ctx.measureText(label).width;
@@ -617,7 +616,7 @@
     let at=probe;
     if(panel===W){const w=math()?.evaluate(probe.x,probe.y);at=w?.status==="ok"?{x:w.re,y:w.im}:null;}
     if(at){const a=px(d,at.x),b=py(d,at.y);if(inPanel(d,a,b)){
-      ctx.beginPath();ctx.arc(a,b,5.6,0,TAU);ctx.strokeStyle="#000";ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle="#ffffff";ctx.lineWidth=1.7;ctx.stroke();
+      window.BaseFieldView.drawMarker(ctx,a,b,true);
     }}
     ctx.restore();
   }

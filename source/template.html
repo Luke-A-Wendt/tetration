@@ -61,9 +61,9 @@
     </button>
     <div id="rule-body" hidden>
       <div><strong>What is tetration?</strong>
-        <p>Tetration builds a tower of powers. Its height counts how many copies of the base appear. At base \(e\approx2.718\), we have \(T(-1)=0\), \(T(0)=1\) and</p>
-        <p class="tower-example">\(T(1)=e,\quad T(2)=e^e,\quad T(3)=e^{e^e}.\)</p>
-        <p>Each step puts the whole tower in the exponent of a new \(e\), so \(T(n+1)=e^{T(n)}\). At height 3 the value already exceeds 3.8 million.</p>
+        <p>Tetration builds a power tower. A tower of height <i>n</i> contains <i>n</i> copies of the base <i>λ</i>. We start with \(T(-1)=0\), \(T(0)=1\) and</p>
+        <p class="tower-example">\(T(1)=\lambda,\quad T(2)=\lambda^\lambda,\quad T(3)=\lambda^{\lambda^\lambda}.\)</p>
+        <p>Each step raises the base \(\lambda\) to the power of the previous tower, so \(T(n+1)=\lambda^{T(n)}\).</p>
         <p>Extending the height to complex numbers lets us ask for a half step \(T(1/2)\), an irrational height \(T(\pi)\), or even an imaginary height \(T(i)\).</p>
       </div>
       <div><strong>What does the map show?</strong>

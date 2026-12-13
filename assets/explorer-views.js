@@ -39,12 +39,12 @@
   function shareField(){
     if(current!=='base'||!web()||!chart||!initial||!picker)return;
     const url=new URL(location.href);
-    const {base,viewport}=chart.getSelection();
+    const {base,viewport,atHome}=chart.getSelection();
     for(const key of ['orbit','fradius','zim','zcr','zci','rlo','rhi','ilo','ihi'])url.searchParams.delete(key);
     const entries=[
       ['zre',height.re,100],['field',mode.value,'contours']
     ];
-    for(const k of ['cx','cy','span'])entries.push(['f'+k,viewport[k],initial.viewport[k]]);
+    for(const k of ['cx','cy','span'])entries.push(['f'+k,viewport[k],atHome?viewport[k]:null]);
     for(const k of ['re','im'])entries.push(['f'+k,base[k],initial.base[k]]);
     for(const [k,v,d] of entries){
       if(v===d)url.searchParams.delete(k);else url.searchParams.set(k,String(v));

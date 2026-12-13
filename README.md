@@ -1,6 +1,6 @@
 # Tetration Explorer
 
-Edition 1.54. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
+Edition 1.56. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
 
 ## Publish on GitHub Pages
 

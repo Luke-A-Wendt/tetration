@@ -6,7 +6,10 @@
   const fmt = (v,digits=6) => Number.isFinite(v) ? String(Number(v.toPrecision(digits))).replace('-','−') : String(v);
   const complex = (x,y,digits) => y===0 ? fmt(x,digits) : x===0 ? fmt(y,digits)+'i' : fmt(x,digits)+(y<0?' − ':' + ')+fmt(Math.abs(y),digits)+'i';
   const wrap = v => Math.atan2(Math.sin(v),Math.cos(v));
-  const overview = {cx:(Math.exp(-Math.E)+Math.exp(1/Math.E))/2,cy:0,span:5.8};
+  // Bounds of exp(u exp(-u)), |u|=1: x in [-.381,2.048], |y| <= 2.017.
+  function overview({pw,ph}){
+    return {cx:.8334054,cy:0,span:Math.max(3,5*pw/ph)};
+  }
   const descriptions = {
     passage:'Each point records the first height at which the tower reaches the chosen magnitude. A crossing alone does not imply divergence.',
     step:'Each point compares the last two values of its tower. A small final step need not mean convergence.',
@@ -27,6 +30,41 @@
   }
   function point(s,g,x,y){
     return [g.x+g.pw/2+(x-s.cx)*g.pw/s.span,g.y+g.ph/2-(y-s.cy)*g.pw/s.span];
+  }
+  const landmarks=[[Math.exp(-Math.E),'−e'],[Math.exp(1/Math.E),'1/e']];
+  function drawLandmarks(ctx,g,cam){
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.lineJoin='round';
+    ctx.textAlign='left';
+    ctx.textBaseline='alphabetic';
+    const boxes=[];
+    for(const [base,power] of landmarks){
+      const [x,y]=point(cam,g,base,0);
+      if(x<g.x||x>g.x+g.pw||y<g.y||y>g.y+g.ph)continue;
+      ctx.beginPath();
+      ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();
+
+      ctx.strokeStyle='#050505';ctx.lineWidth=3.5;ctx.stroke();
+      ctx.fillStyle='#111';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.3;ctx.stroke();
+      const face='italic 15px Georgia, serif',sup='italic 11px Georgia, serif';
+      ctx.font=face;
+      const advance=ctx.measureText('e').width;
+      ctx.font=sup;
+      const width=advance+ctx.measureText(power).width;
+      const left=clamp(power==='−e'?x-width-6:x+6,g.x+3,g.x+g.pw-width-3);
+      const below=y<g.y+25||(power==='1/e'&&y<g.y+g.ph-25);
+      const top=y+(below?22:-9);
+      if(boxes.some(([a,b,t])=>left<b+4&&left+width>a-4&&Math.abs(top-t)<19))continue;
+      boxes.push([left,left+width,top]);
+      ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+      ctx.font=face;ctx.strokeText('e',left,top);ctx.fillText('e',left,top);
+      if(power){
+        ctx.font=sup;ctx.strokeText(power,left+advance,top-6);ctx.fillText(power,left+advance,top-6);
+      }
+    }
+    ctx.restore();
   }
   function world(s,g,x,y){
     return [s.cx+(x-g.x-g.pw/2)*s.span/g.pw,s.cy-(y-g.y-g.ph/2)*s.span/g.pw];
@@ -703,7 +741,7 @@
   }
   window.TetrationFieldRenderer=Object.freeze({renderField,sampleStatus,stream,paletteGray});
   function mount(host,options={}){
-    const home=options.home||overview,spanLimit=1000;
+    const home={...(options.home||overview({pw:1,ph:1}))},spanLimit=1000;
     const radii=[2,4,8,16,64], isMetric=mode=>mode==='passage'||mode==='step';
     const eligible=()=>height.im===0&&Number.isInteger(height.re)&&height.re>=1&&height.re<=window.BaseField.maxIntegerHeight;
     const validMode=m=>isMetric(m)&&!eligible()?'phase':m;
@@ -718,7 +756,7 @@
     host.innerHTML=`
       <div class="field-head"><h3>Base plane <i>λ</i></h3><div id="field-nav" class="field-nav"></div></div>
       <p class="bfv-description visually-hidden" id="field-description"></p>
-      <div class="bfv-stage"><canvas tabindex="0" aria-describedby="field-description" aria-label="Base-plane field at fixed height. Click to inspect a base, drag to pan, or use arrow keys and plus or minus."></canvas><canvas tabindex="0" hidden aria-label="Mapped output grid. Drag to pan, or use arrow keys and plus or minus."></canvas></div>
+      <div class="bfv-stage"><canvas tabindex="0" aria-describedby="field-description" aria-label="Base-plane field at fixed height. Real-axis landmarks at e to the power minus e and e to the power one over e. Click to inspect a base, drag to pan, or use arrow keys and plus or minus."></canvas><canvas tabindex="0" hidden aria-label="Mapped output grid. Drag to pan, or use arrow keys and plus or minus."></canvas></div>
       <div class="probe-bar"><p class="bfv-read" aria-live="polite"></p></div>
       <div class="plot-key"><p class="bfv-legend"></p>
         <details class="plot-info"><summary>Details</summary>
@@ -861,6 +899,7 @@
           ctx.drawImage(tile,x,y,(spec.xmax-spec.xmin)*g.pw/cam.span,(spec.ymax-spec.ymin)*g.pw/cam.span);
         }
         if(!mapped){
+          drawLandmarks(ctx,g,cam);
           const [x,y]=point(cam,g,probe.re,probe.im);
           ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.stroke();
           ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();
@@ -1047,7 +1086,17 @@
       if(!view||![view.cx,view.cy,view.span].every(Number.isFinite)||view.span<=0)return;
       Object.assign(camera,{cx:view.cx,cy:view.cy,span:clamp(view.span,1e-6,spanLimit)});paint();schedule(60);
     }
+    function atHome(){
+      return camera.cx===home.cx && camera.cy===home.cy && camera.span===home.span;
+    }
+    function fitHome(){
+      if(options.home)return;
+      const follow=atHome();
+      Object.assign(home,overview(sizes(source)));
+      if(follow)Object.assign(camera,home);
+    }
     function reset(){
+      fitHome();
       Object.assign(camera,home);Object.assign(outCamera,{cx:0,cy:0,span:6});paint();schedule();
     }
     function zoom(canvas,cam,factor,x,y){
@@ -1115,7 +1164,7 @@
     el('[data-act="reset"]').addEventListener('click',reset);
     const resize=()=>{
       const box=source.getBoundingClientRect(),size=[box.width,box.height,window.devicePixelRatio||1].join();
-      if(active&&size!==lastSize&&box.width){lastSize=size;paint();schedule(80);}
+      if(active&&size!==lastSize&&box.width){lastSize=size;fitHome();paint();schedule(80);}
     };
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(resize):null;
     observer?.observe(source);window.addEventListener('resize',resize);
@@ -1154,9 +1203,9 @@
       document.removeEventListener?.('visibilitychange',visibility);window.removeEventListener('resize',resize);
       host.replaceChildren();host.classList.remove('base-field-view');cached=null;drawn=null;
     }
-    labels();if(active){inspect();schedule();}
+    labels();fitHome();if(active){inspect();schedule();}
     return {setMode,setActive,setHeight,setProbe,setViewport,reset,destroy,setRadius,
-      getSelection:()=>({base:{...probe},viewport:{...camera},radius:config.radius})};
+      getSelection:()=>({base:{...probe},viewport:{...camera},atHome:atHome(),radius:config.radius})};
   }
   window.BaseFieldView=Object.freeze({mount});
 })();

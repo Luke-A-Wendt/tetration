@@ -1,92 +1,168 @@
 <section id="algorithms">
-<h2>Computing complex tetration</h2>
-<p>The base-\(e\) recurrence propagates values horizontally. Repeated shifts from \(0\) therefore never reach \(i\). Kouznetsov recovers the imaginary axis by solving a single coupled integral equation, with the two fixed points supplying the boundary behavior. Once a strip one unit wide is known, the recurrence supplies the rest of the map. The browser takes a faster route for each pixel, using published expansions of the same branch. <a href="#ref-kouznetsov">Cauchy method</a> · <a href="#ref-series">Series method</a></p>
+<h2>Computing the Height map</h2>
+<p>Fix a nonzero base \(\lambda=a+bi\) and set \(k=\operatorname{Log}\lambda\). The browser prepares one height function for this base, then reuses it at every sample \(z=x+iy\). Integer steps alone can never take us from height \(0\) to \(i\). A <em>chart</em> supplies the extra information needed between steps, including which logarithms to take on the way back.</p>
+<pre aria-label="Evaluating the height plane"><code>Prepare the selected chart once for λ.
+For each requested height z:
+    Reject inputs outside the chart or on an excluded cut.
+    Find a nearby height s where a local formula is reliable,
+    with z = s + m for an integer m.
+    Evaluate w = T(s) with the chart’s local formula.
+    Shift m steps to z, checking the numerical range at each step.
+    Return the requested components or mark the sample unresolved.</code></pre>
+<p>For instance, at base \(e\) and \(z=2+i\) the local formula supplies \(T(i)\). Two exponentiations give \(T(2+i)\). At \(-1+i\) one principal logarithm of the same starting value suffices. At \(\lambda=1\) the <a href="#unit-base">constant map</a> needs no shifts.</p>
 
-<h3 id="cauchy-strip">A rectangle with two unknown sides determined by one line</h3>
-<p>Work initially with a horizontally shifted solution \(F\), and write \(E(t)=F(it)\). On the right wall of the rectangle \(-1\le\Re z\le1,\ |\Im z|\le H\), the recurrence gives \(F(1+it)=\exp E(t)\). On the left wall, \(F(-1+it)=\operatorname{Log}E(t)\). Here \(\operatorname{Log}\) is the principal logarithm, appropriate to this backward step on the chosen branch. The strip has width two so that both wall values come from the same unknown line. Its inner strip of width one will later suffice for continuation.</p>
-<p>Orient the boundary counterclockwise. Along the right wall \(\zeta=1+it\), \(t\) runs from \(-H\) to \(H\) and \(d\zeta=i\,dt\). Along the left wall \(t\) runs in the opposite direction. The reversal of direction accounts for the minus sign in the vertical contribution to Cauchy’s formula.</p>
+<details id="solver-tools"><summary>Three numerical operations used below</summary>
+<p><strong>Horner’s rule.</strong> To evaluate \(\sum_{j=0}^m c_j t^j\), start at \(c_m\). For \(j=m-1,\ldots,0\), multiply the running result by \(t\) and add \(c_j\). Expanding the nested expression recovers the polynomial.</p>
+<p><strong>Newton’s method.</strong> To solve \(f(t)=0\), approximate \(f(t+d)\) by \(f(t)+d f'(t)\). Setting this to zero gives the update \(t\gets t-f(t)/f'(t)\). Use a starting point near the desired root and check the residual. A vanishing derivative or a jump to a different root can defeat this method.</p>
+<p><strong>Quadrature.</strong> Approximate an integral by a weighted sum \(\sum_j\omega_j f(t_j)\). For the Gauss–Legendre rule with \(m\) points, the nodes are the roots of the degree-\(m\) Legendre polynomial on \([-1,1]\). For an interval of midpoint \(c\) and half-length \(r\), replace each node \(t\) by \(c+rt\) and each weight by \(r\) times its original value. <a href="#ref-legendre">NIST DLMF, §3.5(v)</a> The <a href="source/kneser_numerics.py">reference code</a> uses <code>roots_legendre</code>.</p>
+</details>
+
+<h3 id="chart-choice">Choosing a chart</h3>
+<p>Write \(a_-=e^{-e}\) and \(a_+=e^{1/e}\). These are the <a href="#base-convergence">real convergence endpoints</a>. The smaller intervals below are numerical choices in <a href="assets/variable-base.js">the chart selector</a>. Read the tests in order. When offered, the alternate branch uses the <a href="#repelling-chart">repelling construction</a> instead.</p>
+<pre aria-label="Default height chart selection"><code>For a positive real base a:
+    a = 1                         → constant
+    a = e                         → reference series
+    a = a₊                        → parabolic
+    a₊ − 10⁻⁷ ≤ a &lt; a₊ + 0.012     → interpolate near a₊
+    a ≤ a₋                        → upper repelling branch
+    a &lt; a₊                        → attracting
+    otherwise                     → real Cauchy strip
+
+For other bases:
+    0 &lt; a ≤ a₋ and |b| ≤ 0.12a    → upper repelling branch
+    a = a₊ and |b| ≤ 10⁻⁶         → perturb the parabolic chart
+    a₋ &lt; a ≤ a₊ and (inside or |b| &lt; 10⁻⁷)
+                                  → try the attracting chart
+    a &gt; a₊ and |arg λ| ≤ min(0.30, 0.45 ln(a/a₊))
+                                  → complex Cauchy strip
+    otherwise                     → repelling branch</code></pre>
+<p>“Inside” means the numerical <a href="#complex-tower-limits">attraction test</a>. For \(k\ne0\), solve \(t-\sin t=|\arg k|\) by bisection on \([0,\pi]\). The boundary in the \(k\)-plane has radius \(e^{-\cos t}\), so the code tests \(\ln|k|+\cos t&lt;-2\cdot10^{-13}\) with special handling near the two endpoints. If the nonreal attracting solver fails its range or normalization tests, the explorer identifies the fallback repelling chart. Changing charts can change noninteger values.</p>
+
+<h3 id="browser-approximations">The fast path at base <i>e</i></h3>
+<p>Use conjugation symmetry to work at \(u=x+i|y|\). For \(|y|\le4.5\), set \(m=\lfloor x+1/2\rfloor\) and \(s=u-m\). Thus \(-1/2\le\Re s&lt;1/2\). The browser evaluates the following series by Horner’s rule. The <a href="assets/tetration.js">coefficient arrays and evaluator</a> use rescaled versions of Kouznetsov’s formulas (25), (29) and (10), respectively. <a href="#ref-series">Kouznetsov, 2010</a></p>
+<ol>
+<li><strong>\(|y|\le1.5\).</strong> Set \(q=s/2\). Isolate the logarithmic singularity at \(-2\) and approximate the remaining analytic part.
+\[D=T(s)-1\approx\operatorname{Log}(1+q)+\sum_{j=1}^{100}d_jq^j.\]
+The first coefficient gives \(T'(0)=(1+d_1)/2\approx1.0917673513\). For \(m&lt;0\) take the first backward step as <code>log1p(D)</code>, which evaluates \(\operatorname{Log}(1+D)\) without losing a tiny displacement when adding 1.</li>
+<li><strong>\(1.5&lt;|y|\le4.5\).</strong> Expand around \(3i\).
+\[T(s)\approx\sum_{j=0}^{49} b_j\left(\frac{s-3i}{2}\right)^j,\qquad b_0\approx0.3709065890+1.3368216708i.\]</li>
+<li><strong>\(|y|&gt;4.5\).</strong> Let \(L\) be the <a href="#dynamics">upper fixed point</a> and \(R\approx1.0779614375-0.9465409639i\). Choose the least integer \(m\ge0\) such that \(s=u-m\) gives \(\Re(Ls+R)\le-5.2\). With \(\epsilon=\exp(Ls+R)\),
+\[T(s)\approx L+\sum_{j=1}^{5}a_j\epsilon^j+\beta\epsilon e^{2\pi i s},\qquad
+\beta\approx0.12233176-0.02366108i.\]
+Indeed, a unit shift multiplies \(\epsilon\) by \(e^L=L\) and preserves the periodic factor. In the nonperiodic part, substitute \(T=L+\epsilon+a_2\epsilon^2+\cdots\) in the recurrence. Equating second-order terms gives \(a_2L^2=L(a_2+1/2)\), hence \(a_2=1/[2(L-1)]\).</li>
+</ol>
+
+<h3 id="continue-strip">Restoring the requested height</h3>
+<p>Here <code>expm1(d)</code> means \(e^d-1\) evaluated accurately near zero. For a rightward step form \(p=kw\). Since \(e^p=e^{\Re p}(\cos\Im p+i\sin\Im p)\), a final <a href="#contour-numerics">log-polar result</a> can use \(\Re p\) and \(\Im p\) even when forming the Cartesian exponential would overflow. For a leftward step take a logarithm of \(w\) on the chosen sheet and divide by \(k\). These steps assume \(k\ne0\).</p>
+<pre aria-label="Continuing a strip value by unit steps"><code>While m &lt; 0:
+    If w = 0, stop at a logarithmic singularity.
+    Choose θ = arg w + 2πj on the selected sheet.
+    w ← (ln|w| + iθ)/k
+    m ← m + 1
+While m &gt; 0:
+    p ← k w
+    If m = 1 and polar output is requested, keep Re p and Im p.
+    Otherwise set w ← exp(p).
+    m ← m − 1
+If the input was reflected, conjugate w or negate its phase.</code></pre>
+<p>The reference chart uses principal logarithms and excludes the real ray \(x\le-2\). At \(z=-1\) the value is zero, so its log magnitude is \(-\infty\) and its phase is undefined. At \(z=4\) the log magnitude is \(T(3)\). The browser limits \(|x|\) to 1024 on this chart. It starts the forward error estimate at \(6\cdot10^{-15}\) and updates it to \(|e^w|(\text{error}+3\epsilon_{\rm mach})\), where \(\epsilon_{\rm mach}=2^{-52}\). On nonreal input it stops if the estimate exceeds \(10^{-3}\) before another exponential. This heuristic does not bound truncation or backward error. See <a href="#near-one">preserving small differences</a> for further safeguards.</p>
+
+<details id="linear-models"><summary>Attracting and repelling charts · one polynomial recurrence</summary>
+<p>Let \(L=e^{kL}\), \(\mu=kL\) and \(d=k(w-L)\). Then one forward step gives \(d\mapsto\mu(e^d-1)\). For a nonzero multiplier off the unit circle, write \(D(t)=t+\sum_{j\ge2}c_jt^j\) for the local displacement satisfying \(D(\mu t)=\mu(e^{D(t)}-1)\). Set \(e^{D(t)}=\sum_{j\ge0}b_jt^j\). Differentiate this last identity and compare coefficients in both identities to obtain</p>
 \[
-F(z)=\frac{1}{2\pi}\int_{-H}^{H}
-\left(\frac{\exp E(t)}{1+it-z}
--\frac{\operatorname{Log} E(t)}{-1+it-z}\right)\,dt
-+C_H(z).
+ b_0=b_1=c_1=1,\qquad
+ c_j=\frac{\sum_{r=1}^{j-1} r c_r b_{j-r}}{j(\mu^{j-1}-1)},\qquad
+ b_j=\mu^{j-1}c_j\quad(j\ge2).
 \]
-<p>Here \(C_H\) denotes the contributions of the horizontal edges with their true boundary values. For the Kneser branch, \(F(x+it)\) approaches \(L\) as \(t\to+\infty\) and \(\overline L\) as \(t\to-\infty\) for bounded \(x\), where \(e^L=L\) and \(L\approx0.3181315052+1.3372357014i\). The finite-height solver substitutes these constants on the top and bottom edges. Integrating the Cauchy kernel exactly along each edge gives</p>
+<p>This is the unscaled form of the code’s recurrence. Set \(\ell=\log\mu\) on the chosen sheet. The normalization seeks \(C_d\) for which \(D(C_d)=k-\mu\) after continuation. The local evaluation is \(T(z)=(\mu+D(C_de^{z\ell}))/k\). In the <a href="#base-complex-height">attracting construction</a> the change from \(w-L\) to \(d\) gives \(C_d=kC\). For the repelling function in <a href="#alternative-fixed-point">scaled coordinates</a>, \(C_d=C\), \(\mu=p\) and \(D=P-p\).</p>
+<pre aria-label="Computing a normalized local series"><code>Start with d = k − μ at height 0.
+For attraction, iterate d ← μ expm1(d) until small at height j ≥ 0.
+For repulsion, follow the chosen inverse orbit of k until its
+    displacement from μ is small at height j &lt; 0.
+Solve D(t) = d near zero and set C_d ← t exp(−jℓ).
+Choose integer r ≥ 0 for attraction or r ≤ 0 for repulsion
+    so |C_d exp((z+r)ℓ)| is small.
+Set d ← D(C_d exp((z+r)ℓ)).
+If r &gt; 0, undo r steps by d ← Log(1+d/μ).
+If r &lt; 0, advance −r steps by d ← μ expm1(d).
+Return (μ+d)/k.</code></pre>
+<p><strong>Attraction.</strong> Find \(\mu e^{-\mu}=k\) by real bisection or Newton continuation from \(k=0\) for complex bases. Use the <a href="#base-complex-height">real choice of \(\ell\)</a> or \(-3\pi/4&lt;\Im\ell\le5\pi/4\) on the continued chart. The code uses Newton inversion, stores the seed in log-polar form and checks the normalization near neutral multipliers. It expands \(D(\sigma t)/\sigma\) for \(\sigma=|1-\mu|\) if \(\Re\mu&gt;0\), otherwise \(\sigma=\sqrt{|1+\mu|}\). The <a href="assets/regular-base.js">real solver</a> uses degree 30 and radius 0.22 in the scaled argument. The <a href="assets/continued-regular.js">continued solver</a> uses degree 27 and radius 0.18. Both can combine many small steps by composing truncated Taylor series. They exclude lifted rays where \((z+j)\ell\) has nonnegative real part and imaginary part in \(2\pi\mathbb Z\), for \(j=2\) and also \(j=3\) if \(\Re\mu&lt;0\).</p>
+<p><strong>Repulsion.</strong> Iterate the <a href="#repelling-chart">chosen logarithmic inverse</a> to find \(p\), set \(\mu=p\), use \(\ell=\operatorname{Log}p\) and truncate at degree 12. At displacement below 0.07 the code starts with \(t=d\) and repeats \(t\gets t+d-D(t)\) ten times. The <a href="assets/complex-base.js">complex solver</a> usually computes the exponent \(kT(z-1)\) first, starting at a local argument of modulus at most 0.05. Close to a nonnegative integer it computes the difference from the exact anchor using a divided difference. Long translations may switch to <a href="assets/tower-orbit.js">direct iteration with an uncertainty estimate</a>.</p>
+</details>
+
+<details id="parabolic-evaluation"><summary>The upper endpoint and nearby bases</summary>
+<p>At \(a_+=e^{1/e}\), put \(v=-2/(w/e-1)\). A forward step becomes \(H(v)=-2/(e^{-2/v}-1)\). Use the <a href="assets/neutral-base.js">ten correction coefficients</a> of the approximating Fatou coordinate \(A(v)=v-\tfrac13\operatorname{Log}v+B(v)\), with \(B(v)=\sum_{j=1}^{10}c_j/v^j\). The coefficients cancel successive powers of \(1/v\) in \(A(H(v))-A(v)-1\). <a href="#ref-critical">Trappmann and Kouznetsov on the parabolic branch</a></p>
+<pre aria-label="Inverting the endpoint translation"><code>Set v₀ ← 2/(1−1/e), the coordinate of w = 1.
+Apply H to v₀ eighteen times to get v₁₈.
+Set r ← max(0, ceil(16−Re z)) and u ← A(v₁₈) − 18 + z + r.
+Start v ← u + Log(u)/3.
+Repeat up to nine times: v ← u + Log(v)/3 − B(v).
+Set d ← −2/v. Repeat r times: d ← Log(1+d).
+Return e(1+d).</code></pre>
+<p>In the nearby real interval, interpolate central-strip values in the base using the five nodes \(a_++0.012j\), \(j=-2,\ldots,2\). Compare with the quadratic through the middle three. For small vertical perturbations \(a_++bi\), use \(T_{a_+}(s)+b(4D_{\eta/2}-D_\eta)/3\), with \(\eta=0.0004\) and \(D_\eta=[T_{a_++i\eta}(s)-T_{a_+-i\eta}(s)]/(2\eta)\) from the continued attracting charts. Compare the two slopes and estimate curvature. Both cases then shift using the requested base, choosing backward angles nearest the real parabolic reference. <a href="assets/continued-regular.js">Interpolation and rejection tests</a></p>
+</details>
+
+<details id="cauchy-strip"><summary>Cauchy’s formula · constructing a strip from one line</summary>
+<p>The downloadable base-\(e\) solver and the browser’s general strip solvers share this construction. At base \(e\) it provides a separate check on the fast series. Write \(U\) for the height function before normalization and \(E(t)=U(it)\). Assume \(U\) is holomorphic on and inside \([-1,1]+i[-H,H]\), with the backward logarithm on the chosen sheet. On the right wall \(U(1+it)=\exp(kE(t))\). On the left \(U(-1+it)=\operatorname{Log}(E(t))/k\) when the principal determination applies. Traverse the right wall upward and the left downward. Substituting \(d\zeta=i\,dt\) into Cauchy’s integral formula gives, for interior \(z\),</p>
 \[
-C_H(z)\ \approx\ \frac{L\,B_+(z)+\overline L\,B_-(z)}{2\pi i},
+U(z)=\frac1{2\pi}\int_{-H}^{H}
+\left(\frac{e^{k E(t)}}{1+it-z}
+-\frac{\operatorname{Log}E(t)/k}{-1+it-z}\right)dt+C_H(z).
 \]
+<p>\(C_H\) is the contribution of the two horizontal edges. Approximate their values by the limiting fixed points \(L_+\) above and \(L_-\) below. The antiderivative of \(1/(\zeta-z)\) is a continuous logarithm along each edge. The top runs right to left and the bottom runs left to right, giving</p>
 \[
 \begin{aligned}
-B_+(z)&=\operatorname{Log}(-1+iH-z)-\operatorname{Log}(1+iH-z),\\
-B_-(z)&=\operatorname{Log}(1-iH-z)-\operatorname{Log}(-1-iH-z).
+ B_+&=\operatorname{Log}(-1+iH-z)-\operatorname{Log}(1+iH-z),\\
+ B_-&=\operatorname{Log}(1-iH-z)-\operatorname{Log}(-1-iH-z),\\
+ C_H(z)&\approx(L_+B_++L_-B_-)/(2\pi i).
 \end{aligned}
 \]
-<p>The top edge is traversed right to left and the bottom edge left to right. For interior \(z\), each difference uses logarithms continuous along its edge. The replacement of the horizontal boundary data is an approximation even before discretizing the vertical integral. <a href="#ref-kouznetsov">Kouznetsov, §§4–6</a></p>
-
-<h3 id="cauchy-solve">Discretization, iteration, and normalization</h3>
-<p>Scale the \(N\) Gauss–Legendre nodes and weights from \([-1,1]\) to \([-H,H]\), obtaining \(t_j\) and \(w_j\). Set \(z=it_k\) in the integral formula. These \(N\) collocation equations use the same unknowns \(E_j\approx F(it_j)\) on both sides. The quadrature rule fixes both kernel matrices for every sweep.</p>
-\[
-K_{kj}^{\pm}=\frac{w_j}{2\pi\,[\,\pm1+i(t_j-t_k)\,]}.
-\]
-<p>The reference solver takes \(H=24\) and \(N=800\). Its initial profile interpolates between the two fixed points and takes the value one at the origin.</p>
-\[
-E_j^{(0)}=\Re L+(1-\Re L)\operatorname{sech}(t_j)
-             +i\,\Im L\,\tanh(t_j).
-\]
-<pre aria-label="Pseudocode for the Cauchy strip solver"><code>Build nodes, weights, the two kernel matrices, and both cap terms.
-Initialize E at every node and cache exp(E) and Log(E).
+<p>Replacing the boundary values is an approximation even before numerical integration. Setting \(z=it\) makes this an equation for \(E\) alone. <a href="#ref-kouznetsov">Kouznetsov, 2009, §§4–6, equation (4.5)</a></p>
+<h4 id="cauchy-solve">Reference calculation at base <i>e</i></h4>
+<p>Use \(k=1\), \(L_+=L\), \(L_-=\overline L\), and \(H=24\). Map 800 Gauss–Legendre nodes and weights to \([-H,H]\), obtaining \(t_j,\omega_j\). At \(z=it_r\), precompute the matrices
+\[K_{rj}^{\pm}=\frac{\omega_j}{2\pi[\,\pm1+i(t_j-t_r)\,]}.\]
+A sweep uses newly updated values immediately. Reflecting each update preserves conjugate symmetry.</p>
+<pre aria-label="Cauchy iteration for the base e reference solver"><code>Initialize E[j] ← Re L + (1−Re L)/cosh(t[j]) + i Im L tanh(t[j]).
 For up to 80 sweeps:
-    For each positive node k, from the center upward:
-        v ← sum_j [Kplus[k,j] * exp(E[j]) − Kminus[k,j] * Log(E[j])]
-            + cap(i*t[k])
-        Record |v − E[k]| before replacing E[k] with v.
-        Set the reflected node to conjugate(v).
-        Refresh both cached functions at both nodes immediately.
-    Stop if the largest update in this sweep is below 10⁻¹³.
-Report failure if the sweep limit is reached.
-Evaluate F(z) inside the rectangle with these final wall values.
-Solve Re F(δ) = 1 on [−0.45, 0.45]. Return T(z) ≈ F(z + δ).</code></pre>
-<p>The immediate replacement makes this a Gauss–Seidel iteration. Conjugate symmetry keeps \(F\) real on the real axis. The final real shift matters because \(F(z+\delta)\) satisfies the same recurrence for every real \(\delta\). Brent’s method selects the shift giving the required normalization. <a href="source/kneser_numerics.py" download>Download the reference solver</a> (Python, NumPy and SciPy). In the default run \(\delta\approx0.01977866750\). The direct Cauchy evaluation requires \(|\Re(z+\delta)|\lt1\) and \(|\Im z|\lt H\). For horizontal continuation the solver uses the narrower strip \(-\tfrac12\le\Re z\lt\tfrac12\).</p>
+    Visit positive nodes r from the center outward.
+        v ← sum_j (K⁺[r,j] exp(E[j]) − K⁻[r,j] Log(E[j]))
+            + estimated horizontal contribution at i t[r]
+        Record |v − E[r]|, then replace E[r] by v.
+        Replace the opposite value by its conjugate.
+    Stop if the largest change is below 10⁻¹³.
+Reject if the iteration did not converge.
+Use the final sums with z in place of i t[r] to evaluate U(z).
+Find real δ in [−0.45, 0.45] with U(δ) = 1 by Brent’s method.
+For s in the central strip return T(s) ≈ U(s + δ).</code></pre>
+<p>Translation leaves the recurrence unchanged. The shift \(\delta\approx0.01977866750\) enforces \(T(0)=1\). Direct evaluation needs \(|\Re(s+\delta)|&lt;1\) and \(|\Im s|&lt;H\). Unit steps extend the central half-open strip \(-1/2\le\Re s&lt;1/2\) horizontally, excluding the cut. <a href="source/kneser_numerics.py" download>Reference solver in Python</a> with NumPy and SciPy.</p>
+</details>
 
-<h3 id="browser-approximations">Three local formulas for the browser</h3>
-<p>Per-pixel quadrature would repeatedly sum hundreds of complex terms. The browser instead reflects the input into the upper half-plane, setting \(u=x+i|y|\). For \(|y|\le4.5\), it writes \(u=s+m\) with \(m=\lfloor x+\tfrac12\rfloor\), placing \(s\) in the central strip. Each polynomial is evaluated by Horner’s rule. <a href="#ref-series">Kouznetsov, §§3–5</a></p>
-<p><strong>Near the real axis, \(|y|\le1.5\).</strong> Put \(q=s/2\). The browser evaluates the small difference</p>
-\[
-D=T(s)-1\ \approx\ \operatorname{Log}(1+q)+\sum_{k=1}^{100}d_k q^k.
-\]
-<p>Removing the explicit logarithm at \(s=-2\) leaves a smoother function to expand. For example, \(d_1\approx1.1835347025\), so the formula gives \(T'(0)=(1+d_1)/2\approx1.0917673513\). For a rightward shift the starting value is \(1+D\). When a backward shift is needed it computes \(\operatorname{Log}(1+D)\) directly with a complex <code>log1p</code> routine. This preserves small increments close to the zero at \(-1\), where forming \(1+D\) first could erase significant digits.</p>
-<p><strong>Intermediate heights, \(1.5\lt|y|\le4.5\).</strong> The browser uses 50 coefficients of the Taylor series centered at \(3i\).</p>
-\[
-T(s)\ \approx\ \sum_{k=0}^{49}b_k\left(\frac{s-3i}{2}\right)^k,\qquad
-b_0\approx0.3709065890+1.3368216708i.
-\]
-<p><strong>Higher in the plane, \(|y|\gt4.5\).</strong> Set \(\epsilon=\exp(Ls+R)\) with \(R\approx1.0779614375-0.9465409639i\). Choose the smallest nonnegative integer \(m\) with \(s=u-m\) and \(\Re(Ls+R)\le-5.2\). This keeps \(|\epsilon|\) small while minimizing subsequent exponentiations. The approximation at the starting point uses five powers and the first periodic correction.</p>
-\[
-T(s)\ \approx\ L+\sum_{k=1}^{5}a_k\epsilon^k+
-         \beta\epsilon\,e^{2\pi i s},\qquad
-\beta\approx0.12233176-0.02366108i.
-\]
-<p>The leading correction has a simple explanation. Writing \(T=L+v\) gives \(v(s+1)=L(e^{v(s)}-1)=Lv(s)+O(v(s)^2)\). Because \(e^L=L\), the factor \(e^{Ls}\) acquires exactly the multiplier \(L\) under a unit shift. Matching powers in the recurrence gives \(a_1=1\) in this normalization and \(a_2=1/[2(L-1)]\). The factor \(e^{2\pi i s}\) is unchanged by the same shift.</p>
+<details id="strip-parameters"><summary>Browser strip solvers for real and complex bases</summary>
+<p>Use the <a href="#cauchy-strip">same integral</a> with the chosen \(k\). For a real base \(a&gt;a_+\), write \(kL_+=u+iv\). Making \((u+iv)e^{-u-iv}=k\) real and positive gives \(u=v\cot v\) and \(k=(v/\sin v)e^{-u}\). Solve by bisection for \(0&lt;v&lt;\pi\), setting \(L_-=\overline{L_+}\). For nonreal \(\lambda\), continue each multiplier separately in four equal steps from \(\ln a\) to \(k\). At each step solve \(\mu=k_{\rm step}e^\mu\) by Newton iteration. The final points are \(L_\pm=\mu_\pm/k\). <a href="#ref-paulsen">Real-base branch conditions</a> <a href="#ref-complexbase">Complex-base continuation</a></p>
+<p>The following parameters belong to the explorer. Put \(\theta=\min(\arg\mu_+,-\arg\mu_-)&gt;0\). Set \(H=\min(96,\max(17,28/\theta))\). Integrate each half-wall in equal panels of width at most 1.5, reduced to 1 for nonreal bases with \(H\le36\), using 16 Gauss–Legendre nodes per panel.</p>
+<pre aria-label="Preparing the browser strip"><code>At real base a write the upper fixed point as A + iB.
+Set c ← (min(1, 0.8/ln a) − A)/B.
+At each signed node t:
+    v ← tanh(B ln(a) t/2)
+    E ← A + B(c(1−v²) + i v(1+c²))/(1+c²v²)
+    For each sign σ = ±1 add (1+σv)(Lσ − A − σiB)/2 to E.
+Sweep outward in pairs, using exp(kE) and Log(E)/k on the walls.
+    Reflect at a real base. Otherwise compute both updates separately.
+    Stop below 3×10⁻¹¹ (real) or 7×10⁻¹³ (complex), or after 220 sweeps.
+Find δ with U(δ) ≈ 1 by real bisection, followed at a nonreal base
+    by complex Newton iteration with a centered difference derivative.
+Test the last sweep, the strip edges and the normalization.
+For each z, reduce z + δ to the central strip and undo the shifts.</code></pre>
+<p>Acceptance requires the last maximum change below \(2\cdot10^{-7}\) and \(|U(1/2+it)-\exp(kU(-1/2+it))|&lt;3\cdot10^{-7}\) at \(t=0,\pm0.31,\pm1,\pm2.2,\pm4,\pm8\), using symmetry when available. The complex solver also requires \(|U(\delta)-1|&lt;2\cdot10^{-10}\). The browser caches Taylor expansions of the quadrature at half-unit intervals on the imaginary axis, of degree 30 for real bases and 48 for nonreal bases.</p>
+<p>On complex backward steps to height \(s\) with \(\Re s\le-1.5\), take the angle of \(w=T(s+1)\) as \(\arg(s+2)+\arg(w/(s+2))\). Factoring out the expected simple zero preserves a cut starting at \(-2\). This is a choice of sheet. Outside \(|\Im(z+\delta)|\le H-3\), try \(L_\pm+C\exp(z\operatorname{Log}\mu_\pm)\). Estimate \(C\) at \(z=it\) with \(t\arg\mu_\pm=6,7\). Reject the extrapolation unless the two estimates agree within 3% of the second and pass additional size and propagated error checks. See the <a href="assets/outer-base.js">real strip and tail</a> and <a href="assets/kneser-parameter.js">complex strip</a>.</p>
+</details>
 
-<h3 id="continue-strip">Unit shifts, log magnitude, and the branch cut</h3>
-<pre aria-label="Pseudocode for the browser evaluator"><code>Check the input and mark the real cut x ≤ −2.
-Reflect a lower-half-plane input into the upper half-plane.
-Choose the starting point s, the shift count m, and its local formula.
-Compute w ≈ T(s).
-For negative m, apply the principal Log to w a total of −m times.
-For positive m, apply exp to w a total of m times.
-    For a final log-polar result, use log magnitude = Re(w)
-    and phase = Im(w) reduced modulo 2π, before exponentiating.
-Conjugate the result if the input was reflected.</code></pre>
-<p>In the <a href="#contour-numerics">log-polar calculation</a> at \(z=4\), the final step returns the finite log magnitude \(T(3)\) and zero phase. Going backward from \(T(-1)=0\) produces the <a href="#height-branch-point">branch point at \(-2\)</a>. Approaching a point of the cut from above and below can give different limiting values. The explorer excludes the ray itself. At the zero, the log magnitude is \(-\infty\) and the phase is undefined.</p>
-<p>The browser accepts finite inputs with \(|\Re z|\le1024\). An intermediate overflow, or underflow to zero in the last Cartesian exponential, raises a numerical range status. Repeated exponentiation can also amplify a small upstream phase error. The code starts with a heuristic absolute uncertainty \(6\times10^{-15}\), propagates it through each exponential with local multiplier \(|e^w|\), and stops on a nonreal input if the estimate entering a further exponential exceeds \(10^{-3}\). These limits describe the evaluator and the precision of the displayed map. <a href="assets/tetration.js">Browser implementation</a></p>
-
-<h3 id="numerical-checks">What the checks measure</h3>
-<p>A strong local test evaluates both edges of the central strip directly. For 1,001 evenly spaced values of \(t\in[-4,4]\), the default Cauchy solver gave</p>
-\[
-\max_t\left|T\!\left(\tfrac12+it\right)
-       -\exp T\!\left(-\tfrac12+it\right)\right| \lt 3.8\times10^{-14}.
-\]
-<p>A recurrence test downstream of the strip feeds one computed value into the exponential that produced the other. The direct-edge test compares two independent evaluations of the same quadrature formula. A second check compares the browser evaluator with the Cauchy solver. Over 3,000 uniformly sampled points with \(-4.5\le x\le3.25\) and \(-8\le y\le8\), their largest observed scaled difference was below \(1.36\times10^{-13}\), using \(|u-v|/\max(1,|v|)\) for the browser value \(u\) and the Cauchy value \(v\). The two approaches give \(T(i)\approx0.7856963885802+0.9163026210813i\).</p>
-<p>The sweep tolerance measures the change between successive iterates. The sampling comparisons measure agreement on a finite test set. A uniform error bound on the slit plane would require additional analysis. Truncating the rectangle, approximating its cap data, discretizing the integral, and amplifying rounding errors in exponentials all affect individual values. Existence and uniqueness under additional analytic hypotheses are separate mathematical results. <a href="#ref-paulsen">Paulsen and Cowgill</a> · <a href="#ref-kouznetsov">Kouznetsov’s numerical checks</a></p>
+<h3 id="numerical-checks">What the checks establish</h3>
+<p>At base \(e\), both the series and the quadrature give \(T(i)\approx0.7856963885802+0.9163026210813i\). Two tests avoid checking a recurrence solely against a step used to produce the same value.</p>
+<ul>
+<li>Evaluate the two quadrature edges <em>directly</em> using <code>Kneser().central</code> at \(z=\pm1/2+it\) for 1,001 equally spaced \(t\) from \(-4\) to \(4\). The largest observed absolute discrepancy between the right edge and the exponential of the left was about \(3.8\cdot10^{-14}\).</li>
+<li>Compare <code>Tetration.evaluate</code> with <code>Kneser()</code> on a rectangular grid of 60 equally spaced \(x\) from \(-4.5\) to \(3.25\) and 50 equally spaced \(y\) from \(-8\) to \(8\), including endpoints. With browser value \(u\) and reference \(v\), the largest observed \(|u-v|/\max(1,|v|)\) was about \(2.5\cdot10^{-13}\).</li>
+</ul>
+<p><a href="source/verify-guide.py" download>Reproduce both comparisons</a> with <code>python source/verify-guide.py</code> in the release folder. This requires Node.js, NumPy and SciPy. The last digits can vary by platform.</p>
+<p>These measurements concern finite samples. Sweep tolerances, recurrence checks and numerical agreement give no uniform error guarantee or uniqueness proof. The release includes <a href="source/verify-bases.cjs">tests at other bases</a> and <a href="source/verify-continuity.cjs">checks across chart boundaries</a>.</p>
 </section>

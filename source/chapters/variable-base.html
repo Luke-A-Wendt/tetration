@@ -1,42 +1,56 @@
 <section id="variable-base">
 <h2>Changing the real base</h2>
-<p>For a positive real base \(\lambda=a\), the <a href="#base-convergence">integer convergence test</a> locates the fixed points of \(f(w)=a^w\) and their multipliers. These give different ways to fill in the heights between integers. A contracting fixed point gives a local scale for fractional steps. When two fixed points merge at \(a=e^{1/e}\), that scale must change.</p>
+<p>Fix a positive real base \(\lambda=a\). Write \(k=\ln a\) and \(F(w)=e^{kw}\). All normalized extensions agree at \(n=0,1,2,\ldots\) because the recurrence fixes each next value. The choice that matters in the Height map is how to interpolate between those integers.</p>
 
-<h3 id="base-complex-height">From integer iteration to a complex height</h3>
-<p>At an attracting fixed point with \(0&lt;|\mu|&lt;1\), choose a Koenigs coordinate \(\phi\) satisfying \(\phi(q)=0\), \(\phi'(q)=1\), and \(\phi(f(w))=\mu\phi(w)\). It measures a displacement in coordinates where one iteration is exactly multiplication by \(\mu\). Along the unit-seed orbit, \(C=\phi(1)\) can be obtained by moving into the local chart: \(C=\mu^{-n}\phi(w_n)\) for sufficiently large \(n\). On compatible inverse branches the regular extension has the form</p>
-\[T(z)=\phi^{-1}\!\left(Ce^{z\ell}\right),\qquad e^\ell=\mu.\]
-<p>The inverse near zero takes zero to \(q\). Continuing it back along the orbit selects the normalization \(T(0)=1\). For \(0&lt;\mu&lt;1\), use \(\ell=\ln\mu\). For \(-1&lt;\mu&lt;0\), a choice is \(\ell=\ln|\mu|+i\pi\). Either choice gives the integer orbit since \(e^{n\ell}=\mu^n\). Replacing \(i\pi\) by \(-i\pi\) yields the conjugate choice and generally changes fractional heights. Indeed \(\lvert e^{(x+iy)\ell}\rvert=|\mu|^x e^{-y\Im\ell}\). For each fixed imaginary part, \(Ce^{z\ell}\to0\) as \(\Re z\to+\infty\), so this regular branch also tends to \(q\) there. Its complex values away from that limit depend on the choice of chart. <a href="#ref-szekeres">Szekeres</a> · <a href="#ref-sqrt2">Kouznetsov and Trappmann</a></p>
-
-<p>At the upper endpoint \(a=e^{1/e}\), the attracting coordinate measures translation. Set \(v=-2/(w/e-1)\). The induced map and its Fatou coordinate satisfy</p>
-\[F(v)=\frac{-2}{e^{-2/v}-1},\qquad A(F(v))=A(v)+1.\]
-<p>On the attracting side, \(A(v)\sim v-\tfrac13\log v+\tfrac{1}{18v}+\cdots\) as \(v\to+\infty\). Adding the height to \(A(v_0)\), where \(v_0=2/(1-1/e)\) corresponds to \(w=1\), and inverting gives the normalized branch. <a href="#ref-critical">Trappmann and Kouznetsov</a></p>
+<h3 id="base-algorithm">Which extension does the Height map use?</h3>
+<p>A <em>chart</em> here means a formula together with its branch choices and region of use. Recall the <a href="#base-convergence">two endpoints</a> \(a_-=e^{-e}\) and \(a_+=e^{1/e}\). The table gives the default mathematical models. The <a href="#chart-choice">numerical selection rules</a> include special approximations close to \(a_+\).</p>
+<table><thead><tr><th scope="col">Real base</th><th scope="col">Construction</th><th scope="col">Value at height −1</th></tr></thead><tbody>
+<tr><td>\(0&lt;a\le a_-\)</td><td><a href="#alternative-fixed-point">Repelling</a> nonreal fixed point</td><td>\(2\pi i/k\)</td></tr>
+<tr><td>\(a_-&lt;a&lt;1\)</td><td><a href="#base-complex-height">Attracting</a>, with a half-turn per step</td><td>0</td></tr>
+<tr><td>\(a=1\)</td><td><a href="#unit-base">Constant</a></td><td>1</td></tr>
+<tr><td>\(1&lt;a&lt;a_+\)</td><td><a href="#base-complex-height">Attracting</a>, real on the positive height axis</td><td>0</td></tr>
+<tr><td>\(a=a_+\)</td><td><a href="#parabolic-height">Parabolic</a>, approaching \(e\) from below</td><td>0</td></tr>
+<tr><td>\(a&gt;a_+\)</td><td><a href="#cauchy-strip">Kneser-type strip</a>, with a <a href="#browser-approximations">series evaluator</a> at \(a=e\)</td><td>0</td></tr>
+</tbody></table>
+<p id="base-minus-one">The last column checks the branch. If \(k\ne0\), then \(e^{kT(-1)}=1\) permits every value \(2\pi i m/k\) with integer \(m\). The real-symmetric strip uses \(m=0\). For the extra conditions selecting a solution above \(a_+\), see Paulsen and Cowgill <a href="#ref-paulsen">Paulsen and Cowgill, real bases above the critical value</a>.</p>
 
 <h3 id="unit-base">The constant map at base one</h3>
-<p>For the principal base logarithm, \(\operatorname{Log}1=0\). In the height recurrence the right-hand side is therefore independent of the preceding value. Replacing \(z\) by \(z-1\) determines the entire solution.</p>
-\[\lambda=1:\qquad T(z)=\exp\!\bigl(0\,T(z-1)\bigr)=1,\qquad T'(z)=0.\]
-<p>The whole height plane is a single level set for each of \(\Re T=1\), \(\Im T=0\), \(|T|=1\), and phase \(0\) modulo \(2\pi\). All other levels are empty. In the output plane every input grid maps to the point \(w=1\). A single value at every height leaves the super-logarithm without a local inverse.</p>
-<p>At a nearby positive real base on the regular branch, \(T(-1)=0\). At exactly one it equals 1. The <a href="#unit-base-limit">near-unit limit</a> explains which heights approach the constant map and where continuity fails. <a href="index.html?base=one#height">Explore the unit base</a>.</p>
+<p>At \(a=1\), the principal base logarithm is zero. The recurrence gives \(T(z)=F(T(z-1))=1\) for every height on the entire extension. Thus \(T'=0\), there is no local inverse, and a requested contour is either the entire plane or empty. The <a href="#unit-base-limit">limit as the base approaches one</a> depends on the height. <a href="index.html?base=one#height">Try base one</a>.</p>
 
-<h3 id="alternative-fixed-point">An alternative branch at a nonreal fixed point</h3>
-<p>The same integer towers can lie on a different complex map. To specify one such branch for any positive real \(a\ne1\), set \(k=\ln a\) and \(v=kw\). One exponential step becomes \(v\mapsto ke^v\). Select the inverse step \(G(v)=\operatorname{Log}(v/k)+2\pi i\) and apply it repeatedly to \(k\). After the first step its orbit lies in a horizontal strip with imaginary part at least \(\pi\), where \(|G'(v)|=1/|v|\le1/\pi\). The orbit tends to \(p\), a nonreal fixed point of the scaled map with multiplier \(p\).</p>
-<p>Write \(P(0)=p\), \(P'(0)=1\) for the normalized Poincaré function. Its local power series extends to every finite argument by forward exponentiation. The orbit fixes its scale:</p>
-\[P(ps)=ke^{P(s)},\qquad C=\lim_{n\to\infty}p^n\bigl(G^{\circ n}(k)-p\bigr).\]
-\[T(z)=\frac{1}{k}P\!\left(Ce^{z\operatorname{Log}p}\right).\]
-<p>Here \(P(C)=k\), so \(T(0)=1\). Shifting \(z\) by one yields the required recurrence. At height \(-1\), this choice gives \(T(-1)=2\pi i/k\), because the first inverse step went to \(2\pi i\). This branch is entire in height, and fractional real heights usually give complex values. Its integer heights still follow the selected real base exactly. <a href="#ref-szekeres">Szekeres</a> · <a href="#ref-sqrt2">Kouznetsov and Trappmann, §2</a></p>
+<h3 id="base-complex-height">Attracting fixed points turn steps into scaling</h3>
+<p>Let \(L=F(L)\) be the limit of the integer orbit \(w_n\), with multiplier \(\mu=F'(L)=kL\) satisfying \(0&lt;|\mu|&lt;1\). A <em>Koenigs coordinate</em> \(\phi\) turns one application of \(F\) into multiplication by \(\mu\). Normalize it by</p>
+\[\phi(L)=0,\qquad \phi'(L)=1,\qquad \phi(F(w))=\mu\phi(w).\]
+<details><summary>Why the coordinate exists</summary>
+<p>The <a href="#construction">logarithm argument in Kneser’s construction</a> works for any holomorphic map with \(0&lt;|\mu|&lt;1\). In a small disk choose \(|\mu|&lt;r&lt;\sqrt{|\mu|}\) so that \(d_j=F^{\circ j}(w)-L\) satisfies \(|d_j|\le r^j|w-L|\). Taylor expansion gives \(d_{j+1}=\mu d_j+O(d_j^2)\). Consecutive terms of \(d_j/\mu^j\) differ by \(O((r^2/|\mu|)^j|w-L|^2)\).</p>
+<p>The geometric bound yields a locally uniform analytic limit \(\phi(w)=w-L+O((w-L)^2)\). Shifting the index proves its equation. The nonzero derivative gives a local inverse. See <a href="#ref-szekeres">Szekeres, regular iteration</a> and <a href="#ref-sqrt2">Kouznetsov and Trappmann, §2, Propositions 1–3</a>.</p></details>
+<p>Choose \(n\) large enough that \(w_n\) lies in the disk. Put \(C=\mu^{-n}\phi(w_n)\), independent of this choice by the coordinate equation. Select a logarithm \(\ell\) of \(\mu\). The extension near the fixed point is</p>
+\[T(z)=\phi^{-1}\!\left(Ce^{z\ell}\right),\qquad e^\ell=\mu.\]
+<p>Adding one to \(z\) multiplies the argument by \(\mu\), giving \(T(z+1)=F(T(z))\). At large integer \(n\) the formula gives \(w_n\). To reach smaller heights, take backward logarithms on branches that retrace the orbit to \(w_0=1\). The next principal step gives \(T(-1)=0\). This continuation is local wherever the inverse branches exist.</p>
+<p>For \(\mu&gt;0\) take \(\ell=\ln\mu\). For \(\mu&lt;0\) take \(\ell=\ln|\mu|+i\pi\). Each integer step then reverses direction. A half step includes a quarter turn, so even real heights can give complex values. At <a href="index.html?base=0.5#height">base ½</a>, \(T(1/2)\approx0.629786+0.217862i\). Choosing \(-i\pi\) instead of \(+i\pi\) conjugates this value and leaves every integer step unchanged.</p>
 
-<h3 id="base-algorithm">Height branches by real base</h3>
-<table><thead><tr><th>Selected base</th><th>Complex-height construction</th></tr></thead><tbody>
-<tr><td>\(0&lt;a\le e^{-e}\)</td><td>The entire branch at the nonreal repelling fixed point described above. At the lower endpoint the integer heights still approach \(1/e\).</td></tr>
-<tr><td>\(e^{-e}&lt;a&lt;e^{1/e},\ a\ne1\)</td><td>The regular attracting branch, with the principal choice of \(\log\mu\). The real limit \(q\) and the phase of \(\mu\) determine its local behavior.</td></tr>
-<tr><td>\(a=1\)</td><td>The <a href="#unit-base">constant map</a> \(T(z)=1\).</td></tr>
-<tr><td>\(a=e^{1/e}\)</td><td>The lower real parabolic branch through \(T(0)=1\), approaching \(e\) from below on the positive real height axis. <a href="#ref-critical">Trappmann and Kouznetsov</a></td></tr>
-<tr><td>\(a&gt;e^{1/e}\)</td><td>A Cauchy-strip approximation to the real-symmetric branch selected by the conjugate fixed points. At \(a=e\) the explorer uses the <a href="#browser-approximations">reference series</a>. <a href="#ref-paulsen">Paulsen and Cowgill</a></td></tr>
-</tbody></table>
-<p>For the strip calculation at a general base, put \(k=\ln a\) and \(E(t)=F(it)\). The right wall now has value \(\exp(kE(t))\), the left wall has value \(\operatorname{Log}(E(t))/k\), and the cap values solve \(q=e^{kq}\). The <a href="#cauchy-strip">Cauchy integral below</a> shows where each wall enters. If a normalization or strip check fails, the explorer reports the unavailable chart and offers the alternate complex branch where available. The alternate has different values at fractional heights.</p>
-<p>Near the upper critical real base, the fixed points coalesce and the finite strip can lose accuracy. In a narrow interval from 0.0000001 below the endpoint to 0.012 above it, the explorer interpolates complex values across five neighboring real bases in a central height strip. The middle sample uses the parabolic chart. A comparison with a three-base interpolant estimates local uncertainty, and unit shifts use the selected base. Samples that fail the numerical checks are masked. Exactly at the endpoint the explorer evaluates the parabolic chart directly.</p>
-<h3 id="base-map-reading">Convergent towers and unbounded height values</h3>
-<p>Try \(a=\sqrt2\). The integer heights approach \(2\), and the branch has imaginary period \(2\pi i/\ln(\ln 2)\) wherever the translated charts agree. Yet \(T(-1)=0\), so on this same real branch</p>
-\[T(-2+s)=\frac{\ln T(-1+s)}{\ln a}\longrightarrow-\infty\qquad(s\downarrow0).\]
-<p>One map contains both a convergent positive-height orbit and arbitrarily large magnitudes next to a negative height. A cutoff such as \(|T|=65\) is a plotting choice. Slits in a chosen branch, an undefined phase at a zero, or variations too fine for the current mesh can still limit what a contour view displays. The <a href="#contour-math">phase and modulus equations</a> explain how to interpret those regions. <a href="#ref-sqrt2">Kouznetsov and Trappmann, §5</a></p>
-<aside class="map-note"><strong>Compare the same height at two bases.</strong> At \(z=2.4+0.03i\), changing from \(e\) to \(\sqrt2\) takes \(|T(z)|\) from about \(86.26\) to \(1.692\). The Cartesian map starts with its optional magnitude cutoff off throughout the convergence interval. For instance at \(a=1.05\), \(z=-3+2i\) has \(|T(z)|\approx85.576\). This value lies above 65 and remains visible to the probe. <a href="index.html?base=sqrt2#height">Open the square-root-of-two map</a> · <a href="index.html?base=0.5#height">Try base one half</a></aside>
+<h3 id="parabolic-height">At the upper endpoint, steps become translations</h3>
+<p>At \(a=e^{1/e}\), \(L=e\) and \(\mu=1\). Multiplication by 1 cannot encode a step. Set \(v=2/(1-w/e)\), so \(w=e(1-2/v)\). Substitution into \(F(w)=e^{w/e}\) gives the new step</p>
+\[H(v)=\frac{-2}{e^{-2/v}-1}=v+1+\frac{1}{3v}+O(v^{-3}).\]
+<p>A <em>Fatou coordinate</em> \(A\) makes this approximate translation exact, \(A(H(v))=A(v)+1\). The starting point \(w=1\) corresponds to \(v_0=2/(1-1/e)\). Add \(z\) to \(A(v_0)\), invert on the branch through \(v_0\), then undo the substitution.</p>
+\[v=A^{-1}(A(v_0)+z),\qquad T(z)=e(1-2/v).\]
+<details><summary>How the translation coordinate is constructed</summary>
+<p>Try \(B(v)=v+c\log v+d/v\) in a right half-plane. Expanding \(B(H(v))-B(v)\) gives</p>
+\[1+\frac{1/3+c}{v}+\frac{-c/6-d}{v^2}+O(v^{-3}).\]
+<p>Thus \(c=-1/3\) and \(d=1/18\) cancel the first two errors. For large enough \(\Re v\), each step increases \(\Re v\) by at least \(1/2\). The successive errors are summable, bounded by a constant times \((\Re v+j/2)^{-3}\) at step \(j\). Hence \(A(v)=\lim_{j\to\infty}(B(H^{\circ j}(v))-j)\) exists locally uniformly there and satisfies the translation equation. Its derivative tends to 1 along the positive real axis by Cauchy’s derivative estimate. Moving the real orbit forward and subtracting the number of steps extends \(A\) back to \(v_0\) with nonzero derivative, since \(H'\) is positive there and along its orbit. Compare Trappmann and Kouznetsov <a href="#ref-critical">Equations 5–6 and 12, parabolic Abel functions</a>.</p></details>
+
+<h3 id="alternative-fixed-point">An entire extension from a repelling fixed point</h3>
+<p>The explorer can also interpolate any positive real base other than 1 using a nonreal fixed point. In the scaled variable \(v=kw\) the step is \(H(v)=ke^v\). Start at \(v_0=k\) and repeatedly apply</p>
+\[G(v)=\operatorname{Log}(v/k)+2\pi i,\qquad v_{j+1}=G(v_j).\]
+<p>Here \(H(G(v))=v\) and \(v_1=2\pi i\). The half-plane \(\Im v\ge\pi\) maps into itself and \(|G'(v)|\le1/\pi\) there. Contraction gives a fixed point \(p\). It repels under \(H\), since \(H'(p)=p\) and \(|p|\ge\pi\).</p>
+<p>Apply the attracting construction to \(G\) at \(p\), where the multiplier is \(1/p\). Denote its inverse Koenigs coordinate by \(P\), called a Poincaré function. Its defining relations and the scaling constant are</p>
+\[P(0)=p,\quad P'(0)=1,\quad P(pt)=H(P(t)),\qquad C=\lim_{j\to\infty}p^j(v_j-p).\]
+\[T(z)=\frac{P(Ce^{z\operatorname{Log}p})}{k}.\]
+<details><summary>Why the extension is entire and normalized</summary>
+<p>For any finite \(t\), choose \(j\) so large that \(t/p^j\) lies in the local disk. Then \(P(t)=H^{\circ j}(P(t/p^j))\). The local equation makes this independent of further increases in \(j\). Since \(H\) is entire, these formulas define \(P\) everywhere. See <a href="#ref-sqrt2">Kouznetsov and Trappmann, Proposition 4 and equation 2.22</a>.</p>
+<p>By the coordinate limit, \(P(C/p^j)=v_j\) for sufficiently large \(j\). Forward steps yield \(P(C)=k\) and \(P(C/p)=2\pi i\). Thus \(T(0)=1\), \(T(-1)=2\pi i/k\), and the equation for \(P\) proves the height recurrence. The extension is entire in \(z\) even though individual numerical values can exceed the plotting range.</p></details>
+
+<h3 id="base-map-reading">A finite tower limit and a singularity on the same map</h3>
+<p>At <a href="index.html?base=sqrt2#height">base √2</a>, \(L=2\) and \(\mu=\ln 2\). The attracting formula gives the imaginary period \(2\pi i/\ln(\ln 2)\) wherever the translated inverse branches agree. On the increasing real branch \(T(-1+s)\to0^+\) as \(s\downarrow0\), hence</p>
+\[T(-2+s)=\frac{\ln T(-1+s)}{\ln\sqrt2}\longrightarrow-\infty.\]
+<p>So convergence at positive integer heights coexists with unbounded values near a negative height. For the branch and its monotonicity see <a href="#ref-sqrt2">Kouznetsov and Trappmann, §§2 and 5</a>.</p>
 </section>

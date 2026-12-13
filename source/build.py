@@ -104,26 +104,54 @@ def main():
     references = (source / "references.html").read_text(encoding="utf-8")
     ref_ids = re.findall(r'<li id="(ref-[^"]+)">', references)
     numbers = {identifier: i for i, identifier in enumerate(ref_ids, 1)}
+    uses = {key: [] for key in numbers}
     def number_reference(match):
         identifier, label = match.groups()
         number = numbers[identifier]
         label = html.escape(html.unescape(re.sub(r"<[^>]+>", "", label)), quote=True)
-        return f'<a class="citation" href="#{identifier}" title="{label}" aria-label="Reference {number}, {label}">[{number}]</a>'
+        anchor = f"use-{identifier}-{len(uses[identifier])+1}"
+        uses[identifier].append((anchor,label))
+        return f'<a id="{anchor}" class="citation" href="#{identifier}" title="{label}" aria-label="Reference {number}, {label}">[{number}]</a>'
     def section(match):
         return (source / "chapters" / (match[1]+".html")).read_text(encoding="utf-8")
     raw = re.sub(r"<!--SECTION:([a-z-]+)-->", section, raw)
     raw = re.sub(r'<a href="#(ref-[^"]+)">(.*?)</a>', number_reference, raw)
     for identifier, number in numbers.items():
         references = references.replace(f'<li id="{identifier}">', f'<li id="{identifier}"><span class="reference-number">[{number}]</span> ')
+    def back_links(match):
+        identifier, text = match.groups()
+        if len(uses[identifier]) == 1:
+            anchor, label = uses[identifier][0]
+            return f'<li id="{identifier}">{text}<span class="citations-back"><a href="#{anchor}" title="{label}">Back to text</a></span></li>'
+        links = ' '.join(
+            f'<a href="#{anchor}" title="{label}" aria-label="Return to citation {i}, {label}">{i}</a>'
+            for i,(anchor,label) in enumerate(uses[identifier],1))
+        return f'<li id="{identifier}">{text}<span class="citations-back">Back to citation {links}</span></li>'
+    references = re.sub(r'<li id="(ref-[^"]+)">(.*?)</li>', back_links, references, flags=re.S)
     built = typeset(raw.replace("<!--REFERENCES-->",references), source)
+    # Keep navigation, interactive anchors and citation return links in sync.
+    targets = re.findall(r'\bid="([^"]+)"', built)
+    local = set(re.findall(r'href="#([^"]+)"', built))
+    missing = local - set(targets)
+    if missing or len(targets) != len(set(targets)):
+        raise ValueError(f"Duplicate guide IDs or missing link targets {sorted(missing)}")
+    unused = [identifier for identifier in ref_ids if not uses[identifier]]
+    if unused:
+        raise ValueError(f"Uncited guide references {unused}")
+    toc = re.search(r'<nav aria-label="Article contents">(.*?)</nav>', built, re.S)
+    chapters = re.findall(r'href="#([^"]+)"', toc[1])
+    if len(set(chapters)) != len(chapters) or chapters != sorted(chapters, key=targets.index):
+        raise ValueError("Repeated or out-of-order guide contents")
     home = typeset((source / "template.html").read_text(encoding="utf-8"), source)
     # Bookmarks from the earlier single-page site still reach the same chapter.
     fragments = sorted(set(re.findall(r'\bid="([\w-]+)"', built)) -
                        set(re.findall(r'\bid="([\w-]+)"', home)))
-    home = home.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>if(' + json.dumps(fragments,separators=(",",":")) +
+    home = home.replace('<!-- end entry -->', '<!-- end entry -->\n<script>if(' + json.dumps(fragments,separators=(",",":")) +
                         '.includes(location.hash.slice(1)))location.replace("math.html"+location.search+location.hash)</script>')
     write_page(source.parent / "math.html", built)
     write_page(source.parent / "index.html", home)
+    import runpy
+    runpy.run_path(str(source / "clean-paths.py"))
 
 
 def write_page(destination, built):

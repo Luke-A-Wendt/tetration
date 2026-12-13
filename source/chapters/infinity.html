@@ -1,28 +1,36 @@
 <section id="infinity">
-<h2>When a power tower converges</h2>
-<h3 id="base-convergence">The two real endpoints</h3>
-<p>For a positive real base \(a\), the infinite tower is the limit of \(w_n=T_a(n)\) as \(n\to\infty\), when that limit exists. A finite limit \(q\) must satisfy \(a^q=q\). For \(a\ne1\) the limiting value on the convergence interval is \(q=-W_0(-\ln a)/\ln a\), where the principal Lambert function solves \(W(s)e^{W(s)}=s\). At \(a=1\) every term is 1. <a href="#ref-towers">Toledo</a> · <a href="#ref-lambert">Corless et al.</a></p>
-<p>For the seed \(w_0=1\), the real tower converges to a finite limit exactly on</p>
-\[e^{-e}\le a\le e^{1/e}\qquad (0.065988\ldots\le a\le1.444668\ldots).\]
-<table><thead><tr><th>Positive real base</th><th>Behavior from the starting value 1</th></tr></thead><tbody>
-<tr><td>\(0&lt;a&lt;e^{-e}\)</td><td>Even and odd heights tend to different values. The limiting pair satisfies \(u=a^v,\ v=a^u\).</td></tr>
-<tr><td>\(a=e^{-e}\)</td><td>The alternating heights converge to \(1/e\).</td></tr>
-<tr><td>\(e^{-e}&lt;a&lt;1\)</td><td>The heights alternate about their attracting fixed point and converge.</td></tr>
-<tr><td>\(a=1\)</td><td>Every tower equals 1.</td></tr>
-<tr><td>\(1&lt;a&lt;e^{1/e}\)</td><td>The heights increase to the smaller of the two positive fixed points.</td></tr>
-<tr><td>\(a=e^{1/e}\)</td><td>The heights increase to \(e\).</td></tr>
-<tr><td>\(a&gt;e^{1/e}\)</td><td>The tower grows without bound. This includes the base \(e\) used in the reference plates.</td></tr>
-</tbody></table>
-<div id="integer-limit-trace"></div>
-<p>At a positive fixed point \(q\), the base is \(a=q^{1/q}\) and the derivative of \(w\mapsto a^w\) is \(\mu=q\ln a=\ln q\). Small errors shrink when \(|\ln q|&lt;1\). At the borderline values \(q=1/e\) and \(q=e\) the multiplier is respectively \(-1\) and \(+1\). The linear test alone is inconclusive there, and both endpoints are included in the convergence theorem. For example, \(2\) and \(4\) both solve \((\sqrt2)^q=q\). Iteration from \(1\) selects \(2\), whose multiplier is \(\ln2&lt;1\). <a href="#ref-towers">Toledo</a> · <a href="#ref-euler">Euler</a></p>
-<p>Both endpoints converge slowly from the prescribed seed. To see what replaces the linear contraction, put \(v=(w-q)/q\). One step is \(g(v)=e^{\mu v}-1\). At the upper endpoint, \(q=e\) and \(g(v)=v+v^2/2+O(v^3)\). The negative displacements of the real orbit approach zero. At the lower endpoint, \(q=1/e\) and \(\mu=-1\). Two steps give \(g(g(v))=v-v^3/6+O(v^4)\), drawing both sides toward zero. These expansions give the rates of convergence from 1. At the upper endpoint the increment of \(1/v_n\) tends to \(-1/2\), so \(v_n\sim-2/n\). At the lower endpoint the increment of \(1/v_{2m}^2\) over two steps tends to \(1/3\), so \(v_{2m}\sim\sqrt{3/m}\) and \(v_{2m+1}\sim-\sqrt{3/m}\). <a href="#ref-towers">Toledo, Theorem 8</a> · <a href="#ref-critical">Trappmann and Kouznetsov</a></p>
-
-<h3 id="complex-tower-limits">The attraction boundary in the base plane</h3>
-<p>For a nonzero complex base, let \(k=\operatorname{Log}\lambda\). If the <a href="#tower-dynamics">tower</a> converges to a finite \(q\), then \(q=e^{kq}\). Put \(\mu=kq\), the derivative of one step at the fixed point. The base and its fixed point can both be expressed in terms of this multiplier.</p>
+<h2>When does a tower converge?</h2>
+<p>The <strong>infinite tower</strong> is the finite limit of the sequence \(w_n\) if it exists. By continuity, a limit \(L\) must be a <strong>fixed point</strong>, meaning \(F(L)=L\). Its <strong>multiplier</strong> \(\mu\) tells us what happens to small displacements \(d\).</p>
 \[
-q=e^\mu,\qquad k=\mu e^{-\mu},\qquad \lambda=\exp(\mu e^{-\mu}).
+\mu=F'(L)=kL,\qquad F(L+d)-L=L(e^{kd}-1)=\mu d+O(d^2).
 \]
-<p>For \(|\mu|&lt;1\), nearby displacements shrink. Baker and Rippon prove that for these parameters the orbit from \(1\) converges to \(e^\mu\). The resulting open region in the complex base plane is the interior of the Shell–Thron region. At \(|\mu|=1\), their theorem gives convergence when \(\mu\) is a root of unity, and divergence for almost every angle. The two real endpoints correspond to \(\mu=-1\) and \(+1\). More precisely, a finite limit for an orbit that never lands on a fixed point requires an attracting multiplier or a root of unity. <a href="#ref-escape-classification">Förster, Rempe and Schleicher, introduction</a> An exactly landed fixed point is another possibility. At \(\lambda=-1\), the integer orbit is \(1,-1,-1,\ldots\), even though the fixed point \(-1\) is repelling. <a href="#ref-baker">Baker and Rippon, Theorem 1</a></p>
-<p id="base-plane-plate">In the <a href="index.html#height-map">interactive base plane</a>, shading marks the attracting region and diamonds mark its two real endpoints. Select a base to see the corresponding height contours.</p>
-<p>At \(\lambda=i\) the orbit spirals toward \(q\approx0.438283+0.360592i\), with \(|kq|\approx0.891514\). An apparent pause in a finite orbit supplies only numerical evidence of convergence.</p>
+<p>The last equality uses the power series for the exponential. The remainder is bounded by a constant times \(|d|^2\) near zero. When \(|\mu|&lt;1\), sufficiently small distances shrink by a factor bounded below 1. The fixed point is <em>attracting</em>. When \(|\mu|&gt;1\) it is <em>repelling</em>. At equality the linear term alone cannot decide. Even an attracting fixed point requires a separate argument that the initial value 1 reaches its neighborhood.</p>
+
+<h3 id="base-convergence">The two real endpoints</h3>
+<p>For a positive real base \(a\), the tower starting at 1 converges exactly when <a href="#ref-euler">Euler, repeated exponentials</a> <a href="#ref-towers">Toledo, convergence for general starting values</a></p>
+\[a_-=e^{-e}\le a\le e^{1/e}=a_+.\]
+<p>These endpoints are about \(0.065988\) and \(1.444668\). Below \(a_-\) the even and odd heights have different limits. Above \(a_+\) the sequence grows without bound. Try each side in the plot below.</p>
+<div id="integer-limit-trace"></div>
+<details><summary>Proof for all positive real bases, including both endpoints</summary>
+<p><strong>Increasing step, \(a&gt;1\).</strong> A positive fixed point must satisfy \(\ln a=(\ln L)/L\). The derivative of the right side is \((1-\ln L)/L^2\), so its maximum is \(1/e\) at \(L=e\). The orbit increases because \(w_1&gt;w_0\) and \(F\) is increasing. If a fixed point exists, the smallest one bounds the orbit above. The limit must therefore be that point. Otherwise an increasing sequence with no finite limit tends to infinity. At \(a=1\) the orbit is constant.</p>
+<p><strong>Decreasing step, \(0&lt;a&lt;1\).</strong> Put \(b=-\ln a&gt;0\), so \(F(x)=e^{-bx}\) maps \([0,1]\) into itself and crosses the diagonal just once. The two-step map \(G=F\circ F\) increases. Since \(G(1)&lt;1\), the even terms decrease. Their images, the odd terms, increase. Both limits exist and are fixed points of \(G\).</p>
+<p>For \(x&gt;0\), \(G(x)=x\) is equivalent to \(H(x)=0\), where</p>
+\[H(x)=\ln x+b e^{-bx},\qquad xH'(x)=1-b(bx)e^{-bx}.\]
+<p>The maximum of \(t e^{-t}\) for \(t&gt;0\) is \(1/e\). Thus for \(b\le e\), \(H\) increases strictly, even at equality where its derivative vanishes at just one point. Both limits must coincide. At \(b=e\) the fixed point is \(1/e\).</p>
+<p>For \(b&gt;e\), let \(t=bL\) for the unique fixed point of \(F\). Then \(te^t=b\), so \(t&gt;1\). Its multiplier is \(-t\). Convergence to this repelling point would require landing on it exactly. Injectivity of \(F\) would then imply \(1=L\), impossible. The two limits are distinct and \(F\) exchanges them.</p>
+</details>
+<details><summary>Closed form and convergence speed</summary>
+<p>The Lambert functions \(W_j\) are inverse branches of \(v\mapsto ve^v\). Their principal branch \(W_0\) takes real values at least \(-1\) on \([-1/e,\infty)\). Since \((-kL)e^{-kL}=-k\), the convergent real orbit for \(a\ne1\) selects \(L=-W_0(-k)/k\). Indeed \(kL=\ln L\le1\). For instance \(\sqrt2\) has fixed points 2 and 4, and iteration from 1 selects 2. <a href="#ref-lambert">Corless et al., branches of W</a></p>
+<p>With \(v_n=(w_n-L)/L\) a step is \(g(v)=e^{\mu v}-1\). At \(a_+\), \(L=e\) and \(g(v)=v+v^2/2+O(v^3)\). Thus the increments of \(1/v_n\) tend to \(-1/2\), giving \(v_n\sim-2/n\). At \(a_-\), \(\mu=-1\) and \(g(g(v))=v-v^3/6+O(v^4)\). The increments of \(1/v_{2m}^2\) tend to \(1/3\), giving \(v_{2m}\sim\sqrt{3/m}\) and \(v_{2m+1}\sim-\sqrt{3/m}\). In each case sum the increments and divide by their count to get the stated rate.</p>
+</details>
+
+<h3 id="complex-tower-limits">The attraction boundary</h3>
+<p>At any fixed point, eliminate \(L\) using \(\mu=kL\). This gives a way to draw the entire boundary without iterating a tower.</p>
+\[L=e^\mu,\qquad k=\mu e^{-\mu},\qquad \lambda=\exp(\mu e^{-\mu}).\]
+<p>For \(|\mu|\le1\), \(|k|\le e&lt;\pi\), so taking the principal logarithm of this base recovers \(k\). The exponential is injective here in the \(k\)-plane. To see why the unit circle traces the boundary, set \(\mu=e^{it}\). Then \(k\) has radius \(e^{-\cos t}\) and angle \(t-\sin t\), increasing through exactly one turn. This simple curve encloses zero. For a point \(q\) off the curve, the argument principle counts the zeros of \(\mu e^{-\mu}-q\) in the disk by the number of turns of the curve around \(q\). This gives one preimage inside the disk for each interior point and none for any exterior point. <a href="#ref-argument">NIST DLMF, Eq. 1.10.9</a></p>
+<p id="base-plane-plate">The <a href="index.html#height-map">Height map’s base selector</a> joins 720 equal angular steps of this curve and shades the interior. The two endpoint dots come from \(\mu=-1,1\). The dot at \(e\) marks the reference base, outside the attracting region.</p>
+<p><strong>What the shading guarantees.</strong> Baker and Rippon’s Theorem 1 proves convergence from 1 throughout the interior, and on the boundary when \(\mu\) is a root of unity, meaning \(\mu^p=1\) for some positive integer \(p\). For almost every boundary angle the sequence diverges. These are results about iteration from a particular seed, stronger than the local derivative test. <a href="#ref-baker">Baker and Rippon, Theorems 1 and 3</a></p>
+<p>At \(\lambda=i\), iteration approaches \(L\approx0.438283+0.360592i\), with \(|kL|\approx0.891514\). Exact landing is a separate possibility outside the shaded region. At \(\lambda=-1\), \(k=i\pi\) and the orbit \(1,-1,-1,\ldots\) reaches a repelling fixed point with \(|\mu|=\pi\).</p>
+<details id="tower-cycle"><summary>Why alternating heights can settle on a pair</summary>
+<p>A cycle of period \(p\) returns to its start after \(p\) steps. At successive points \(q_0,\ldots,q_{p-1}\), the chain rule gives the multiplier of one circuit as \(k^p\prod_{j=0}^{p-1}q_j\). At \(a=1/16\), the pair \(1/4,1/2\) has multiplier \(2(\ln2)^2&lt;1\). These and the fixed point of \(F\) are the only possible limits of even and odd terms. Indeed \(H'\) in the real proof has at most two zeros since \(t e^{-t}\) first rises then falls. Thus \(H\) has at most three zeros. Even heights decrease to \(1/2\), odd heights increase to \(1/4\).</p></details>
 </section>

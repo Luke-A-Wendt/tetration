@@ -56,97 +56,77 @@ if(/^https?:$/.test(location.protocol)){
 <aside id="contents" class="book-nav">
 <details class="guide-fold" open><summary>Contents</summary>
 <nav aria-label="Article contents">
-<div class="guide-group"><h3>Tetration</h3>
-<a href="#definition">Towers and heights</a>
-<a href="#tower-dynamics">Towers across the base plane</a>
-<a href="#infinity">When a tower converges</a>
-<a href="#complex-tower-limits">The attraction boundary</a>
-<a href="#extension">Choosing an extension</a>
+<div class="guide-group"><h3>01 &nbsp; Towers and maps</h3>
+<a href="#definition">One tower, two maps</a>
+<a href="#notation">Complex powers</a>
+<a href="#tower-dynamics">The base plane</a>
+<a href="#infinity">Convergence</a>
+<a href="#complex-tower-limits">Attraction boundary</a>
+<a href="#integer-algorithm">Base map algorithm</a>
 </div>
-<div class="guide-group"><h3>Super functions</h3>
-<a href="#inverses">Inverting a tower</a>
-<a href="#super-logarithm">Super-logarithm</a>
-<a href="#super-roots">Super-roots at height n</a>
-<a href="#super-root">Square super-root</a>
-<a href="#root-continuation">Complex-height super-roots</a>
-<a href="#experiments">Height and inverse lookup</a>
-<a href="#iteration">Super-exponentiation</a>
-<a href="#sexp-planes">Three complex inputs</a>
-<a href="#iteration-generator">Derivatives and generator</a>
-<a href="#rational-iteration">Rational heights</a>
-</div>
-<div class="guide-group"><h3>Kneser’s base-e extension</h3>
-<a href="#dynamics">The two fixed points</a>
-<a href="#construction">Constructing the height coordinate</a>
-<a href="#calculus">Derivatives, zeros and singularities</a>
-<a href="#contour-math">Geometry of contours</a>
-<a href="#branching">Branches and sheets</a>
-</div>
-<div class="guide-group"><h3>Varying the base</h3>
-<a href="#variable-base">Real-base constructions</a>
+<div class="guide-group"><h3>02 &nbsp; Complex heights</h3>
+<a href="#extension">Between whole steps</a>
+<a href="#dynamics">Fixed points of exp</a>
+<a href="#construction">Kneser’s construction</a>
+<a href="#calculus">Derivatives and zeros</a>
+<a href="#variable-base">Real bases</a>
+<a href="#frontiers">Complex bases</a>
 <a href="#real-slices">Real-height plots</a>
-<a href="#complex-base">Complex bases</a>
-<a href="#unit-base-limit">The limit at base one</a>
 </div>
-<div class="guide-group"><h3>Computing and reading a map</h3>
-<a href="#algorithms">Computing the reference branch</a>
-<a href="#numerics">Cutoffs and resolution</a>
-<a href="#abel-polynomial-experiment">Testing a polynomial fit</a>
-<a href="#plates">Reference figures</a>
+<div class="guide-group"><h3>03 &nbsp; Computing the plots</h3>
+<a href="#algorithms">Height map algorithm</a>
+<a href="#chart-choice">Choosing a chart</a>
+<a href="#cauchy-strip">Strip construction</a>
+<a href="#numerical-checks">Accuracy checks</a>
+<a href="#contour-math">Contour geometry</a>
+<a href="#numerics">Five plot modes</a>
+<a href="#progressive-base-map">Adaptive sampling</a>
+<a href="#contour-tracing">Tracing curves</a>
+<a href="#precision">Gray regions</a>
+<a href="#plates">Figure gallery</a>
 </div>
-<div class="guide-group"><h3>Further applications</h3>
-<a href="#computation">Large-number arithmetic</a>
+<div class="guide-group"><h3>04 &nbsp; Branches and inverses</h3>
+<a href="#branching">Branches and cuts</a>
+<a href="#inverses">Super-logarithm</a>
+<a href="#super-roots">Super-roots</a>
+<a href="#experiments">Inverse lookup</a>
+<a href="#iteration">Super-exponentiation</a>
+<a href="#rational-iteration">Rational steps</a>
+</div>
+<div class="guide-group"><h3>05 &nbsp; Further study</h3>
+<a href="#abel-polynomial-experiment">Testing polynomial fits</a>
+<a href="#computation">Huge towers</a>
 <a href="#pentation">Pentation</a>
-<a href="#bibliography">Annotated bibliography</a>
+<a href="#bibliography">References</a>
 </div>
 </nav></details></aside>
 <article id="chapters" class="reading">
 <!--SECTION:definition-->
-
 <!--SECTION:tower-plane-->
-
 <!--SECTION:infinity-->
-
+<!--SECTION:integer-algorithm-->
 <!--SECTION:extension-->
-
-<!--SECTION:inverses-->
-
-<!--SECTION:experiments-->
-
-<!--SECTION:iteration-->
-
-<!--SECTION:rational-iteration-->
-
 <!--SECTION:dynamics-->
-
 <!--SECTION:construction-->
-
 <!--SECTION:calculus-->
-
-<!--SECTION:contour-math-->
-
-<!--SECTION:branching-->
-
 <!--SECTION:variable-base-->
-
-<!--SECTION:real-slices-->
-
 <!--SECTION:frontiers-->
-
+<!--SECTION:real-slices-->
 <!--SECTION:algorithms-->
-
+<!--SECTION:contour-math-->
 <!--SECTION:numerics-->
-
-<!--SECTION:polynomial-fit-->
-
 <section id="plates"><h2>Figure gallery</h2><p>Select a reference view of the base-\(e\) Kneser branch. Each plate identifies its coordinates and the feature to look for.</p><div id="plate-list"></div></section>
-
+<!--SECTION:branching-->
+<!--SECTION:inverses-->
+<!--SECTION:experiments-->
+<!--SECTION:iteration-->
+<!--SECTION:rational-iteration-->
+<!--SECTION:polynomial-fit-->
 <!--SECTION:computation-->
-
 <!--SECTION:pentation-->
 <div id="bibliography"><!--REFERENCES--></div></article></div>
 </main>
-<footer><div class="foot-inner"><a class="site-name" href="index.html"><img src="assets/power-tower.svg" width="30" height="30" alt="">Tetration Explorer</a><span>Edition 1.62</span><a href="#overview">Back to top</a></div></footer>
+<footer><div class="foot-inner"><a class="site-name" href="index.html"><img src="assets/power-tower.svg" width="30" height="30" alt="">Tetration Explorer</a><span>Edition 1.63</span><a href="#overview">Back to top</a></div></footer>
 <dialog id="plate-dialog" aria-labelledby="plate-title"><div class="dialog-head"><h2 id="plate-title"></h2><button class="close" aria-label="Close plate">×</button></div><img id="plate-large" alt=""><p id="plate-caption"></p></dialog>
 </body>
 </html>

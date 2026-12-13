@@ -1,26 +1,27 @@
 <section id="contour-math">
-<h2>Modulus and phase contours</h2>
-<p>A circle and a ray give two ways to specify an output \(w=T(z)\). A <strong>modulus contour</strong> traces every input that lands on the circle \(|w|=r\). A <strong>phase contour</strong> traces inputs that land on the ray \(w=\rho e^{i\theta}\), \(\rho&gt;0\). Their intersection locates an input with output \(re^{i\theta}\). For example, the unit-modulus contour and the zero-phase contour meet at \(z=0\), because \(T(0)=1\). For the base-\(e\) branch, \(z=1\) lands on the same ray at radius \(e\). With radii \(r=2^j\), consecutive modulus lines differ by a factor of two. Using 12 evenly spaced angles splits a turn into steps of \(\pi/6\).</p>
-<aside class="map-note"><strong>Phase beyond the magnitude cutoff.</strong> At \(z=2.4+0.03i\), the evaluator gives \(|T|\approx86.26\) and phase \(0.1920\) radians, about \(11.0^\circ\). This point lies beyond the Cartesian cutoff of 65. The link pins this point in the phase map. Switch to magnitude to compare the same neighborhood. <a href="index.html#phase-growth">Open the growth region in phase</a> · <a href="index.html#magnitude-contours">Switch to magnitude</a></aside>
-<p>White curves trace constant phase on black. The phase shading view uses a cyclic grayscale ramp. <a href="index.html?base=0&amp;im=1#phase-contours">Explore phase contours at base <i>i</i></a>.</p>
-<h3 id="orthogonal-contours">Why the contours meet at right angles</h3>
-<p>Near a point with \(T(z)\ne0\), choose a continuous local logarithm \(\log T=U+iV\). Its real part \(U=\log|T|\) measures size, and its imaginary part \(V\) is a locally continuous angle. As \(\log T\) is holomorphic, the Cauchy–Riemann equations give \(V_x=-U_y\) and \(V_y=U_x\). Hence</p>
-\[\nabla U\cdot\nabla V=U_x(-U_y)+U_yU_x=0,\qquad |\nabla U|=|\nabla V|=\left|\frac{T'(z)}{T(z)}\right|.\]
-<p>Where \(T'(z)\ne0\), both gradients are nonzero. Each contour’s tangent is perpendicular to its gradient, so the two families cross at right angles. Closely spaced contours at fixed increments of \(U\) or \(V\) indicate a large logarithmic derivative \(|T'/T|\). <a href="#ref-wegert">Wegert (2016), §2.2.3</a>.</p>
-<p>At a zero the phase is undefined. Near the <a href="#zeros-and-poles">simple zero</a> of the base-\(e\) branch, \(T(z)\approx1.09177(z+1)\), so small modulus contours approach circles and phase contours approach rays around \(-1\). At a critical point with \(T\ne0\) and \(T'=0\), both gradients vanish and the regular right-angle argument no longer applies. The slit \((-\infty,-2]\) is outside the domain of this branch. <a href="#ref-kouznetsov">Kouznetsov (2009)</a>.</p>
-<h3 id="contour-numerics">Extracting a contour from sampled values</h3>
-<p>The recurrence gives a way to avoid the last exponential. Wherever \(p=T(z-1)\) exists, \(T(z)=e^p\), so</p>
-\[\log|T(z)|=\Re p,\qquad \arg T(z)\equiv\Im p\pmod{2\pi}.\]
-<p>For another base \(\lambda\), put \(k=\operatorname{Log}\lambda\). The real and imaginary parts of \(kT(z-1)\) then give the log magnitude and the angle modulo \(2\pi\), wherever the preceding height is defined.</p>
-<p>At base \(e\), \(\log |T(4)|=T(3)\) remains accessible even though \(T(4)\) overflows ordinary double precision. For a general complex input, phase accuracy depends on the <em>absolute</em> error in \(\Im p\). Near \(10^{16}\) radians the gap between adjacent binary64 numbers is 2 radians. Reducing a rounded angle modulo \(2\pi\) cannot recover the lost digits. Compare two estimates with the circular error \(\min_{m\in\mathbb Z}|\widehat\theta-\theta+2\pi m|\), so wraparound at the positive real ray does not create a spurious error of almost a full turn. Away from the real axis, a well-resolved log magnitude can coexist with an uncertain phase.</p>
-<p>Phase is cyclic. On the display interval \([0,2\pi)\), angles \(359^\circ\) and \(1^\circ\) are two degrees apart across the positive real ray. In a resolved cell, lift consecutive angles by their shortest signed differences before interpolating. Cells crossing the branch cut, enclosing an unresolved zero, or containing motion too fast for the sampling grid need separate treatment. In particular, checking only four wrapped corner angles can miss complete turns between them.</p>
-<pre><code>for each mesh cell in the input plane:
-    collect log magnitudes and phases at its corners
-    exclude cells crossing the branch cut
-    if the log magnitudes are resolved:
-        interpolate crossings of each selected log-radius level
-    if the phases are resolved and nonzero outputs admit a consistent lift:
-        lift the phases locally across the angular seam
-        interpolate crossings of each selected angle plus multiples of 2π
-draw the resulting segments in the input plane</code></pre>
+<h2>The geometry of contours</h2>
+<p>A contour connects inputs with one shared output property. Write the input as \(\xi=x+iy\) and the output as \(w=f(\xi)\). On the <a href="index.html#height">Height map</a>, \(\xi=z\) and the base is fixed. On the <a href="index.html#base">Base map</a>, \(\xi=\lambda\) and the integer height is fixed.</p>
+<table>
+<thead><tr><th>Plot</th><th>Constraint on \(w\)</th><th>Shape in the output plane</th></tr></thead>
+<tbody>
+<tr><td>Cartesian</td><td>\(\Re w=a\) or \(\Im w=b\)</td><td>Vertical or horizontal line</td></tr>
+<tr><td>Magnitude</td><td>\(|w|=r\), \(r&gt;0\)</td><td>Circle centered at zero</td></tr>
+<tr><td>Phase</td><td>\(w=\rho e^{i\theta}\), \(\rho&gt;0\) variable</td><td>Ray in direction \(\theta\)</td></tr>
+</tbody></table>
+<p>Each curve on the screen is a <em>preimage</em> of one of these shapes. For example, a unit circle and a ray at angle zero meet at \(w=1\). Their contours meet at every input with that output, including height \(z=0\) on the base-\(e\) map.</p>
+<h3 id="orthogonal-contours">Why contours meet at right angles</h3>
+<p>Suppose \(f\) is holomorphic near the input. Write \(f=u+iv\). The gradient \(\nabla u=(u_x,u_y)\) collects the two partial derivatives. Along a regular level curve its dot product with the tangent is zero, since \(u\) stays constant. Computing \(f'\) along the real and imaginary directions gives \(u_x+iv_x=(u_y+iv_y)/i\). Equating real and imaginary parts gives the Cauchy–Riemann equations, hence</p>
+\[
+\nabla v=(-u_y,u_x),\qquad
+|\nabla u|=|\nabla v|=|f'|.
+\]
+<p>Where \(f'\ne0\), the gradients differ by a quarter turn, so the Cartesian families meet at right angles. Where \(f\ne0\) as well, apply the same argument to a local logarithm of \(f\). Its components are \(\ln|f|\) and a continuous choice of phase. Thus magnitude and phase contours also cross at right angles. <a href="#ref-wegert">Wegert, §2.2.3</a></p>
+<p>In either polar family the gradient has length \(|f'/f|\). To first order, a small spacing \(\delta\) in log magnitude or angle corresponds to a distance \(\delta/|f'/f|\) across the contours. This explains the crowding near the <a href="#zeros-and-poles">simple zero</a> at \(z=-1\) for base \(e\). There \(T(z)\) is approximately \(T'(-1)(z+1)\), so the contours resemble circles and rays. Phase is undefined at the zero itself. The argument also requires care at critical points (\(f'=0\)) and does not apply across a discontinuity.</p>
+<h3 id="contour-numerics">Recovering the last step without overflow</h3>
+<p>When the previous height exists on the chosen branch, let \(p=kT_\lambda(z-1)\) with \(k=\operatorname{Log}\lambda\). At integer height \(n\ge1\) use \(p=kw_{n-1}\). Writing \(e^p=e^{\Re p}e^{i\Im p}\) gives</p>
+\[
+\ln|w|=\Re p,\qquad \arg w\equiv\Im p\pmod{2\pi}.
+\]
+<p>For example, \(T_e(4)\) overflows double precision while its log magnitude, \(T_e(3)\), remains accessible. Phase requires small <em>absolute</em> error in \(\Im p\). Near \(10^{16}\) radians adjacent binary64 values are two radians apart. Wrapping the rounded result into one turn cannot restore the lost angle.</p>
+<aside class="map-note"><strong>Try it.</strong> At \(z=2.4+0.03i\) the base-\(e\) evaluator gives \(|w|\approx86.26\) and phase \(0.192\) radians. The magnitude exceeds a Cartesian cutoff of 65, yet the <a href="index.html#phase-growth">phase plot</a> can still show direction. Switch to magnitude contours to compare the same region. See <a href="#contour-tracing">contour tracing</a> for how the renderer handles a full turn between samples.</aside>
 </section>

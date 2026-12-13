@@ -1,150 +1,130 @@
 <section id="branching">
-<h2>Branching in complex tetration</h2>
-<p>Take a tower of two copies of \(i\). Allow every logarithm of its base, and the tower takes infinitely many positive real values. Put a third \(i\) underneath it and allow an independent logarithm for that new power. The resulting values come arbitrarily close to every point of the unit circle. Both statements concern integer heights. The branch point at height \(-2\) comes from moving another variable.</p>
-<table><thead><tr><th scope="col">What moves?</th><th scope="col">What stays fixed?</th><th scope="col">What can change?</th></tr></thead><tbody>
-<tr><td><a href="#base-parameter-monodromy">Base \(\lambda\)</a></td><td>The integer height and a starting determination</td><td>A loop around zero shifts the logarithm of the base.</td></tr>
-<tr><td><a href="#height-branch-point">Height \(z\)</a></td><td>The exponential step and a starting height germ</td><td>Going around a singularity can change the value at the same height.</td></tr>
-<tr><td><a href="#inverse-branching">Output \(w\)</a></td><td>A locally chosen inverse \(T^{-1}\)</td><td>Continuing an inverse can lead to another height or a singularity.</td></tr>
+<h2>Branches and continuation</h2>
+<p>Returning to a point after a loop can give a different value. To understand which loops matter, first identify the variable that is moving.</p>
+<p>An analytic <em>germ</em> records a holomorphic function near one point. Two such descriptions give the same germ if they agree on some neighborhood of that point. <em>Analytic continuation</em> follows a germ along a path by matching analytic functions on overlapping disks. A <em>branch</em> is a single-valued analytic choice on a domain. A <em>cut</em> excludes a curve to keep that choice single-valued. The change in a germ after continuation around a loop is its <em>monodromy</em>. <a href="#ref-forster">Forster, §7</a></p>
+<table><thead><tr><th>Moving variable</th><th>What stays fixed?</th><th>Example</th></tr></thead><tbody>
+<tr><td><a href="#base-parameter-monodromy">Base \(\lambda\)</a></td><td>Integer height</td><td>A turn around zero changes the logarithm.</td></tr>
+<tr><td><a href="#height-branch-point">Height \(z\)</a></td><td>Exponential step</td><td>A turn around \(-2\) changes the base-\(e\) value.</td></tr>
+<tr><td><a href="#inverse-branching">Output \(w\)</a></td><td>Function being inverted</td><td>Several inverse heights can meet at a critical value.</td></tr>
 </tbody></table>
-<p>A <em>germ</em> specifies an analytic function in a neighborhood of one point. A <em>branch</em> is a single-valued analytic choice on a domain. <em>Monodromy</em> describes how the germ changes when it is continued around a loop and brought back to its starting point.</p>
-<h3 id="power-sheets">What a choice of logarithm does to a power</h3>
-<p>Let \(\lambda\ne0\) and fix one logarithm \(k_0\) of \(\lambda\). Every logarithm is \(k_r=k_0+2\pi i r\), with \(r\in\mathbb Z\). The corresponding values of a power with exponent \(w\) are</p>
-\[
-p_r=e^{wk_r}=e^{wk_0}e^{2\pi i r w}.
-\]
-<p>This formula gives an exact collision test. For two indices \(r,m\), equality \(p_r=p_m\) holds precisely when \((r-m)w\in\mathbb Z\). An integer exponent gives one value. A rational exponent \(p/q\) in lowest terms with \(q&gt;0\) gives exactly \(q\) values. An irrational real exponent gives infinitely many distinct values dense on a circle. If \(\Im w\ne0\), moving from one index to the next multiplies the radius by \(e^{-2\pi\Im w}\) and turns the angle by \(2\pi\Re w\). <a href="#ref-logpowers">NIST DLMF, §4.2</a></p>
 
-<h3 id="tower-log-choices">One logarithm for the tower, or a fresh one at every level?</h3>
-<p><strong>One exponential map.</strong> Fix \(k\) and iterate \(F_k(w)=e^{kw}\). As functions of the lifted base coordinate \(k\), the integer towers satisfy</p>
+<h3 id="power-sheets">Changing the logarithm of a base</h3>
+<p>For \(\lambda\ne0\), start with \(k=\operatorname{Log}\lambda\). The other logarithms differ by whole turns. On sheet \(r\in\mathbb Z\), the corresponding power is <a href="#ref-logpowers">DLMF, §4.2(i, iv)</a></p>
 \[
-U_0(k)=1,\qquad U_{n+1}(k)=e^{kU_n(k)}.
+k_r=k+2\pi i r,\qquad p_r=e^{wk_r}=e^{wk}e^{2\pi i r w}.
 \]
-<p>Each \(U_n\) is entire in \(k\) by induction. As the base \(\lambda=e^k\) makes one counterclockwise circuit about zero, continuation carries \(k\) to \(k+2\pi i\) and the value to \(U_n(k+2\pi i)\). Every occurrence of the same base follows that one circuit. At height one \(U_1=e^k=\lambda\), so all sheets agree even though their logarithms differ. The main explorer fixes the principal base logarithm.</p>
-<p><strong>Independent power choices.</strong> A different question is to take <em>all</em> possible values each time the written tower calls for a power. Start with \(S_1(\lambda)=\{\lambda\}\) and set</p>
+<p>Dividing two powers gives \(p_r=p_m\) exactly when \((r-m)w\in\mathbb Z\). An integer exponent gives one value, and a real rational exponent \(p/q\) in lowest terms gives \(q\) values for \(q&gt;0\). Each increment of \(r\) rotates the output by \(2\pi\Re w\) and scales its radius by \(e^{-2\pi\Im w}\).</p>
+
+<h3 id="tower-log-choices">One choice for the tower or one per power?</h3>
+<p>At each base, the Base map uses one logarithm throughout the tower. To see what happens when that logarithm changes, treat \(k\) as a variable and write</p>
 \[
+U_0(k)=1,\qquad U_{n+1}(k)=\exp(kU_n(k)).
+\]
+<p>Induction shows that each \(U_n\) is entire in \(k\). One counterclockwise circuit of the base about zero adds \(2\pi i\) to \(k\). Thus analytic continuation gives \(U_n(k+2\pi i)\). The explorer instead evaluates the principal choice at each base independently.</p>
+<p>Allowing an independent logarithm at each power produces a larger set of choices. Starting at the top of the tower, define</p>
+\[
+S_1(\lambda)=\{\lambda\},\qquad
 S_{n+1}(\lambda)=\{e^{k_m w}:w\in S_n(\lambda),\ m\in\mathbb Z\}.
 \]
-<p>At integer height \(n\ge2\), an integer word \((m_2,\ldots,m_n)\) records the choices from the top of the tower down. All finite words of that length can be listed, for example in shells of increasing \(\max_j|m_j|\). Thus every finite height has at most countably many values, however intricate the plot becomes. At a positive integer base every intermediate exponent is a positive integer, so all words give the same tower. Choosing one logarithm throughout selects the diagonal words \((m,m,\ldots,m)\).</p>
+<p>Each height \(n\ge2\) needs just \(n-1\) integer indices. Listing the tuples in order of increasing largest absolute index shows the possible values are at most countable. All choices coincide for a positive integer base since every intermediate exponent is an integer.</p>
 
-<pre aria-label="Enumeration of power choices at finite height"><code>For radius R = 0, 1, 2, …:
-    Visit each integer word (m₂, …, mₙ) with max |mⱼ| = R.
-    Start w at λ.
-    For each mⱼ in order:
-        Replace w by exp((k₀ + 2πi mⱼ) w).
-    Emit the word and w.</code></pre>
-<p>This lists every choice at a specified finite height \(n\ge2\). Evaluating the formula numerically can require very high precision.</p>
-<h3 id="i-tower-sheets">The first three heights at base <i>i</i></h3>
-<p>Write \(\theta_r=\pi/2+2\pi r\). Height one gives \(i\) on every sheet. At height two the exponential has real exponent on every sheet.</p>
+<h3 id="base-parameter-monodromy">Same value, different derivatives</h3>
+<p>At height two take a local logarithm \(k(\lambda)\) with \(k(1)=0\). After \(m\) positive turns about zero, the continued function near \(1\) is</p>
 \[
-q_r=\exp(i\cdot i\theta_r)=e^{-\theta_r},\qquad
-\operatorname{Vals}(i^i)=\{q_r:r\in\mathbb Z\}.
+g_m(\lambda)=\exp\bigl(\lambda(k(\lambda)+2\pi i m)\bigr).
 \]
-<p>The principal value is \(q_0=e^{-\pi/2}\approx0.2078795764\). Moving up one sheet multiplies it by \(e^{-2\pi}\). The values are positive, tend to zero in one direction, and grow without bound in the other. For example, the neighboring values are \(q_{-1}=e^{3\pi/2}\approx111.318\) and \(q_1=e^{-5\pi/2}\approx0.0003882\). Zero itself is never attained.</p>
-<p>At height three choose inner index \(r\) and outer index \(m\). Then</p>
+<p>Since \(k'(\lambda)=1/\lambda\), all values \(g_m(1)=1\) agree but the slopes \(g'_m(1)=1+2\pi i m\) distinguish the germs.</p>
+
+<h3 id="i-tower-sheets">Two and three copies of <i>i</i></h3>
+<p>For \(\lambda=i\), the logarithms are \(i\theta_r\) with \(\theta_r=\pi/2+2\pi r\). Two copies give the positive real values \(q_r=e^{-\theta_r}\), since \(i\cdot i\theta_r=-\theta_r\). At height three, use inner index \(r\) and outer index \(m\). Then</p>
 \[
 w_{r,m}=e^{i\theta_m q_r}
        =\exp\!\bigl(2\pi i(m+\tfrac14)q_r\bigr).
 \]
+<p>The principal values use \(r=m=0\), so \(q_0=e^{-\pi/2}\approx0.20788\). Unlock the two indices below to see why varying \(m\) moves the output around a circle.</p>
 <div id="branch-lab"></div>
-<p>Fix \(r\). Every \(w_{r,m}\) is on the unit circle, and increasing \(m\) rotates it by \(2\pi q_r\). Each \(q_r\) is transcendental by the Gelfond–Schneider theorem applied to the algebraic base and exponent \(i,i\). In particular the rotation is irrational. The integer powers of this rotation form an infinite subgroup of the circle. Such a subgroup contains arbitrarily small nonzero rotations, whose successive turns reach every open arc. Its powers are therefore dense. Rotating this subgroup by the initial angle yields the same density for the displayed points. <a href="#ref-gelfond">Niven, Theorem 10.1</a></p>
-<p><strong>Even different rows have no coincidences.</strong> Put \(t=e^{-\pi/2}\), so \(q_r=t^{4r+1}\). If two height-three values were equal, then for some integer \(j\),</p>
+<details><summary>Proof that each row is dense on the unit circle</summary>
+<p>The Gelfond–Schneider theorem applies to every value of \(i^i\). The base \(i\) is algebraic and differs from \(0,1\), and the exponent \(i\) is algebraic and outside \(\mathbb Q\). Thus each \(q_r\) is transcendental, meaning it satisfies no nonzero polynomial with integer coefficients. <a href="#ref-gelfond">Niven, Theorem 10.1</a></p>
+<p>With \(r\) fixed, increasing \(m\) by one rotates the point by \(q_r\) turns. This gives infinitely many distinct points since \(q_r\) is irrational. Partition the circle into arbitrarily short arcs. Two points must lie in the same arc. Subtracting their indices yields a nonzero rotation smaller than the arc length, and repeated steps of this size get within that distance of every point. That is density.</p>
+<p>Distinct rows cannot meet either. Set \(t=q_0\), so \(q_r=t^{4r+1}\). A coincidence would imply</p>
 \[
-(4m+1)t^{4r+1}-(4m'+1)t^{4r'+1}=4j.
+(4m+1)t^{4r+1}-(4m'+1)t^{4r'+1}=4j,\qquad j\in\mathbb Z.
 \]
-<p>If \(r\ne r'\), the exponents are distinct nonzero integers. Clearing negative powers would give a nonzero integer polynomial vanishing at the transcendental number \(t\). If \(r=r'\), irrationality of \(q_r\) forces \(m=m'\). Thus the independent choices give countably many disjoint dense rows. They miss every root of unity, since \((m+1/4)q_r\) is irrational. On the single-logarithm diagonal only \(w_{r,r}\) occurs. These diagonal values tend to \(1\) as \(r\to+\infty\), since \(\theta_r e^{-\theta_r}\to0\). The density proof above varies \(m\) while holding \(r\) fixed. A positive circuit of the base around zero sends \((r,m)\) to \((r+1,m+1)\), preserving \(m-r\). Hence a base loop starting on the diagonal can never reach an off-diagonal value in this example.</p>
+<p>For \(r\ne r'\), clearing negative powers gives a nonzero integer polynomial vanishing at \(t\), a contradiction. A circuit of the base shifts both indices by one, so a point with \(m=r\) stays on that diagonal. The density proof uses independent choices.</p>
+</details>
 
-<h4 id="height-four-closure">At height four, what shape do the values approach?</h4>
-<p>Continue the independent-choice example. Let \(\mathbb T=\{u:|u|=1\}\). For a fixed outer index \(p\), the preceding values are dense on \(\mathbb T\). Continuity of \(u\mapsto e^{i\theta_p u}\) and compactness of \(\mathbb T\) show that the closure for that index is the whole curve \(C_p=\{e^{i\theta_p u}:u\in\mathbb T\}\). A point of this curve can be written \(e^{X+iY}\) where \(X^2+Y^2=\theta_p^2\).</p>
+<details id="height-four-closure"><summary>At height four, which limits are possible?</summary>
+<p>The closure of a set consists of all limits of convergent sequences from it. For fixed outer index \(p\), the continuous map \(u\mapsto e^{i\theta_p u}\) takes the compact unit circle to a closed curve \(C_p\). The preceding density result shows that the height-four values for that index are dense on this curve. Explicitly,</p>
 \[
-\overline{S_4(i)}=\left(\bigcup_{p\in\mathbb Z}C_p\right)\cup i\mathbb R.
+C_p=\{e^{X+iY}:X,Y\in\mathbb R,\ X^2+Y^2=\theta_p^2\},\qquad
+\overline{S_4(i)}=\bigcup_{p\in\mathbb Z}C_p\,\cup\, i\mathbb R .
 \]
-<p>To verify the additional imaginary axis, consider a sequence from these curves tending to a finite, nonzero value. Either some index recurs along a subsequence, or we can take \(|p|\to\infty\). In the latter case \(X\), the log radius, stays bounded. Thus \(Y\) differs from one of \(\pm|\theta_p|\) by a quantity tending to zero. Those two angles equal \(\pm\pi/2\) modulo a full turn, so the limit lies on the imaginary axis. Conversely fix any \(r&gt;0\), take \(X=\ln r\), and use both signs of \(Y=\sqrt{\theta_p^2-X^2}\) for positive \(p\to\infty\). Points on these curves approach \(+ir\) and \(-ir\). Zero is a limit as well, by taking \(X=-|\theta_p|\) and \(Y=0\). This describes the <em>closure</em>. The values actually attained at height four still have a countable enumeration.</p>
+<p>To prove the second equality, consider a sequence on these curves with a finite nonzero limit. Either a fixed index recurs or a subsequence has \(|p|\to\infty\). In the latter case \(X\) stays bounded, so</p>
+\[
+|\theta_p|-|Y|=\frac{X^2}{|\theta_p|+|Y|}\longrightarrow0.
+\]
+<p>The limiting directions can therefore only be \(\pm i\). Conversely, for any radius \(a&gt;0\) set \(X=\ln a\) and take \(Y=\pm\sqrt{\theta_p^2-X^2}\) as \(p\to+\infty\). These points approach \(\pm ia\). Setting \(X=-|\theta_p|,\ Y=0\) gives zero as a limit. Since each curve already lies in the closure, so do all these limits.</p>
+<figure class="branch-plate"><img src="assets/figures/height-four-closure.svg" alt="Log radius versus phase for successive outer sheets. Larger indices bring the arcs closer to plus and minus pi over two." loading="lazy"><figcaption>The horizontal guides at \(\pm\pi/2\) represent the imaginary rays in the output plane.</figcaption></figure>
+</details>
 
-<figure class="branch-plate"><img src="assets/figures/height-four-closure.svg" alt="Log radius versus phase at height four. Curves for larger outer sheet indices approach horizontal guides at plus and minus pi over two for each fixed log radius." loading="lazy"><figcaption>At fixed log radius, the two arcs for large outer sheet index approach phases \(+\pi/2\) and \(-\pi/2\). These horizontal guides represent the two imaginary rays in the output plane.</figcaption></figure>
-<h3 id="base-parameter-monodromy">Carry the base around zero</h3>
-<p>Keep the height fixed at two and move the <em>base</em> along a loop in the punctured plane. Choose a local logarithm \(k(\lambda)\) near the starting point. After one counterclockwise circuit of zero it returns as \(k(\lambda)+2\pi i\). The height-two germ therefore returns as a different local function. After \(m\) circuits the returned germ is</p>
+<h3 id="height-branch-point">Why height −2 is a branch point at base <i>e</i></h3>
+<p>Now fix the base. Kneser’s branch is holomorphic on \(\mathbb C\setminus(-\infty,-2]\). A loop around \(-2\) crosses this slit, so we must continue the germ beyond the displayed domain.</p>
+<p>Write \(z=-2+\zeta\). The <a href="#zeros-and-poles">simple zero at −1</a> gives \(T(-1+\zeta)=\zeta H(\zeta)\), where \(H\) is holomorphic and \(H(0)=T'(-1)&gt;0\). On a small disk \(H\) has a holomorphic logarithm, chosen real at zero. Starting on the positive real radius and using the recurrence gives</p>
 \[
-g_m(\lambda)=\exp\!\bigl(\lambda(k(\lambda)+2\pi i m)\bigr)=g_0(\lambda)e^{2\pi i m\lambda}.
+U(\zeta)=T(-2+\zeta)=\log\zeta+\log H(\zeta).
 \]
-<p>Base \(1\) makes the distinction between a value and a germ particularly sharp. Choose \(k(1)=0\). All of these functions give \(g_m(1)=1\), yet their derivatives there are \(g_m'(1)=1+2\pi i m\). The derivatives distinguish the returned germs even at a base where all their values agree. <a href="#ref-forster">Forster, §7</a></p>
-<p>The same winding integer labels all base continuations of each <a href="#tower-log-choices">finite, single-logarithm tower</a>. Its value after \(m\) turns is \(U_n(k+2\pi i m)\). Resetting the principal logarithm along the way would lose this winding information.</p>
-<h3 id="height-branch-point">Why height −2 is a branch point for Kneser’s base-<i>e</i> map</h3>
-<p>Fix the base and follow one function of height, the normalized Kneser map \(T\). Its displayed branch is holomorphic on \(D=\mathbb C\setminus(-\infty,-2]\). A circuit winding once around \(-2\) must cross the displayed cut, so the following calculation continues the germ beyond \(D\). <a href="#ref-kouznetsov">Kouznetsov, §§1–2</a> · <a href="#ref-paulsen">Paulsen and Cowgill</a></p>
-<p>The <a href="#zeros-and-poles">simple zero at height −1</a> gives \(T(-1+\zeta)=\alpha\zeta h(\zeta)\) with \(\alpha=T'(-1)&gt;0\) and \(h(0)=1\). On a sufficiently small disk \(h\) is holomorphic and nonzero. Choose its analytic logarithm with \(\log h(0)=0\), and take the determination of \(\log\zeta\) that is real for positive \(\zeta\). One backward step gives the exact local expression <a href="#ref-kouznetsov">Kouznetsov, Tables 1–2</a>.</p>
+<p>On a counterclockwise circuit, the angle of \(\zeta\) increases by \(2\pi\), while \(\log H\) returns unchanged. Thus \(U\) gains exactly \(2\pi i\). Exponentiation erases the difference. Equivalently, for a sufficiently small positive radius \(r\),</p>
 \[
-U(\zeta)=T(-2+\zeta)
-=\log\zeta+\ln\alpha+\log h(\zeta).
-\]
-<p>In \(\zeta=re^{i\theta}\), continuing \(\theta\) through \(2\pi\) adds exactly \(2\pi i\) to \(U\). After \(m\) counterclockwise turns its value is \(U+2\pi i m\), with negative \(m\) describing clockwise turns. The same increment is the contour integral of the derivative.</p>
-\[
-U'(\zeta)=\frac1\zeta+\frac{h'(\zeta)}{h(\zeta)},\qquad
+U'(\zeta)=\frac1\zeta+\frac{H'(\zeta)}{H(\zeta)},\qquad
 \oint_{|\zeta|=r}U'(\zeta)\,d\zeta=2\pi i.
 \]
-<p>The circle is oriented counterclockwise. The analytic correction has zero integral. Taking one step forward, \(e^{U+2\pi i m}=e^U\) collapses all these sheets onto the same germ at height \(-1\).</p>
+<p>The second term has zero integral because it has a single-valued primitive on the disk.</p>
 
 <h3 id="further-negative-heights">Across the slit and around −3, −4, …</h3>
-<p>A <em>cut</em> is a curve excluded to keep a chosen determination single-valued. At an interior point of the cut one can often continue a local branch through it. For \(-3&lt;x&lt;-2\), \(T(x+1)\) is real and negative, with positive derivative. The principal map therefore approaches a definite value on each side.</p>
+<p>For \(-3&lt;x&lt;-2\), \(T(x+1)\) is real and negative. The logarithm has a local branch there. Approaching the slit from above or below gives two continuations, with the signs fixed near \(-2\) by \(\log\zeta\) and preserved along this interval by continuity.</p>
 \[
-\begin{aligned}
-T(x+i0)&=\ln|T(x+1)|+i\pi,\\
-T(x-i0)&=\ln|T(x+1)|-i\pi .
-\end{aligned}
+T(x\pm i0)=\ln|T(x+1)|\pm i\pi .
 \]
-<p>At \(x=-2.5\) these are about \(-0.3623700720\pm i\pi\). Each side extends locally through this height because \(T(-1.5)\ne0\). The two extensions give different values. At \(-3&lt;x&lt;-2\) the jump is exactly \(2\pi i\). Farther left, another logarithm acts on both boundary values, and their difference generally varies with \(x\).</p>
-<p>Near \(-3\), a germ is \(V(\zeta)=\log U(\zeta)\). For small \(|\zeta|\), \(\Re U\) is large and negative. Choose an analytic logarithm \(\log_L\) on that left half-plane, continued from the chosen germ. After one counterclockwise circuit of \(-3\), the new value is \(\log_L(U+2\pi i)\). For sufficiently small \(|\zeta|\), the change can be written using the logarithm near 1.</p>
-\[
-\begin{aligned}
-\Delta V&=\log_L(U+2\pi i)-\log_L U\\
-&=\operatorname{Log}\!\left(1+\frac{2\pi i}{U}\right)
-\sim\frac{2\pi i}{U}.
-\end{aligned}
-\]
-<p>Thus the monodromy can become small near \(-3\) even though it is nonzero. Every further backward step adds another local logarithm. For any fixed number of steps these logarithms exist along sufficiently small circuits. Indeed, \(\Re U\to-\infty\), then \(\Re\log U=\ln|U|\to+\infty\), and each successive logarithm again has real part tending to \(+\infty\). For an integer \(m\ge2\), iterating forward recovers the first logarithmic germ.</p>
-\[
-\exp^{\circ(m-2)}\!\bigl(T(-m+\zeta)\bigr)=U(\zeta).
-\]
-<p>If the germ near \(-m\) returned to itself after any positive number of turns, its exponential iterate would also return to itself. Each turn changes \(U\) by \(2\pi i\) exactly. This establishes infinitely many distinct local continuations around each of these negative integer heights. <a href="#ref-kouznetsov">Kouznetsov (2009)</a></p>
-
+<p>For example, \(T(-2.5\pm i0)\approx-0.3623700720\pm i\pi\). Each side extends locally across the slit at that point. At \(-3\) the next inverse step introduces another logarithm.</p>
 <div id="monodromy-lab"></div>
+<details><summary>Why every negative integer below −1 has infinitely many local continuations</summary>
+<p>Near \(-3\) take \(V(\zeta)=\log U(\zeta)\). For small \(|\zeta|\), \(U\) stays in the left half-plane, where we can choose a single logarithm. After one turn \(U\) changes by \(2\pi i\), so</p>
+\[
+\Delta V=\operatorname{Log}\!\left(1+\frac{2\pi i}{U}\right)
+\sim\frac{2\pi i}{U}.
+\]
+<p>The principal logarithm here is valid because the entire ratio path stays near 1 as \(|\zeta|\to0\). The real part of \(V\) tends to \(+\infty\), as does the real part of each further logarithm. Thus for any fixed \(m\ge2\) these successive logs exist along sufficiently small circuits. Applying the exponential \(m-2\) times to a continued value near \(-m\) recovers the corresponding \(U\). Distinct turn counts give distinct \(U\), hence distinct starting-height values.</p>
+</details>
 
-<h3 id="zero-test">A zero test for any fixed exponential step</h3>
-<p>Fix \(k\ne0\) with \(e^k=\lambda\), and use \(T(z+1)=e^{kT(z)}\). Suppose a selected forward germ \(T(z_0+1+\zeta)\) has a zero of order \(d\ge1\), so it factors as \(\zeta^d H(\zeta)\) with \(H(0)\ne0\). Take an analytic logarithm of \(H\) on a small disk. The backward germs and their increments under one positive circuit are</p>
+<h3 id="zero-test">A test for any base</h3>
+<p>Take \(k\ne0\). A forward value that is holomorphic and nonzero has a local logarithm. If instead \(T(z_0+1+\zeta)=\zeta^d H(\zeta)\) with \(d\ge1\) and \(H\) holomorphic and nonzero near zero, then solving \(e^{kT(z_0+\zeta)}=T(z_0+1+\zeta)\) gives</p>
 \[
-\begin{aligned}
-kT(z_0+\zeta)&=d\log\zeta+\log H(\zeta)+2\pi i j,\\
-\Delta T&=\frac{2\pi i d}{k},\quad j\in\mathbb Z .
-\end{aligned}
+kT(z_0+\zeta)=d\log\zeta+\log H(\zeta)+2\pi i j,\quad j\in\mathbb Z.
 \]
-<p>All choices of the backward logarithm are spaced by \(2\pi i/k\). One circuit advances the index by \(d\), so loops in this small punctured disk starting from one index reach only its residue class modulo \(d\).</p>
-<p>A holomorphic forward germ with a nonzero value admits a local holomorphic logarithm. At height \(-1\), choosing the <a href="#base-minus-one">zero sheet</a> forces branching at \(-2\) whenever the zero has finite order. For example, take a positive real base \(\lambda\ne1\), use \(k=\ln \lambda\), and suppose a nonconstant height solution extends holomorphically to \(-1\) with real value there. Then \(e^{kT(-1)}=1\) forces \(T(-1)=0\). Its finite multiplicity gives the increment above. This argument pinpoints exactly where reality of the chosen height branch enters.</p>
-<p>The explorer’s <a href="#complex-base-chart">nonreal repelling chart</a> is entire in height, and the exponential recurrence makes it nonzero everywhere. At \(\lambda=i\) on this chart, \(k=i\pi/2\) and \(T(-1)=4\). One more backward step on this itinerary gives</p>
+<p>One positive circuit adds \(2\pi i d/k\) to \(T\). It advances the logarithm index by \(d\), so only one residue class modulo \(d\) is reachable from a given index by these small loops.</p>
+<p>In particular, a nonconstant solution real at \(-1\) and holomorphic there for a positive real base other than 1 must have \(T(-1)=0\), since \(e^{kT(-1)}=1\) and \(k\) is real. This forces branching at \(-2\). A complex choice can behave differently.</p>
+<p>For example, <a href="index.html?base=0&amp;im=1#height">base \(i\)</a> uses the <a href="#repelling-chart">repelling construction</a>. Here \(k=i\pi/2\). In the variable \(v=kT\), the chosen inverse step is \(G(v)=\operatorname{Log}v-\operatorname{Log}k+2\pi i\). Starting from \(v=k\), we get \(G(k)=2\pi i\) and \(G(2\pi i)=\ln4+2\pi i\). Dividing by \(k\) gives</p>
 \[
-T(-2)=4-\frac{2i\ln4}{\pi}.
+T_i(-1)=4,\qquad T_i(-2)=4-\frac{2i\ln4}{\pi}.
 \]
-<p>Indeed the chart uses the inverse step \(G(v)=\operatorname{Log}v-\operatorname{Log}k+2\pi i\) in the scaled variable \(v=kT\). Starting from \(v=k\) gives \(G(k)=2\pi i\) and \(G(2\pi i)=\ln4+2\pi i\). Dividing by \(k\) recovers the two heights. <a href="index.html?base=0&amp;im=1#height">Probe this chart at base \(i\)</a>.</p>
-<p>The degenerate principal choice at base 1 has an even simpler entire solution, \(T(z)=1\), since \(k=0\). At a nonreal base the example above shows how varying the base logarithm can give infinitely many values for \(i^i\) even when a particular normalized height function has no finite height branch point.</p>
+<p>At base 1 with the principal logarithm, \(k=0\) and the constant solution is \(T_1(z)=1\).</p>
 
 <h3 id="inverse-branching">Branching of the super-logarithm</h3>
-<p>Near a critical value, the <a href="#inverse-height-chart">local inverse</a> can split into branches. If \(T(z)-w_0\) has a zero of order \(d&gt;1\) at \(z_0\), its local inverses involve a \(d\)th root of \(w-w_0\). Inverse singularities can also arise when a preimage escapes to infinity. For the base-\(e\) map, \(T(iy)\) approaches \(L\) or \(L^*\) as \(y\to+\infty\) or \(-\infty\), respectively. These are asymptotic values in the output plane. Kouznetsov discusses branch points of the super-logarithm there. Their location and mechanism differ from the logarithmic height singularity at \(-2\). <a href="#ref-kouznetsov">Kouznetsov, §7 and Figure 8</a></p>
-<h3 id="fixed-point-sheet-branching">A square-root branch in the fixed points</h3>
-<p>A second base-plane example appears in the fixed points used to construct fractional iterates. Choose a logarithm of the base and keep that choice local. A fixed point \(q=e^{kq}\) has multiplier \(\mu=kq\). For \(k\ne0\) the solutions can be written using Lambert’s function.</p>
-\[
-k=\mu e^{-\mu},\qquad q=e^\mu,\qquad \mu=-W_j(-k).
-\]
-<p>At \(\mu=1\) the derivative of \(\mu e^{-\mu}\) vanishes. Put \(\mu=1+s\). Expanding at zero and inverting the leading term gives</p>
-\[
-\begin{aligned}
-ek&=(1+s)e^{-s}\\
-&=1-\tfrac12s^2+\tfrac13s^3+O(s^4),\\
-\mu_\pm&=1\pm\sqrt{2(1-ek)}+O(1-ek).
-\end{aligned}
-\]
-<p>A small circuit about \(k=1/e\) changes the sign of the square root and exchanges these two fixed points. Equivalently, use a small circuit about \(\lambda=e^{1/e}\) on the logarithm chart with \(k=1/e\) there. This circuit has zero winding about \(\lambda=0\), so the base logarithm returns to its starting value even as the fixed-point labels exchange. Every finite integer tower \(U_n(k)\) is analytic through this parameter. Whether a chosen complex-height interpolation varies analytically there requires a separate argument about that interpolation. <a href="#ref-lambert">Corless et al., §4</a> · <a href="#ref-critical">Trappmann and Kouznetsov</a></p>
+<p>A <a href="#inverse-height-chart">local inverse</a> is single-valued near a regular point. If \(T(z)-w_0\) has a zero of order \(d&gt;1\) at \(z_0\), write it as \((z-z_0)^d H(z)\) with \(H(z_0)\ne0\). The variable \(s=(z-z_0)\exp((\log H(z))/d)\) has nonzero derivative there. In this local coordinate the equation is \(s^d=w-w_0\), so one loop permutes the \(d\) roots.</p>
+<p>An inverse can also become singular when a preimage runs to infinity. The <a href="#dynamics">two vertical limits</a> of Kneser’s base-\(e\) function are asymptotic values. Kouznetsov describes the inverse branches there. <a href="#ref-kouznetsov">Kouznetsov, §7 and Figure 8</a></p>
 
-<h3 id="counting-analytic-branches">How many branches can one germ have?</h3>
-<p>Fix <em>one</em> analytic germ in one complex variable and a finite point at which to compare its continuations. Among all paths along which continuation is possible up to that point, the distinct returned analytic germs form an <strong>at most countable</strong> set. This is a consequence of the Poincaré–Volterra theorem. A useful proof encodes each successful continuation by a finite chain of small disks. Their centers can have rational real and imaginary parts and their radii can be rational. Compactness of the path allows a finite chain. Consecutive disks overlap, and the identity theorem determines the element on the next disk uniquely if it exists. There are only countably many such finite chains. Several chains can produce the same germ. <a href="#ref-forster">Forster, §7 and Lemma 23.2</a></p>
-<p>Countability alone gives neither a convenient label for each sheet nor a decision procedure for which chains work or which ones agree. The <em>monodromy theorem</em> supplies a useful simpler case. If a germ can be continued along every path in a simply connected domain, it yields a single-valued analytic function throughout that domain. <a href="#ref-forster">Forster, §7</a></p>
-<p>There are nevertheless uncountably many possible <em>starting</em> height functions. In the <a href="#extension">periodic change of height</a>, \(H_\varepsilon(1/2)=1/2+2\varepsilon\). Each admissible real \(\varepsilon\) assigns a different height to the same output \(T(1/2)\), while preserving all integer towers. Each choice defines its own germ with at most countably many continuations. <a href="#ref-abel">Trappmann and Kouznetsov</a></p>
-<h4 id="infinite-log-choices">What if the height goes to infinity?</h4>
-<p>For a fixed base and one chosen logarithm, there is one orbit starting from 1. Across all logarithms there are countably many such orbits. Which ones converge is a question about the corresponding exponential steps. If each successive power can choose a fresh logarithm, an infinite history is a sequence in \(\mathbb Z^{\mathbb N}\). There are uncountably many histories, and different histories can coincide at every height. For instance, base 2 gives the same divergent tower for every history. Counting the histories alone says nothing about which limits exist. See <a href="#complex-tower-limits">convergence of complex towers</a>.</p>
+<h3 id="fixed-point-sheet-branching">A square-root branch in the fixed points</h3>
+<p>At a fixed point \(L=e^{kL}\) the multiplier is \(\mu=kL\). Thus \(k=\mu e^{-\mu}\), or \(\mu=-W_j(-k)\) for \(k\ne0\), where \(W_j\) is a branch of the inverse of \(v\mapsto ve^v\). Near \(\mu=1\), put \(s=\mu-1\). Then</p>
+\[
+ek=(1+s)e^{-s}=1-\tfrac12 s^2+\tfrac13 s^3+O(s^4).
+\]
+<p>The double zero of \(1-ek\) gives \(\mu_\pm=1\pm\sqrt{2(1-ek)}+O(1-ek)\) by the same local-coordinate argument. A small circuit around \(k=1/e\) swaps these two fixed points. Around \(\lambda=e^{1/e}\) the local logarithm has nonzero derivative, so the same swap occurs even though the base logarithm returns unchanged. Each finite tower \(U_n\) stays analytic there. <a href="#ref-lambert">Corless et al., §4</a></p>
+
+<details id="counting-analytic-branches"><summary>How many branches can one germ have?</summary>
+<p>At a fixed endpoint, the analytic continuations of a single germ give at most countably many distinct germs. Indeed, a successful continuation along a compact path can be covered in order by finitely many overlapping disks with rational radii and rational center coordinates. Choose them small enough to lie in the local neighborhoods of continuation. Each overlap is connected. The identity theorem therefore determines the next function uniquely when it exists. There are only countably many finite chains of such disks. <a href="#ref-forster">Forster, §§7 and 23</a></p>
+<p>The monodromy theorem gives a stronger conclusion if continuation is possible along every path in a simply connected domain. Then all paths with the same endpoints yield the same germ. <a href="#ref-forster">Forster, §7</a> The choice of <a href="#extension">starting height function</a> is a separate issue.</p>
+</details>
+<details id="infinite-log-choices"><summary>How many infinite towers?</summary>
+<p>For a fixed nonzero base, using the same logarithm at every step gives at most countably many orbits. Independent choices at infinitely many steps give uncountably many index sequences, since even sequences of zeros and ones are uncountable. The values can still coincide. Base 2 gives the same divergent tower for every choice. See <a href="#complex-tower-limits">convergence of complex towers</a>.</p>
+</details>
 </section>

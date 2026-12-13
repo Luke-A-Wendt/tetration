@@ -1,0 +1,45 @@
+<section id="integer-algorithm">
+<h2>Computing the Base map</h2>
+<p>For a height \(n\) from 1 to 100, each sample is a fresh finite orbit. There is no need to choose an interpolation in height or test for convergence. In exact arithmetic every nonzero base has a finite, nonzero value at each such height.</p>
+<pre aria-label="Base map in exact arithmetic"><code>tower(λ, n)
+    if λ = 0, return outside domain
+    k ← ln |λ| + i Arg λ
+    w ← 1
+    repeat n times
+        p ← k w
+        w ← exp(p)
+    return w, Re p, Im p</code></pre>
+<p>The last two numbers are the log magnitude and an angle of \(w\). In practice we keep them before forming the final exponential. For example, at \(\lambda=i\) we have \(k=i\pi/2\), so \(w_1=i\), \(w_2=e^{-\pi/2}\approx0.20788\), and \(w_3=e^{i(\pi/2)e^{-\pi/2}}\) has magnitude 1. <a href="index.html?zre=3&amp;fre=0&amp;fim=1&amp;field=modulus#base">Inspect the third step</a>.</p>
+
+<h3 id="base-sensitivity">How fast does a sample change?</h3>
+<p>Off the logarithm cut let \(D_j=\partial w_j/\partial k\), treating the logarithm as the input. By the product and chain rules,</p>
+\[D_0=0,\qquad D_{j+1}=w_{j+1}(w_j+kD_j).\]
+<p>Since \(dk/d\lambda=1/\lambda\), the derivative of the last exponent is</p>
+\[g=\frac{1}{w_n}\frac{dw_n}{d\lambda}=\frac{w_{n-1}+kD_{n-1}}{\lambda}.\]
+<p>The <a href="assets/tower-orbit.js">orbit code</a> differentiates with respect to \(\lambda\) directly. It starts with \(w'_0=0\), computes \(g=w_j/\lambda+kw'_j\), then sets \(w'_{j+1}=w_{j+1}g\). The last \(g\) supplies the <a href="#progressive-base-map">phase resolution test</a>. A large derivative can put several turns inside one pixel even when the value at its center is accurate.</p>
+
+<h3 id="integer-error">When to stop trusting the calculation</h3>
+<p>Rounding is a separate issue. If the current absolute error is at most \(E\), the exact step exponent changes by at most \(|k|E\) for fixed \(k\). For an exponent perturbation \(|d|\le B\), the exponential series gives</p>
+\[|e^{p+d}-e^p|=e^{\Re p}|e^d-1|\le e^{\Re p}(e^B-1).\]
+<p>The browser uses this inequality with an estimated rounding allowance. In the following pseudocode \(\epsilon=2^{-52}\) is the gap from 1 to the next larger binary64 number. The factor 8 and the thresholds are implementation choices. This is an error estimate, not a certified enclosure. <a href="#ref-rounding">Goldberg, rounding error</a></p>
+<details><summary>Numerical version with range and phase checks</summary>
+<pre><code>Set w ← λ and E ← 0 at step 1.
+For λ = 1 or −1, keep w = λ at every positive step.
+Otherwise for j from 2 through n
+    p ← k w
+    B ← |k| E + 8 ε |k| |w|
+    reject nonfinite p or B
+    s ← Re p,  θ ← Im p
+    retain usable polar components for the final step
+    if s+B &lt; −42 and (B &gt; 0.08 or s &lt; −744)
+        w ← 0 as a disk center only
+        E ← max(smallest positive number, exp(s+B))
+        continue
+    if s exceeds log of largest number or B &gt; 0.08
+        stop with final polar data if usable, else unresolved
+    w ← exp(s) (cos θ + i sin θ)
+    E ← exp(s) (expm1(B) + 8 ε)</code></pre>
+<p>Here <code>expm1(B)</code> evaluates \(e^B-1\) accurately near zero. A tiny disk can still give a trustworthy next step near 1. Its center must never be reported as an exact zero. If the last Cartesian value fails, use only retained components. Direction normally needs \(B\le0.08\) radians. Tracking whole turns additionally requires \(|\theta|\le4\cdot10^{12}\).</p>
+<p>For a real step the code can use a known sign instead of evaluating trigonometric functions. A positive real base with a real exponent gives a positive value. For a negative real base and a computed safe integer exponent the sign follows its parity. In these cases the last log magnitude can also be retained for \(B\le10^{-12}\max(1,|s|)\). When the exponent was rounded, an apparent integer deserves caution. See <a href="assets/base-field-engine.js">sample status handling</a> and the <a href="source/verify-base-field.cjs">Base map tests</a>.</p>
+</details>
+</section>

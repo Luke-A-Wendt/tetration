@@ -1,65 +1,20 @@
 <section id="tower-dynamics">
-<h2 id="base-sections">Power towers across the base plane</h2>
-<p>In <a href="index.html#base">Base map</a>, every point is a base \(\lambda\). Choose a height <i>n</i> from 1 to 100 with the slider or number box.</p>
-<p>For a nonnegative integer height \(n\), the value at each nonzero base follows by iteration. The explorer uses the principal logarithm \(k=\operatorname{Log}\lambda\), with \(-\pi&lt;\arg\lambda\le\pi\).</p>
-\[w_n=T_\lambda(n),\qquad w_0=1,\qquad w_{n+1}=\exp(k w_n).\]
-<p>From \(n=0\) onward, each step to the right adds one exponential. Hold \(n\) fixed to compare nearby bases.</p>
-
-<h3>Contours at a fixed height</h3>
-<p>Cartesian contours join bases where the real or imaginary part of \(T_\lambda(z)\) is constant. The polar alternatives hold its magnitude or phase fixed. At <a href="index.html?zre=1&amp;field=contours#base">height 1</a>, the output is \(\lambda\) itself, so the Cartesian contours form a rectangular grid. At <a href="index.html?zre=2&amp;field=contours#base">height 2</a>, those lines bend. Away from the logarithm cut,</p>
-\[
-T_\lambda(2)=\exp(\lambda\operatorname{Log}\lambda),\qquad
-\frac{\partial T_\lambda(2)}{\partial\lambda}=T_\lambda(2)(1+\operatorname{Log}\lambda).
-\]
-<p>The derivative vanishes at \(\lambda=1/e\). This <a href="index.html?zre=2&amp;fcx=0.36787944&amp;fcy=0&amp;fspan=0.8&amp;fre=0.36787944&amp;fim=0&amp;field=contours#base">quadratic critical point</a> explains why two real <a href="#super-root">square super-roots</a> can give the same value.</p>
-<p>At height 8, compare <a href="index.html?zre=8&amp;field=phase-contours#base">phase contours</a> with <a href="index.html?zre=8&amp;field=phase#base">phase shading</a>. Both describe the final value \(w_8\). The contours trace selected angles, while shading shows how the angle varies between them.</p>
-<p>For heights such as \(0.5+0.25i\) and for negative integers, the result depends on a <a href="#complex-base-chart">choice of extension</a>. A chart specifies a branch and its domain. The renderer breaks contours at chart changes or unresolved cells. Select a base to read its value and chart, or switch to that base’s height map.</p>
-<p>The <a href="#plot-sampling">sampling controls</a> apply to both planes. Zoom into <a href="index.html?zre=8&amp;field=contours#base">this contour map</a> to see how the gray boundary changes as cells get smaller.</p>
-<details id="height-offsets"><summary>Why can a small height offset change the map?</summary>
-<p>Compare <a href="index.html?zre=100&amp;field=modulus&amp;fcx=0.6&amp;fcy=-0.15&amp;fspan=10.2&amp;fre=0.950472&amp;fim=-0.454507#base">height 100</a> with height 100.028394 + 0.058156<i>i</i>. At height 100 the tower starts at 1 and takes 100 exponential steps. With an offset, it starts at the chart’s value for that offset and takes the same 100 steps.</p>
-<p>Near an attracting fixed point, the two starting values can lead to almost identical results. At λ = 0.950472 − 0.454507<i>i</i> both round to 0.830655 − 0.339733<i>i</i>. Elsewhere the steps can magnify a small difference or bring the tower to a different point of a cycle. A change of chart can also produce an edge. Dark gray means the plot could not resolve the value or detail at this scale. It does not establish divergence.</p>
-</details>
-<details id="base-minus-one"><summary>Why does height −1 have a whole region of zeros?</summary>
-<p>At height −1, one more application of the exponential gives \(T(0)=1\). For \(k=\operatorname{Log}\lambda\ne0\), this determines a discrete set of possible predecessors,</p>
-\[
-e^{kT(-1)}=1
-\quad\Longrightarrow\quad
-T(-1)=\frac{2\pi i m}{k},\qquad m\in\mathbb Z.
-\]
-<p>On any connected region where the chosen \(T(-1)\) and \(k\) are continuous, the integer \(m\) is constant. The base-\(e\) Kneser branch has \(m=0\). Its value stays exactly zero throughout a region that uses that sheet, so the Cartesian view fills the region in gray. At \(\lambda=i\), the default chart gives \(m=1\) and \(T(-1)=4\). The probe displays the sheet index. At \(\lambda=1\) the explorer instead uses the constant tower \(T=1\).</p>
-<p>A boundary between these regions can mark a change in the explorer’s choice of extension. Phase is undefined at an exact zero. In a shaded view, selecting a point distinguishes an exact zero from a value the evaluator could not resolve.</p>
-</details>
-<details><summary>How can a tiny output make many contours?</summary>
-<p>When the last tower step is an exponential, write \(w=\exp(u+i\theta)\). The magnitude is \(e^u\), while the angle \(\theta\) decides where each component vanishes, however small that magnitude becomes.</p>
-\[
-\Re w=0\iff \theta=\tfrac{\pi}{2}+m\pi,\qquad
-\Im w=0\iff \theta=m\pi,\qquad m\in\mathbb Z.
-\]
-<p>The angle before reduction modulo \(2\pi\) records whole turns that the principal argument loses. In a <a href="index.html?zre=8&amp;field=contours#base">rapidly winding base slice</a>, compare the zero contours with the phase rays. The renderer checks local variation before it draws a crossing. Where adjacent curves would be too close to distinguish, it leaves a gap. Zoom in to resolve finer turns.</p>
-<p>The same geometry occurs around \(1\). If \(w=e^q\) and \(q\) is tiny, then \(w-1=q(1+q/2+q^2/6+\cdots)\). At height 3.06404958 + 2.07520615<i>i</i>, subtracting 1 from the rounded real part loses the sign of the displacement. The <a href="#precision">same displacement calculation</a> locates the contours \(\Re w=1\) and \(\Im w=0\) in either plane.</p>
-</details>
-<span id="orbit-diagnostics"></span>
-<h3 id="tower-patterns">Where the fine structure comes from</h3>
-<p>Write \(k w_n=u+iv\). Then \(w_{n+1}=e^u(\cos v+i\sin v)\). The next magnitude depends exponentially on \(u\). Each change of \(2\pi\) in \(v\) takes the phase through another full turn. Nearby bases can therefore lie in different phase bands after just a few more steps. Away from the principal-log cut, each finite iterate is a holomorphic function of the base. Its sensitivity follows by differentiating with respect to \(k\).</p>
-\[D_n=\frac{\partial w_n}{\partial k},\qquad D_0=0,\qquad D_{n+1}=w_{n+1}(w_n+kD_n).\]
-<p>Large \(|D_n|\) can put many bands within one pixel. Increasing the height changes the function under study. Zooming samples the same function more finely. Opposite sides of the negative real axis can give different towers because the principal logarithm jumps there. <a href="#ref-logpowers">NIST, logarithms and powers</a></p>
-<details><summary>How the renderer checks an integer-height sample</summary>
-<p>At a fixed base, an error \(\delta w_n\) changes the next exponent by \(k\,\delta w_n\). The exponent’s real part gives the log magnitude even when \(w_{n+1}\) would overflow. Its imaginary part gives the phase if the angle is accurate enough.</p>
-<p>Across neighboring bases, the derivative of the exponent with respect to \(\lambda\) is \((w_n+kD_n)/\lambda\). This estimates how much phase changes across a pixel in the <a href="index.html?zre=13&amp;field=phase&amp;fcx=0.95&amp;fcy=-0.14&amp;fspan=4.76&amp;fre=1.74665&amp;fim=-0.0260837#base">height-13 shaded map</a>. The renderer masks unresolved turns and takes extra samples along sharp edges.</p>
-</details>
+<h2 id="base-sections">How the Base map changes with height</h2>
+<p>At <a href="index.html?zre=1#base">height 1</a>, the map sends every nonzero base to itself. Lines of equal real part are vertical and lines of equal imaginary part are horizontal. At <a href="index.html?zre=2#base">height 2</a>, they bend. Away from the cut, the product and chain rules give</p>
+\[T_\lambda(2)=\exp(\lambda\operatorname{Log}\lambda),\qquad
+\frac{d}{d\lambda}T_\lambda(2)=T_\lambda(2)(1+\operatorname{Log}\lambda).\]
+<p>The derivative vanishes at \(\lambda=1/e\). There the second derivative is \(e\,T_{1/e}(2)&gt;0\). Along the positive real axis this is a <a href="index.html?zre=2&amp;fcx=0.36787944&amp;fcy=0&amp;fspan=0.8&amp;fre=0.36787944&amp;fim=0#base">minimum</a>, which explains the two nearby solutions of the <a href="#super-root">square super-root problem</a>.</p>
+<h3 id="tower-patterns">Where the bands come from</h3>
+<p>If \(kw_n=u+iv\), the next magnitude is \(e^u\) and its phase is \(v\) modulo \(2\pi\). A small base change can alter \(v\) by many turns after several steps. Compare the same rectangle at three heights, or switch between <a href="index.html?zre=8&amp;field=phase-contours#base">phase contours</a> and <a href="index.html?zre=8&amp;field=phase#base">phase shading</a> at height 8.</p>
 <figure class="tower-sequence" id="tower-sequence"><div>
 <a class="tower-sample" href="index.html?zre=2&amp;field=phase&amp;fcx=0&amp;fcy=0&amp;fspan=5#base" aria-label="Explore the phase at height 2"><img src="assets/figures/tower-phase-2.png" width="500" height="350" loading="lazy" alt="A broad, smooth band crosses the real axis."><span>Height 2</span></a>
 <a class="tower-sample" href="index.html?zre=6&amp;field=phase&amp;fcx=0&amp;fcy=0&amp;fspan=5#base" aria-label="Explore the phase at height 6"><img src="assets/figures/tower-phase-6.png" width="500" height="350" loading="lazy" alt="Finer bands surround several lobes."><span>Height 6</span></a>
 <a class="tower-sample" href="index.html?zre=16&amp;field=phase&amp;fcx=0&amp;fcy=0&amp;fspan=5#base" aria-label="Explore the phase at height 16"><img src="assets/figures/tower-phase-16.png" width="500" height="350" loading="lazy" alt="Narrow, branching bands enclose unresolved regions."><span>Height 16</span></a>
 </div><figcaption>Phase at three heights, over the same rectangle \(|\Re\lambda|\le 2.5,\ |\Im\lambda|\le 1.75\). Angles near zero are light. Opposite signs of the same angle share a shade. Select a frame to explore it.</figcaption></figure>
-<h3 id="tower-cycle">Fixed points, cycles and large excursions</h3>
-<p>One step has derivative \(k e^{kw}\). At a fixed point \(q\), a small displacement is therefore multiplied to first order by \(kq\). The <a href="#complex-tower-limits">attraction boundary</a> on the base selector comes from \(|kq|=1\).</p>
-<p>For a cycle \(q_0,\ldots,q_{p-1}\) of period \(p\), one circuit multiplies a small displacement by \(k^p\prod_{j=0}^{p-1}q_j\). For example, \(\lambda=1/16\) has the attracting cycle \(1/4\mapsto1/2\mapsto1/4\). Its multiplier is \(2(\ln2)^2\approx0.961\). The even tower heights approach \(1/2\) and the odd heights approach \(1/4\), slowly enough that a short orbit can look unsettled. <a href="#ref-towers">Toledo</a></p>
-<p>A first crossing of a radius records a finite event. For any even integer \(m\ge2\), take \(\lambda=-m\). Then \(w_1=-m\) and \(w_2=m^{-m}\). An arbitrarily large first step can return extremely close to zero on the next. True escape means \(\lim_{n\to\infty}|w_n|=\infty\). A finite threshold crossing or a numerical overflow alone cannot establish that limit.</p>
-<p>At \(\lambda=-1+0.45i\), the orbit first crosses radius 8 at height 4, with \(|w_4|\approx10.681\). One step later \(|w_5|\approx0.0000505\), and the following magnitude is about 1.00011. <a href="index.html?zre=6&amp;field=modulus&amp;fcx=-1&amp;fcy=0.45&amp;fspan=1.6&amp;fre=-1&amp;fim=0.45#base">Inspect the magnitude at height 6</a>.</p>
-<h3 id="exponential-parameter-space">The link to exponential fractals</h3>
-<p>For \(k\ne0\), rescale the orbit by \(v_n=k w_n\). The result belongs to the classical exponential family</p>
-\[F(v)=k e^v,\qquad v_0=k=F(0),\qquad v_n=F^{\circ(n+1)}(0).\]
-<p>The tower follows the orbit of the asymptotic value \(0\) after one step. This value arises because \(F(v)\to0\) as real \(v\to-\infty\), although \(F\) never takes the value 0. Choosing \(e^\kappa=k\) and translating by \(u=v+\kappa\) gives the familiar family \(u\mapsto e^u+\kappa\). Each escaping parameter in that coordinate lies on a <em>parameter ray</em> or at its endpoint. The displayed base coordinate is \(\lambda=e^k\). Its finite-height bands show how these iterates vary before any limit is taken. <a href="#ref-parameter-rays">Förster and Schleicher</a> · <a href="#ref-escape-classification">Förster, Rempe and Schleicher</a></p>
-<p>There are three different planes here. Varying <strong>the base</strong> changes the exponential map at every pixel. Varying <strong>the initial value</strong> while fixing the base gives the dynamical plane of one map, where its Julia set is defined. Varying <strong>the height</strong> while fixing both the base and the seed gives the <a href="index.html#height">complex-height contours</a>. Integer iteration determines the first two pictures directly. Filling in the third between consecutive integers requires a <a href="#extension">choice of height extension</a>.</p>
+<p>Raising the height changes the function. Zooming in samples the same function more finely. A gap may reflect the logarithm cut or the limits of <a href="#precision">numerical resolution</a>.</p>
+<details id="orbit-diagnostics"><summary>Can a large tower become small again?</summary>
+<p>Yes. Take \(\lambda=-m\) for a positive even integer \(m\). Then \(w_1=-m\) and \(w_2=(-m)^{-m}=m^{-m}\). The first step can be arbitrarily large and the second arbitrarily close to zero. Neither a large sample nor numerical overflow proves escape, which means \(|w_n|\to\infty\).</p></details>
+<details id="exponential-parameter-space"><summary>Why the pictures resemble exponential fractals</summary>
+<p>For \(k\ne0\) set \(v_j=kw_j\). Then \(v_0=k\) and \(v_{j+1}=k e^{v_j}\). Choose \(\kappa\) with \(e^\kappa=k\). Adding \(\kappa\) to each term gives \(u_{j+1}=e^{u_j}+\kappa\), the exponential family. Its orbit from \(\kappa\) reaches \(u_0\) in one step. The literature classifies the parameters for which that orbit escapes along curves called parameter rays and their escaping endpoints. <a href="#ref-parameter-rays">Förster and Schleicher, parameter rays</a> <a href="#ref-escape-classification">Förster, Rempe and Schleicher, classification</a></p>
+<p>The Base map varies the parameter and shows a finite iterate. A dynamical plane would instead hold the function fixed and vary its starting value.</p></details>
 </section>

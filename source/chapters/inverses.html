@@ -1,23 +1,24 @@
 <section id="inverses">
 <h2>Inverting the height or the base</h2>
-<p>In \(T_\lambda(z)=u\), any two of the base, height and value pose a question about the third. Consider \(2^{2^2}=2^4=16\). The table uses the positive real answers for this tower.</p>
+<p>Given two entries of \(T_\lambda(z)=u\), ask for the third. Take \(2^{2^2}=16\) and follow the positive real solutions.</p>
 <table><thead><tr><th>Find</th><th>Given</th><th>Example</th></tr></thead><tbody>
 <tr><td><a href="#iteration">Tower value</a></td><td>Base and height</td><td>\(T_2(3)=16\)</td></tr>
 <tr><td><a href="#super-logarithm">Height</a></td><td>Base and value</td><td>\(\operatorname{slog}_2(16)=3\)</td></tr>
 <tr><td><a href="#super-roots">Base</a></td><td>Height and value</td><td>\(\operatorname{srt}_3(16)=2\)</td></tr>
 </tbody></table>
-<p>Each inverse keeps one input fixed, shown by its subscript. When several solutions exist, choosing a branch specifies which solution to follow. <a href="#ref-robbins">Notation for the inverses</a></p>
+<p>The inverse’s subscript records which input stays fixed. A branch selects one solution when there are several. <a href="#ref-robbins">Notation for the inverses</a></p>
 
 <h3 id="super-logarithm">Super-logarithm · solving for height</h3>
-<p>Where \(T_\lambda\) is one-to-one, its inverse \(A=\operatorname{slog}_\lambda\) assigns a height to each value in its image. On the branch through \(T_\lambda(0)=1\), we have \(A(1)=0\). Applying \(A\) to the tower recurrence gives <strong>Abel’s equation</strong> wherever the inverse choices agree.</p>
+<p>Fix \(\lambda\) and abbreviate \(T=T_\lambda\). On a region where \(T\) is one-to-one, the <strong>super-logarithm</strong> \(A=\operatorname{slog}_\lambda\) sends a value back to its height. Thus \(A(T(z))=z\) on that region and \(T(A(x))=x\) on its image. If the region contains \(0\) then \(A(1)=0\).</p>
+<p>For \(z\) and \(z+1\) both in the region, set \(x=T(z)\). The recurrence gives <strong>Abel’s equation</strong>.</p>
 \[
- A(T_\lambda(z))=z,\qquad T_\lambda(A(x))=x,\qquad A(\lambda^x)=A(x)+1 .
+ A(F(x))=A(T(z+1))=z+1=A(x)+1,\qquad F(x)=\lambda^x.
 \]
-<p>Each exponential adds one to the height. A compatible logarithm subtracts one. At base \(e\), the values \(0,1,e,e^e\) have heights \(-1,0,1,2\). Kneser’s increasing real branch maps \((-2,\infty)\) onto \(\mathbb R\). Its inverse therefore accepts every real input, with \(A(x)\to-2^+\) as \(x\to-\infty\). <a href="#experiments">Try the real inverse</a>. <a href="#ref-kouznetsov">Kouznetsov (2009)</a></p>
-<p>For \(1&lt;\lambda\le e^{1/e}\), the increasing real tower from \(1\) approaches its <a href="#base-convergence">limiting fixed point</a> \(L\), so \(A(x)\to+\infty\) as \(x\to L^-\). No finite \(A(L)\) could satisfy \(A(L)=A(L)+1\). At \(\lambda=1\) the tower is constant. For \(0&lt;\lambda&lt;1\), exponentiation reverses order, which precludes a strictly increasing real height scale.</p>
+<p>On Kneser’s real base-\(e\) branch, \(0,1,e,e^e\) correspond to heights \(-1,0,1,2\). The tower increases continuously from \(-\infty\) to \(+\infty\) on \((-2,\infty)\), so its inverse accepts every real number. <a href="#construction">Construction</a> · <a href="#experiments">Try the inverse</a> <a href="#ref-kouznetsov">Kouznetsov, §7</a></p>
+<p>For \(1&lt;\lambda\le e^{1/e}\), any continuous strictly increasing interpolation of the integer towers tends to their <a href="#base-convergence">limit</a> \(L\), by comparison with consecutive integers. Thus \(A(x)\to+\infty\) as \(x\to L^-\). Abel’s equation itself rules out a finite value at a fixed point, since it would give \(A(L)=A(L)+1\). At \(\lambda=1\) all integer towers equal \(1\). For \(0&lt;\lambda&lt;1\) the first step already decreases, and the second increases.</p>
 <h4 id="inverse-height-chart">Which complex height?</h4>
-<p>One value can occur at several heights. For example, on the base-\(e\) Kneser branch, \(T_e(z)=-1+2.5i\) has solutions near \(-2.260842+0.165121i\) and \(2.155253+1.228305i\). Substitution checks each answer but cannot choose between them.</p>
-<p>Near a chosen height \(z_0\) where \(T=T_\lambda\) is holomorphic and \(T'(z_0)\ne0\), the inverse taking \(x_0=T(z_0)\) to \(z_0\) is unique locally. Differentiate \(T(A(x))=x\) twice to obtain</p>
+<p>Over the complex numbers we must choose which preimage to follow. For instance, evaluating the base-\(e\) <a href="#algorithms">numerical approximation</a> at \(-2.26084163+0.16512094i\) and \(2.15525259+1.22830546i\) gives \(-1+2.5i\) to six decimal places in both cases.</p>
+<p>Near a chosen height \(z_0\) where \(T=T_\lambda\) is holomorphic and \(T'(z_0)\ne0\), the inverse taking \(x_0=T(z_0)\) to \(z_0\) is unique locally. This is the holomorphic inverse function theorem. Differentiating \(T(A(x))=x\) twice gives \(T'(A)A'=1\) and \(T''(A)(A')^2+T'(A)A''=0\). Thus for small \(d\),</p>
 \[
  A'(x)=\frac{1}{T'(A(x))},\qquad
  A(x_0+d)=z_0+\frac{d}{T'(z_0)}
@@ -26,20 +27,20 @@
 <p>Small \(|T'|\) amplifies input error. The linear term predicts the next height along a path. Newton’s method can refine that estimate, but continuing around a singular value can return a different height. See <a href="#inverse-branching">inverse branching</a>.</p>
 
 <h3 id="super-roots">Super-roots · solving for the base</h3>
-<p>Fix an integer height \(n\ge0\). A super-root \(a=\operatorname{srt}_n(u)\) is a base satisfying \(T_a(n)=u\). We use nonzero bases throughout. At height zero every base gives \(1\), so there is no single inverse. At height one the base is \(u\) itself for \(u\ne0\). At higher heights the unknown base appears at every level. Evaluate the top power first.</p>
+<p>Fix an integer height \(n\ge0\) and call the unknown base \(a\). A super-root \(a=\operatorname{srt}_n(u)\) satisfies \(T_a(n)=u\). We exclude \(a=0\), so every nonnegative integer tower is nonzero. At height zero every base gives \(1\), so there is no single inverse. At height one the base is \(u\) itself for \(u\ne0\). At higher heights the unknown base appears at every level. Evaluate the top power first.</p>
 \[
  \underbrace{a^a=u}_{\text{square}},\qquad
  \underbrace{a^{a^a}=u}_{\text{cube}},\qquad
  \underbrace{a^{a^{a^a}}=u}_{\text{fourth}} .
 \]
-<p>For \(n\ge1\) and \(u&gt;1\) there is exactly one positive solution. A positive base below \(1\) gives a tower below \(1\). On \([1,\infty)\), induction in \(T_a(n+1)=a^{T_a(n)}\) shows that the tower is continuous, strictly increasing in \(a\) and unbounded. This gives a bisection method on \([1,u]\).</p>
-<p>For instance, \(2\) is the positive fourth super-root of \(65536\). Over the complex numbers, even the cube example above has another solution, \(a\approx2.33961+2.80780i\), using the principal logarithm of the base.</p>
+<p>For \(n\ge1\) and \(u&gt;1\) there is exactly one positive solution. A positive base below \(1\) gives a tower below \(1\). For \(a\ge1\), \(T_a(1)=a\). Each further step takes the exponential of \((\ln a)T_a(n)\), a continuous strictly increasing function if \(T_a(n)\) is positive, continuous and increasing. Thus \(T_a(n)\) increases continuously from \(1\) and is at least \(a\). Bisection on \([1,u]\) finds the root.</p>
+<p>For instance, \(2\) is the positive fourth super-root of \(65536\). The equation \(a^{a^a}=16\) also has a numerical solution \(a\approx2.33961+2.80780i\), using the principal logarithm of the base.</p>
 <details><summary>Why does the cube have one positive root even below 1?</summary>
 <p>Set \(t=\ln a\). Taking the logarithm of the tower gives</p>
 \[
- F(t)=\ln T_a(3)=t\exp(t e^t),\qquad F'(t)=\exp(t e^t)\big[1+t(1+t)e^t\big].
+ G(t)=\ln T_a(3)=t\exp(t e^t),\qquad G'(t)=\exp(t e^t)\big[1+t(1+t)e^t\big].
 \]
-<p>Outside \((-1,0)\) the bracket is at least \(1\). Inside, \(t(1+t)\ge-1/4\) and \(e^t&lt;1\), so it is at least \(3/4\). Thus \(F\) increases strictly from \(-\infty\) to \(+\infty\). It crosses \(\ln u\) exactly once for every \(u&gt;0\).</p>
+<p>Outside \((-1,0)\) the bracket is at least \(1\). Inside, \(t(1+t)\ge-1/4\) and \(e^t&lt;1\), so it is at least \(3/4\). Thus \(G\) increases strictly from \(-\infty\) to \(+\infty\). It crosses \(\ln u\) exactly once for every \(u&gt;0\).</p>
 </details>
 
 <h3 id="super-root">Square super-root · where two branches meet</h3>
@@ -47,7 +48,7 @@
 \[
  a=\exp(W_j(\ln u))
 \]
-<p>for each real branch value \(W_j(\ln u)\). By default, ssqrt uses \(W_0\). The exponential form handles \(u=1\) directly, where the alternative \(\ln u/W_0(\ln u)\) would give \(0/0\). <a href="#ref-lambert">Corless et al. (1996)</a></p>
+<p>for each real branch value \(W_j(\ln u)\). For a single real answer we take \(W_0\). The exponential form handles \(u=1\) directly, where the alternative \(\ln u/W_0(\ln u)\) would give \(0/0\). <a href="#ref-lambert">Corless et al. (1996)</a></p>
 <p>The derivative of \(g(a)=a^a\) is \(g'(a)=a^a(1+\ln a)\). The graph descends from the open endpoint \(g(0^+)=1\) to its minimum \(u_*=e^{-1/e}\approx0.69220063\) at \(a_*=1/e\), then rises without bound. Move the target line to count intersections.</p>
 <figure class="inverse-figure" id="root-figure">
 <svg viewBox="0 0 520 220" role="img" aria-label="A horizontal target intersects the two real branches of a to the power a."></svg>
@@ -59,42 +60,43 @@
 <tr><td>\(u&lt;u_*\)</td><td>None.</td></tr>
 <tr><td>\(u=u_*\)</td><td>One double root, \(1/e\).</td></tr>
 <tr><td>\(u_*&lt;u&lt;1\)</td><td>Two. \(W_{-1}\) gives \(0&lt;a&lt;1/e\), and \(W_0\) gives \(1/e&lt;a&lt;1\).</td></tr>
-<tr><td>\(u\ge1\)</td><td>One, from \(W_0\). At \(u=1\) the lower branch tends to the excluded base \(0\).</td></tr>
+<tr><td>\(u\ge1\)</td><td>One, from \(W_0\). As \(u\to1^-\) the lower branch tends to the excluded base \(0\).</td></tr>
 </tbody></table>
-<p>At the minimum \(g''(a_*)=eu_*\), so the first nonconstant term is quadratic. Inverting it explains the two branches and their steep slopes.</p>
+<p>Away from the minimum, implicit differentiation gives the inverse slope. At the minimum \(g''(a_*)=eu_*\), so the first nonconstant term is quadratic. Inverting it explains the two branches and their steep slopes.</p>
 \[
  \frac{da}{du}=\frac{1}{u(1+\ln a)},\qquad
  a=\frac1e\ \pm\sqrt{\frac{2(u-u_*)}{eu_*}}+O(u-u_*) .
 \]
-<p>A small complex loop around \(u_*\) exchanges these roots.</p>
+<p>Locally \(g(a)-u_*=(a-a_*)^2 B(a)\) with \(B(a_*)\ne0\). Taking an analytic square root of \(B\) gives a local coordinate \((a-a_*)\sqrt{B(a)}\) whose square is \(u-u_*\). One small loop around \(u_*\) therefore exchanges the two roots.</p>
 
 <h3 id="complex-super-root">Square super-roots in the complex plane</h3>
-<p>Use the principal base logarithm \(k=\operatorname{Log}a\), so \(-\pi&lt;\Im k\le\pi\). Since \(a^a=\exp(k e^k)\), the target \(u=0\) is impossible. For \(u\ne0\), take all logarithms of the target while keeping \(k\) inside its strip.</p>
+<p>Use the principal base logarithm \(k=\operatorname{Log}a\), so \(-\pi&lt;\Im k\le\pi\). Since \(a^a=\exp(k e^k)\), the target \(u=0\) is impossible. For \(u\ne0\), the exponent \(k e^k\) must equal a logarithm of \(u\). Call the integer \(m\) selecting that logarithm its <strong>lift</strong>.</p>
 \[
  s_m=\operatorname{Log}u+2\pi i m,\qquad
  k=W_j(s_m),\qquad -\pi&lt;\Im k\le\pi,\qquad
  a=e^k,\quad j,m\in\mathbb Z .
 \]
-<p>Keep finite solutions only. Every root yields such a \(k\), and the strip test ensures \(\operatorname{Log}(e^k)=k\), so each retained value gives a root. Every \(m\) admits the principal \(W_0\) solution. Distinct \(m\) give distinct bases since \(a\operatorname{Log}a\) determines \(s_m\). Thus every nonzero target has countably infinitely many complex bases. <a href="#ref-logpowers">NIST, logarithms and powers</a> <a href="#ref-lambert">Lambert W branches</a></p>
+<p>Retain finite values only, using upper boundary values on the negative real cut. Every root yields such a \(k\), and the strip test ensures \(\operatorname{Log}(e^k)=k\), so each retained value gives a root. For each \(m\) at least one solution lies in the strip, as shown below. Distinct \(m\) give distinct bases since \(a\operatorname{Log}a\) determines \(s_m\). Thus every nonzero target has countably infinitely many complex bases. <a href="#ref-logpowers">NIST, logarithms and powers</a> <a href="#ref-lambert">Lambert W branches</a></p>
 <p>At \(m=0\), the two positive roots merge at \(u_*\) and become a complex conjugate pair as the positive target decreases. For example, \(i^i=(-i)^{-i}=e^{-\pi/2}\). At \(m=1\), one solution of \(a^a=1\) is \(a\approx2.21358343+3.11399995i\).</p>
 <details><summary>When does a second solution exist for the same logarithm?</summary>
 <p>Write \(s_m=X+iY\). For \(Y&gt;0\), the principal solution has positive imaginary part. A second solution must have negative imaginary part and uses \(W_{-1}\). For \(Y&lt;0\), reflect the construction and use \(W_1\). With \(q=|Y|/\pi\), the second solution exists precisely when</p>
 \[
  X&lt;-q\ln q\quad (Y&gt;0),\qquad X\le-q\ln q\quad (Y&lt;0).
 \]
-<p>To see why, take \(Y&gt;0\), \(\theta=\arg s_m\), and \(k=b+it\). The argument equation gives \(b=t\cot(\theta-t)\). The only possible intervals in the strip are \(0&lt;t&lt;\theta\) and \(-\pi&lt;t&lt;\theta-\pi\). On either, solve</p>
+<p>To see why, take \(Y&gt;0\), \(\theta=\operatorname{Arg}s_m\), and \(k=b+it\). Since \(k=|s_m|e^{-b}e^{i(\theta-t)}\), the imaginary part \(t\) must have the sign of \(\sin(\theta-t)\). Dividing the two components gives \(b=t\cot(\theta-t)\). The only possible intervals in the strip are \(0&lt;t&lt;\theta\) and \(-\pi&lt;t&lt;\theta-\pi\). Equating magnitudes on either interval gives</p>
 \[
  H(t)=b+\ln\left|\frac{t}{\sin(\theta-t)}\right|=\ln |s_m|,\qquad H'(t)=\frac{(1+b)^2+t^2}{t}.
 \]
-<p>The first interval covers all real values of \(H\) increasingly. On the second, \(H\) decreases from \(H(-\pi)\) to \(-\infty\). At \(t=-\pi\) one has \(b=-\pi X/Y\), so \(H(-\pi)-\ln|s_m|=-X/q-\ln q\). Reflection includes the edge \(+\pi\) and excludes \(-\pi\), explaining the unequal endpoints. For real \(s_m&lt;0\), take the upper boundary values of \(W_0,W_{-1}\). They coincide at \(-1/e\). For real \(s_m\ge0\) only \(W_0\) is finite and admissible.</p>
+<p>The first interval covers all real values of \(H\) increasingly. On the second, \(H\) decreases from \(H(-\pi)\) to \(-\infty\). At \(t=-\pi\) one has \(b=-\pi X/Y\), so \(H(-\pi)-\ln|s_m|=-X/q-\ln q\). Reflection includes the edge \(+\pi\) and excludes \(-\pi\), explaining the unequal endpoints.</p>
+<p>When \(Y=0\), the imaginary part of \(k e^k\) rules out \(t=\pi\). Any solution with \(t\ne0\) must satisfy \(b=-t\cot t\). Its product \(k e^k\) is negative real. With \(\theta=\pi\), \(H(t)\) increases from \(-1\) to \(+\infty\) for \(0&lt;t&lt;\pi\). Reflection gives the conjugate solution. Hence this pair occurs only for \(X&lt;-1/e\). For \(t=0\), solve \(b e^b=X\) on the real line. There are two roots on \((-1/e,0)\), a double root at \(-1/e\), and a single root for \(X\ge0\).</p>
 </details>
 
 <h3 id="root-continuation">From whole towers to complex super-roots</h3>
 <p>For a complex height \(z\), first specify how the tower varies with its base. The equation for a chosen root \(a=\operatorname{srt}_z(u)\) is still \(T_a(z)=u\). For example, the Kneser value \(T_e(1/2)\approx1.64635423\) has \(e\) as one possible base at height \(1/2\). At imaginary height \(i\), the same base gives \(T_e(i)\approx0.78569639+0.91630262i\).</p>
-<p>Write \(F(a,z)=T_a(z)\). If \(F\) is holomorphic near a solution and its base derivative \(F_a\ne0\), the implicit function theorem gives a unique nearby root depending holomorphically on both inputs. Differentiating \(F(a,z)=u\) gives</p>
+<p>Write \(S(a,z)=T_a(z)\). If \(S\) is holomorphic near a solution and its base derivative \(S_a\ne0\), the implicit function theorem gives a unique nearby root depending holomorphically on both inputs. Differentiating \(S(a,z)=u\) gives</p>
 \[
- \frac{\partial a}{\partial u}=\frac1{F_a},\qquad
- \frac{\partial a}{\partial z}=-\frac{F_z}{F_a}.
+ \frac{\partial a}{\partial u}=\frac1{S_a},\qquad
+ \frac{\partial a}{\partial z}=-\frac{S_z}{S_a}.
 \]
 <p>A small base derivative makes the inverse sensitive. Where it vanishes, branches may meet, as at the minimum of \(a^a\). The local result requires a consistent <a href="#variable-base">choice of continuation</a>.</p>
 <details><summary>How to follow one root numerically</summary>
@@ -102,6 +104,6 @@
 \[
  (\operatorname{Log}a)\,T_a(n-1)=\operatorname{Log}u+2\pi i m,\qquad m\in\mathbb Z .
 \]
-<p>For a general height, start from a known solution and use the derivatives above to predict the base after a small change in the target or height. Correct it with Newton steps \(a\leftarrow a-(F(a,z)-u)/F_a(a,z)\), using the same branches throughout. A small residual \(|T_a(z)-u|\) checks the equation at that point. Near a critical value, even a small residual can conceal a large error in the base.</p>
+<p>For a general height, start from a known solution and use the derivatives above to predict the base after a small change in the target or height. Correct it with Newton steps \(a\leftarrow a-(S(a,z)-u)/S_a(a,z)\), using the same branches throughout. A small residual \(|T_a(z)-u|\) checks the equation at that point. Near a critical value, even a small residual can conceal a large error in the base.</p>
 </details>
 </section>

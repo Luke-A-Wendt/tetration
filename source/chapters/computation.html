@@ -1,13 +1,24 @@
 <section id="computation">
 <h2>Computing with large towers</h2>
-<p>Choose a representation to match the question. The exact integer, its size, and its last digits require different amounts of information.</p>
-<h3 id="size-and-arithmetic">Size, digits, and arithmetic</h3>
-<p>For a positive integer \(N\), the decimal digit count is \(1+\lfloor\log_{10}N\rfloor\). If \(N=10^M\) for an integer \(M\ge0\), the count is exactly \(M+1\). Thus \(10\uparrow\uparrow3=10^{10^{10}}\) has \(10^{10}+1\) digits. An exact expression for its digit count fits on a line.</p>
-<p>A logarithm removes a tower layer, so \(\log_a T(n)=T(n-1)\) for real \(a&gt;1\) and integer height \(n\ge1\). If only the size of a sum matters, store \(L_X=\log X\) and \(L_Y=\log Y\) with \(L_X\ge L_Y\) and \(X,Y&gt;0\). Then \(\log(X+Y)=L_X+\log(1+e^{L_Y-L_X})\). Implementations can evaluate the correction with <code>log1p</code>. For a product, \(\log(XY)=L_X+L_Y\). At finite precision the smaller addend can disappear even when its exact value changes the last digits of the answer. A logarithmic estimate of a digit count also needs extra precision if the result is close to an integer boundary.</p>
-<h3 id="layer-arithmetic">A floating-point analogue for towers</h3>
-<p>Level-index arithmetic stores a nonnegative integer level \(k\) and an index \(0\le f&lt;1\). In the positive large-number sector the represented value is \(X=\exp^{\circ k}(f)\). One logarithm peels off a level. With \(k=3\) and \(f=0\) the value is \(e^e\). At high levels, nearby stored indices correspond to vastly separated ordinary numbers. This helps with scale estimates and makes cancellation particularly sensitive. Clenshaw and Olver derive rules for arithmetic in the level-index coordinates. Alternatively, storing the continuous height \(h=T^{-1}(X)\) turns base-\(e\) exponentiation into addition of one. Ordinary addition in that coordinate requires \(T^{-1}(T(h_1)+T(h_2))\), so an efficient encoding of size still needs separate arithmetic algorithms. <a href="#ref-level">Clenshaw &amp; Olver</a></p>
+<p>The size of a tower and its last digits can sometimes be found without writing down the tower itself.</p>
+<h3 id="size-and-arithmetic">Size, digits and arithmetic</h3>
+<p>A positive integer \(N\) has \(d\) decimal digits exactly when \(10^{d-1}\le N&lt;10^d\). Hence \(d=1+\lfloor\log_{10}N\rfloor\). Write \(a\uparrow\uparrow n=T_a(n)\). For example, \(10\uparrow\uparrow3=10^{10^{10}}\) has exactly \(10^{10}+1\) digits. For \(T_2(5)=2^{65536}\), the same formula gives \(1+\lfloor65536\log_{10}2\rfloor=19729\) digits. <a href="#ref-oeis">OEIS, integer towers and digit counts</a> If the logarithm is close to an integer, rounding it before taking the floor can change the count.</p>
+<p>A logarithm removes a tower layer, so \(\log_\lambda T_\lambda(n)=T_\lambda(n-1)\) for \(\lambda&gt;1\) and \(n\ge1\). For arithmetic with \(X\ge Y&gt;0\), store \(r=\ln X\) and \(s=\ln Y\). Multiplication becomes addition. Factoring \(X\) out of a sum gives</p>
+\[
+ \ln(XY)=r+s,\qquad \ln(X+Y)=r+\ln(1+e^{s-r}).
+\]
+<p>Since \(s-r\le0\), the exponential cannot overflow. Use <code>log1p</code> for the logarithm of one plus a tiny correction. The final addition can still lose that correction at finite precision.</p>
+<h3 id="layer-arithmetic">Storing many layers</h3>
+<p>Level-index arithmetic represents \(X\ge1\) by an integer level \(m\ge1\) and an index \(0\le f&lt;1\), with \(X=\exp^{\circ m}(f)\). Apply natural logarithms until the result is below \(1\). That result is \(f\) and the step count is \(m\). For example, \(m=3\), \(f=0\) gives \(e^e\). Small index errors at high levels can cause enormous absolute errors in \(X\). <a href="#ref-level">Clenshaw and Olver, level-index arithmetic</a></p>
+<p>Storing the continuous height \(h=\operatorname{slog}_e(X)\) also makes exponentiation a unit step. Addition now requires evaluating \(\operatorname{slog}_e(T_e(h_1)+T_e(h_2))\).</p>
 <h3 id="last-digits">The last three digits of a tower</h3>
-<p>Find \(3\uparrow\uparrow4\pmod{1000}\). The exponent is \(3\uparrow\uparrow3=3^{27}\). The Carmichael function bounds exponents of units modulo an integer. Since 3 is coprime to 1000 and \(\lambda_{\mathrm C}(1000)=100\), reducing the exponent modulo 100 preserves the last three digits. Repeated squaring gives</p>
+<p>Find \(3\uparrow\uparrow4\) modulo \(1000\). Its exponent is \(3\uparrow\uparrow3=3^{27}\). Carmichael’s function \(\lambda_{\mathrm C}(M)\) is the least positive exponent sending every integer coprime to \(M\) to \(1\) modulo \(M\). The prime-power formulas and the Chinese remainder theorem give <a href="#ref-carmichael">Carmichael</a> <a href="#ref-modular">Hittmeir, Definition 2.1 and Lemma 2.3</a></p>
+\[
+ \lambda_{\mathrm C}(1000)
+ =\operatorname{lcm}\big(\lambda_{\mathrm C}(8),\lambda_{\mathrm C}(125)\big)
+ =\operatorname{lcm}(2,100)=100.
+\]
+<p>Since \(3^{100}\equiv1\pmod{1000}\), reduce the exponent modulo \(100\). Repeated squaring gives</p>
 \[3^{27}\equiv87\pmod{100},\qquad 3\uparrow\uparrow4\equiv3^{87}\equiv387\pmod{1000}.\]
-<p>In Python this calculation is <code>pow(3, pow(3, 27, 100), 1000)</code>. Carmichael reduction applies to bases coprime to the modulus. For a shared prime factor \(p\), work modulo each prime power \(p^j\) separately. If \(p^v\) exactly divides the base \(a\), then \(a^k\equiv0\pmod{p^j}\) as soon as \(vk\ge j\). Compute the coprime residues by exponent reduction and combine the residues by the Chinese remainder theorem. <a href="#ref-carmichael">Carmichael</a> and <a href="#ref-modular">Hittmeir</a>.</p>
+<p>In Python this is <code>pow(3, pow(3, 27, 100), 1000)</code>. If a positive integer base shares factors with the modulus, work modulo each prime power \(p^j\) separately. When \(p^v\) exactly divides the base \(a\) with \(v&gt;0\), the residue of \(a^m\) is zero as soon as \(vm\ge j\). For smaller exponents compute directly. Reduce exponents on the coprime factors and combine the residues by the Chinese remainder theorem.</p>
 </section>

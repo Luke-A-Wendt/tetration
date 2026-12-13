@@ -1,12 +1,13 @@
 <section id="calculus">
-<h2>Reading the grid with complex calculus</h2>
-<p>Kneser’s base-\(e\) branch is holomorphic on \(D=\mathbb C\setminus(-\infty,-2]\). Near a regular point \(z\), a tiny displacement \(d\) maps to \(T'(z)d+O(d^2)\). Thus a tiny circle stays circular to first order, two grid lines keep their crossing angle, and a cell’s area scales by \(|T'(z)|^2\), wherever \(T'(z)\ne0\). Differentiating the height equation gives an exact relationship between neighboring strips.</p>
+<h2>How the map stretches and turns</h2>
+<p>Continue with the base-\(e\) branch on \(D=\mathbb C\setminus(-\infty,-2]\). Its first-order approximation is \(T(z+d)=T(z)+T'(z)d+O(d^2)\). Where \(T'(z)\ne0\), complex multiplication rotates by \(\arg T'(z)\) and scales lengths by \(|T'(z)|\). This preserves angles and multiplies areas by \(|T'(z)|^2\) to first order.</p>
+<p>Differentiate \(T(z+1)=e^{T(z)}\) by the chain rule, then apply the result repeatedly.</p>
 \[T'(z+1)=T(z+1)T'(z),\qquad
 T'(z+n)=T'(z)\prod_{j=1}^{n}T(z+j)\quad(n\ge1).\]
-<p>A move one unit to the right multiplies the local magnification by the magnitude of the new output and adds its argument to the local rotation. In the polar grid, the hub maps from \(0\) to \(1\). Since \(T'(0)\approx1.09176735126\) is positive real, a ring of small input radius \(r\) maps to within \(O(r^2)\) of a circle of radius \(T'(0)r\), centered at \(1\). The linear term introduces zero rotation. <a href="#ref-kouznetsov">Kouznetsov, Table 2</a></p>
-<h3 id="zeros-and-poles">One simple zero and no poles</h3>
-<p>On the real interval \((-2,\infty)\), \(T\) is strictly increasing. The normalization gives \(e^{T(-1)}=1\), so its only real zero is \(-1\). At every nonreal height \(z\), its predecessor \(z-1\) also lies in \(D\). Hence \(T(z)=e^{T(z-1)}\ne0\). The derivative identity gives \(T'(-1)=T'(0)&gt;0\), so the zero is simple. On a Cartesian contour plot it is the unique intersection of the two zero-level curves. <a href="#ref-kouznetsov">Kouznetsov, §§2–4</a></p>
-<p>Holomorphy excludes poles throughout \(D\). At its boundary, taking a logarithm of the simple zero gives</p>
+<p>Each unit step multiplies the local scale by the magnitude of the new value. At the origin \(T(0)=1\) and \(T'(0)\approx1.09176735126\). A small circle of radius \(r\) about zero maps within \(O(r^2)\) of a circle about 1 of radius \(T'(0)r\). <a href="#ref-kouznetsov">Kouznetsov, Eq. 6.3 and Table 2</a></p>
+<h3 id="zeros-and-poles">Why the zero is at −1 and the cut starts at −2</h3>
+<p>On the real line \(T\) is strictly increasing, and \(e^{T(-1)}=1\) gives \(T(-1)=0\). For nonreal \(z\), its predecessor \(z-1\) belongs to \(D\), so \(T(z)=e^{T(z-1)}\ne0\). The sole zero is simple because \(T'(-1)=T'(0)&gt;0\) by the derivative identity and local invertibility at zero. This is where the real and imaginary zero contours cross.</p>
+<p>There are no poles in \(D\), where \(T\) is holomorphic. At the edge of \(D\), factor the simple zero as \(T(-1+\zeta)=T'(-1)\zeta(1+O(\zeta))\). Taking the logarithm real on the positive ray gives</p>
 \[T(-2+\zeta)=\operatorname{Log}\zeta+\ln T'(-1)+O(\zeta).\]
-<p>Thus the real vertical asymptote at \(-2\) comes from a <a href="#height-branch-point">logarithmic branch point</a>. Its distance from zero is exactly 2, the radius of the Maclaurin series. On smaller circles <a href="#cauchy-strip">Cauchy’s formula</a> recovers values and derivatives from the boundary data.</p>
+<p>Consequently \(T(x)\to-\infty\) as real \(x\downarrow-2\). The point \(-2\) is a <a href="#height-branch-point">logarithmic branch point</a>, so \(T(-2)\) itself is undefined. The Taylor series about 0 has radius exactly 2. The open disk of that radius lies in \(D\), and any larger disk would contain this singularity.</p>
 </section>

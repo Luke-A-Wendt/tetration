@@ -1,36 +1,35 @@
 <section id="frontiers">
 <h2>Complex bases</h2>
-<h3 id="complex-base">Choosing a complex base</h3>
-<p>For \(\lambda=a+bi\ne0\), the <a href="#tower-dynamics">principal logarithm convention</a> gives \(k=\ln|\lambda|+i\arg\lambda\). For example, \(i^i=e^{-\pi/2}\) on this sheet. The <a href="#i-tower-sheets">tower of \(i\)</a> illustrates other choices.</p>
+<h3 id="complex-base">Varying the parameter</h3>
+<p>Take a nonzero base \(\lambda=a+bi\) with \(a,b\) real, and set \(k=\operatorname{Log}\lambda\). The <a href="index.html#base">Base map</a> varies \(\lambda\) at an integer height. Every point uses the same recursion \(w_{n+1}=e^{kw_n}\) from \(w_0=1\). The <a href="index.html#height">Height map</a> holds \(\lambda\) fixed. It also needs a choice of extension in \(z\).</p>
 
-<h4 id="parameter-paths">Following a path in the base plane</h4>
-<p>Move the base by dragging the point in the base plane. A real sweep changes \(a\) at fixed \(b\). An imaginary sweep changes \(b\) at fixed \(a\). A circular path with real center \(a_0\) and radius \(r\) has</p>
-\[\lambda(\theta)=a_0+r\cos\theta+i\,r\sin\theta,\qquad 0\le\theta\le2\pi.\]
-<p>For a loop that encloses zero, the principal logarithm jumps across the negative real axis. The <a href="#base-parameter-monodromy">monodromy figure</a> instead follows one continuous logarithm around the loop.</p>
-<p>Along a smooth path away from the cut, the <a href="#tower-patterns">parameter derivative</a> \(D_n=\partial w_n/\partial k\) gives the velocity of each tower value by the chain rule.</p>
-\[
-\dot w_n=D_n\,\frac{\dot\lambda}{\lambda}.
-\]
-<p>At height one, \(w_1=\lambda\) traces the path itself. Higher towers can amplify small changes of the base when \(|D_n/\lambda|\) is large.</p>
-<h4 id="complex-base-chart">Fractional-height charts</h4>
-<p>Near a positive real base the default chart follows the local construction selected on the real axis where the numerical solver can resolve it. Above \(e^{1/e}\) a strip solver follows the upper and lower fixed points separately. In the attracting interval it continues the multiplier and the logarithm chosen for that multiplier. At small positive bases on the repelling branch it follows the same inverse itinerary on both sides. The plot names the active chart. <a href="#base-continuity">Compare the two sides of the real axis</a>.</p>
-<h4 id="repelling-chart">The repelling alternative</h4>
-<p>For a nonreal base outside the regions assigned to an attracting, parabolic, or two-fixed-point chart, the default is an entire function of height built at a repelling fixed point. Negative real bases also use a repelling chart. The branch selector makes the construction available for comparison near positive real bases. In the scaled coordinate \(v=kw\), a step is \(F(v)=ke^v\). Set \(s=\operatorname{sgn}(\Im k)\), and follow the inverse branch</p>
-\[
-G(v)=\operatorname{Log}v-\operatorname{Log}k+2\pi i s.
-\]
-<p>Starting at \(k\), the first inverse step is \(2\pi i s\). Further steps stay in the half-plane \(s\Im v\ge\pi\), where \(|G'(v)|\le1/\pi\). They approach a fixed point \(p\) of \(F\) with \(|p|&gt;1\). Its Poincaré function \(P\) satisfies \(P(0)=p\), \(P'(0)=1\), and \(P(pt)=ke^{P(t)}\). As in the <a href="#alternative-fixed-point">real-base construction</a>, the inverse orbit fixes the scale \(C\).</p>
-\[
-C=\lim_{n\to\infty}p^n\bigl(G^{\circ n}(k)-p\bigr),\qquad
-T(z)=\frac{P\!\left(Ce^{z\operatorname{Log}p}\right)}{k}.
-\]
-<p>Here \(P(C)=k\) gives \(T(0)=1\), and multiplication of its argument by \(p\) gives the one-step recurrence. This choice yields \(T(-1)=2\pi i s/k\). For this construction, conjugating the nonreal base and the height together conjugates the output. The <a href="#base-algorithm">default real-axis solution</a> depends on the real-base regime. Different charts agree on the nonnegative integer heights and can disagree at fractional heights. Paulsen describes other choices of analytic conditions and computational constructions for complex bases. <a href="#ref-complexbase">Paulsen (2019)</a></p>
-<aside class="map-note"><strong>Compare contours near base <i>e</i>.</strong> Use the same height window and the same contour levels in all three views.
-<a href="index.html?base=e&amp;im=0.0001#height">Positive imaginary perturbation</a> · <a href="index.html?base=e#height">Real base</a> · <a href="index.html?base=e&amp;im=-0.0001#height">Negative imaginary perturbation</a>.</aside>
-<h3 id="base-continuity">Approaching a real base from above and below</h3>
-<p>Fix a height \(z\) where the chart is regular. If a chosen family is holomorphic in its base near \(a\), then its values at \(a+bi\) tend to its value at \(a\) from either side. The integer recurrence fixes the values at \(0,1,2,\ldots\), but many fractional-height functions share those values. To take a limit in the base one must carry the same choice of function along the path.</p>
-<p>The <a href="#base-minus-one">sheet index at height \(-1\)</a> exposes the difference. At base \(e\) the Kneser branch has \(m=0\). Its local continuation keeps this value and \(T(-1)=0\) on both sides of the real axis. At \(\lambda=e+bi\), the repelling construction above chooses \(m=1\) when \(b&gt;0\) and \(m=-1\) when \(b&lt;0\). Its two limits at this height are therefore \(+2\pi i\) and \(-2\pi i\).</p>
-<p>For a real-symmetric height branch, complex conjugation compares <em>two</em> bases. If \(T\) is constructed for \(\lambda\), then \(z\mapsto\overline{T(\bar z)}\) solves the recurrence for \(\bar \lambda\) on compatible logarithm branches. In particular \(T(1)=\lambda\). A plot at one nonreal base already loses exact real-axis symmetry at that first integer height. Paired maps at \(+b\) and \(-b\) can still reflect each other, and both can approach the symmetric real-base map. For the real attracting branch below 1, the evaluator chooses \(\arg\mu=+\pi\); that height branch can itself be asymmetric.</p>
+<h4 id="parameter-paths">Moving the base</h4>
+<p>Along a differentiable path avoiding zero and the principal logarithm cut, \(\dot k=\dot\lambda/\lambda\), where a dot denotes differentiation along the path. With <a href="#base-sensitivity">\(D_n=\partial w_n/\partial k\)</a>, the chain rule gives</p>
+\[\dot w_n=D_n\,\frac{\dot\lambda}{\lambda}.\]
+<p>At height one, \(w_1=\lambda\) traces the path itself. Higher towers can magnify small moves when \(|D_n/\lambda|\) is large. Crossing the negative real axis changes the principal argument by a full turn. The <a href="#base-parameter-monodromy">monodromy example</a> follows a continuous logarithm instead.</p>
+
+<h3 id="complex-base-chart">How the Height map continues a chart</h3>
+<p>Near the positive real axis, the explorer tries to keep the branch chosen at the real base. Farther away it may use a different fixed point. Paulsen studies analytic conditions for selecting complex-base extensions <a href="#ref-complexbase">Paulsen, Tetration for complex bases</a>. The following branch choices and <a href="#chart-choice">numerical boundaries</a> are specific to this explorer.</p>
+
+<h4 id="complex-parameter-algorithm">Following a fixed point</h4>
+<p>Each fixed point \(L\) solves \(L=e^{kL}\). Differentiating with respect to \(k\) and collecting terms gives</p>
+\[(1-kL)\frac{dL}{dk}=L^2.\]
+<p>When \(kL\ne1\), the implicit function theorem gives a local analytic continuation. At \(k=1/e,\ L=e\), the denominator vanishes. The two roots used in the strip coalesce and following them numerically becomes difficult.</p>
+<ul>
+<li><strong>Attracting chart.</strong> Follow the multiplier \(\mu=kL\) and choose \(e^\ell=\mu\) with \(-3\pi/4&lt;\Im\ell\le5\pi/4\). This keeps angles 0 and \(\pi\) away from the cut. Changing \(\ell\) by \(2\pi i\) multiplies the argument of the <a href="#base-complex-height">inverse Koenigs coordinate</a> by \(e^{2\pi i z}\), which is 1 at integer heights.</li>
+<li><strong>Strip chart.</strong> Starting above \(a_+=e^{1/e}\) on the real axis, continue the upper and lower fixed points independently. At a nonreal base they need not be conjugates. The <a href="#cauchy-strip">strip solver</a> uses them as separate boundary values and shifts the resulting function so that \(T(0)=1\).</li>
+</ul>
+
+<h4 id="repelling-chart">Choosing a repelling fixed point</h4>
+<p>For nonreal bases outside the selected neighborhoods, and for negative real bases, use the <a href="#alternative-fixed-point">entire construction</a> with \(v=kw\), \(H(v)=ke^v\). Set \(s=1\) if \(b\ge0\) and \(s=-1\) otherwise. Starting at \(v_0=k\), use</p>
+\[G(v)=\operatorname{Log}v-\operatorname{Log}k+2\pi i s.\]
+<p>Here \(k\ne0\), and the first step gives \(2\pi i s\). On \(s\Im v\ge\pi\), both \(s\arg v\) and \(s\arg k\) lie between 0 and \(\pi\). Thus \(s\Im G(v)\ge\pi\) and \(|G'(v)|\le1/\pi\). The same contraction proof applies. In the narrow neighborhood of small positive bases, the default instead fixes \(v_1=2\pi i\) on both sides. Further steps use \(s=1\) and continue the argument of \(k\) through \(+\pi\).</p>
+
+<h3 id="base-continuity">Approaching the real axis</h3>
+<p>To test continuity, keep the height and the branch fixed. The integer in \(kT(-1)=2\pi i m\) cannot change continuously. Near \(e\), the strip uses \(m=0\). The repelling choice uses \(m=s\), so its two limits at height \(-1\) are \(+2\pi i\) and \(-2\pi i\). This difference comes from the selected inverse orbits.</p>
+<p>Conjugating the recurrence shows that \(\overline{T_\lambda(\bar z)}\) solves the equation at \(\bar\lambda\) if the base logarithms are conjugates. Choosing conjugate charts then gives reflected maps. An individual nonreal base cannot have a real-symmetric map, since \(T(1)=\lambda\).</p>
+<aside class="map-note"><strong>Compare the same window.</strong>
+<a href="index.html?base=e&amp;im=0.0001#height">\(e+0.0001i\)</a> · <a href="index.html?base=e#height">\(e\)</a> · <a href="index.html?base=e&amp;im=-0.0001#height">\(e-0.0001i\)</a></aside>
 <form id="base-comparison" class="base-comparison">
 <h4>Compare one height at three bases</h4><div class="compare-fields">
 <label>Central base λ<select name="base"><option value="unit-offset">1 − 0.1i</option><option value="one">1</option><option value="sqrt2">√2</option><option value="e" selected>e</option><option value="two">2</option><option value="1.2">1.2</option><option value="half">½</option><option value="0.05">0.05</option></select></label>
@@ -41,31 +40,18 @@ T(z)=\frac{P\!\left(Ce^{z\operatorname{Log}p}\right)}{k}.
 <button type="submit">Compare</button></div>
 <table hidden><thead><tr><th scope="col">Base λ</th><th scope="col">Value <i>T</i>(<i>z</i>)</th><th scope="col">Distance from central value</th></tr></thead><tbody></tbody></table>
 <p role="status"></p></form>
-<p>For an imaginary step of \(10^{-6}\) about \(e\) at height \(1/2\), compare the two conjugate perturbations. The real reference gives \(1.646354233751\ldots\). The continued strip gives approximately \(1.646354233751\pm 0.000000225258i\), with the sign of \(b\). Reduce \(|b|\) by a factor of 100 and the imaginary displacement shrinks by approximately the same factor. Once the displacement reaches the solvers’ precision, additional digits cannot distinguish it reliably.</p>
-<h4 id="unit-base-limit">The limit near \(\lambda=1\)</h4>
-<p>The vertical line \(\Re\lambda=1\) contains the nonconstant maps at \(\lambda=1+bi\), \(b\ne0\). Only the point \((1,0)\) gives the <a href="#unit-base">constant map</a>. For example, the bases \(1+i\) and \(1-i\) lie inside the attracting region. On the regular attracting charts near the unit base, the base limit is locally uniform in the half-plane \(\Re z&gt;-1\).</p>
-\[\lim_{\lambda\to1}T(z)=1\quad(\Re z&gt;-1),\qquad
-T(-1)=\begin{cases}0&\lambda\ne1\text{ near }1,\\1&\lambda=1.\end{cases}\]
-<p>For example, the values at heights \(1/2\) and \(-1/2\) both approach 1. At height \(-3/2\) the magnitude instead grows without bound on the regular chart as \(\lambda\) tends to 1 along the positive real axis from above. A single continuous limiting plot on the whole height plane is impossible. <a href="index.html?base=one&amp;im=-0.1#height">Explore \(\lambda=1-0.1i\)</a>.</p>
-<details><summary>Derivation on the attracting chart</summary>
-<p>Set \(k=\operatorname{Log}\lambda\). The fixed point near 1 satisfies \(q=e^\mu\), \(\mu=-W_0(-k)=k+O(k^2)\). In the scaled displacement \(d=k(w-q)\), one step is \(G(d)=\mu(e^d-1)\). The initial value \(w=1\) gives \(d_0=k(1-q)=-k^2+O(k^3)\). <a href="#ref-lambert">Corless et al.</a></p>
-<p>Write \(\phi(d)=d+O(d^2)\) for the normalized Koenigs coordinate of \(G\). The bound is uniform for small \(\mu\). In a fixed disk, \(G\) contracts by a factor at most \(1/2\), and the ratios \((e^{d_j}-1)/d_j=1+O(d_j)\) along \(d_j=G^{\circ j}(d)\) have a convergent product \(\phi(d)/d\). Thus also \(\phi^{-1}(t)=t+O(t^2)\) uniformly near zero. Choosing \(\ell\) with \(e^\ell=\mu\) and bounded \(\Im\ell\) gives</p>
-\[T(z)=q+\frac{1}{k}\,\phi^{-1}\!\left(\phi(d_0)e^{z\ell}\right).\]
-<p>On compact subsets of \(\Re z&gt;-2\) the argument of \(\phi^{-1}\) tends to zero. The correction \(T(z)-q\) is asymptotic to \(-k e^{z\ell}\). Its magnitude is of order \(|k|^{1+\Re z}\) for each fixed height. This gives both the limit on \(\Re z&gt;-1\) and the growth at \(-3/2\). The exact height \(-1\) follows by the selected inverse step \(\operatorname{Log}(1)/k=0\).</p>
+<p>With the initial settings, \(T_e(1/2)\approx1.646354234\). The imaginary parts at \(e\pm10^{-5}i\) are approximately \(\pm2.253\times10^{-6}\). Reduce the step tenfold and compare the change. This checks numerical behavior at one height, without establishing continuity everywhere.</p>
+
+<h3 id="unit-base-limit">What happens near base one?</h3>
+<p>On the regular attracting charts with bounded \(\Im\ell\), \(T_\lambda(z)\to1\) locally uniformly for \(\Re z&gt;-1\). At \(z=-1\), however, \(T_\lambda(-1)=0\) for nearby \(\lambda\ne1\), whereas \(T_1(-1)=1\). At \(z=-3/2\) the magnitude grows without bound. <a href="index.html?base=one&amp;im=-0.1#height">Try \(\lambda=1-0.1i\)</a>.</p>
+<details><summary>Why the threshold is −1</summary>
+<p>As \(k\to0\), the root near \(L=1\) satisfies \(L=1+k+O(k^2)\) by the derivative formula above. Hence \(\mu=kL=k+O(k^2)\). In the scaled displacement \(d=k(w-L)\), one step is \(G(d)=\mu(e^d-1)\). The initial displacement is \(d_0=k(1-L)=-k^2+O(k^3)\).</p>
+<p>For sufficiently small \(0&lt;|\mu|\), the derivative \(G^{\prime}(d)=\mu e^d\) has magnitude at most \(1/2\) on a fixed disk about zero. Write \(d_j=G^{\circ j}(d)\). The normalized Koenigs coordinate satisfies</p>
+\[\phi(d)=\lim_{j\to\infty}\frac{d_j}{\mu^j}
+=d\prod_{j\ge0}\frac{e^{d_j}-1}{d_j}=d+O(d^2).\]
+<p>The ratios take the value 1 at zero by continuity. Their errors from 1 are \(O(2^{-j}|d|)\), so the estimate is uniform in \(\mu\). On a smaller disk Cauchy’s estimate gives \(\phi'=1+O(|d|)\), hence a common local inverse domain and \(\phi^{-1}(t)=t+O(t^2)\).</p>
+<p>The argument \(t=\phi(d_0)e^{z\ell}\) tends to zero uniformly on compact subsets of \(\Re z&gt;-2\), since \(|e^{z\ell}|=|\mu|^{\Re z}e^{-\Im z\,\Im\ell}\). Consequently</p>
+\[T_\lambda(z)-L=\frac{1}{k}\phi^{-1}(t)\sim-k e^{z\ell}.\]
+<p>For fixed \(z\) in this half-plane the magnitude is of order \(|k|^{1+\Re z}\). This proves the stated limit and growth. At \(-1\) the exact value follows from the branch with \(\operatorname{Log}(1)/k=0\).</p>
 </details>
-<h4 id="complex-parameter-algorithm">Continuation in the base parameter</h4>
-<p>For \(a&gt;e^{1/e}\), take the selected conjugate pair of fixed points at the real base and follow each as \(k=\operatorname{Log}\lambda\) changes. They solve \(L_\pm=e^{kL_\pm}\). With nonreal \(\lambda\), the solver must calculate the two values independently. It uses both in the <a href="#cauchy-strip">Cauchy strip</a>, integrates over both halves of each wall, and solves for a complex translation \(\delta\) satisfying \(F(\delta)=1\). The normalized height function is \(T(z)=F(z+\delta)\).</p>
-<pre aria-label="Continuing the two-fixed-point chart in the base"><code>Initialize the two roots at the real base a.
-Move log(a) to Log(λ), correcting each root along the path.
-Use the continued roots on the top and bottom of the strip.
-Update both walls using exp(k w) and the compatible log(w)/k.
-Solve F(δ) = 1 and check both wall matching and normalization.
-Evaluate from the strip and continue by unit height shifts.</code></pre>
-<p>Below the coalescence, a regular attracting chart instead follows \(\mu=k e^\mu\) and its chosen logarithm. The logarithm of the multiplier uses \(-3\pi/4&lt;\Im\ell\le5\pi/4\) on the locally matched complex attracting chart. This interval contains both the positive real direction and angle \(+\pi\) in its interior. A crossing of \(\Re\lambda=1\) away from the unit base can therefore preserve the same chart. Across the cut of \(\ell\), adding \(2\pi i\) multiplies \(e^{z\ell}\) by \(e^{2\pi i z}\), which is 1 at integer heights. For the small-base repelling branch it retains the upper inverse itinerary from the real axis. These choices preserve the particular fractional-height curve being compared.</p>
-<details><summary>Numerical neighborhoods and precision limits</summary>
-<p>For fractional and imaginary heights the Base map uses a faster strip calculation. In detailed shading it can reuse a local polynomial for the starting value inside one chart. It compares two polynomial orders and checks extra bases before applying the exponential steps individually. Each step carries an estimate of the numerical error. Selecting a point in the strip requests the more precise Height map calculation.</p>
-<p>Far above or below a computed strip, the explorer estimates the displacement from the corresponding fixed point. It checks two interior estimates of the leading coefficient and rejects the approximation if real shifts amplify the estimated error too far. These checks estimate precision and do not prove an error bound.</p>
-<p>Let \(a_* = e^{1/e}\). The two-cap solver is offered for \(a&gt;a_*\) and \(|\arg \lambda|\le\min(0.30,\,0.45\ln(a/a_*))\), with angles in radians. For \(e^{-e}&lt;a\le a_*\) and \(b\ne0\), the default within the strict attracting region follows its attracting multiplier, subject to a normalization check; the parabolic approximation below covers a narrow part of the upper endpoint. For \(0&lt;a\le e^{-e}\), the real-axis repelling itinerary is continued into \(|b|\le0.12a\). Crossing a chart boundary can change fractional-height values. If attracting normalization exceeds the numerical range, the explorer tries the independent repelling chart and labels it in the legend. Fractional heights on that chart may differ. The integer tower uses the same exponential recurrence.</p>
-<p>At \(a=a_*\) and \(0&lt;|b|\le10^{-6}\), the evaluator uses the real parabolic value and a first-order correction in \(b\) in the central height strip. It estimates the parameter derivative from two symmetric pairs of nearby attracting solves, checks the estimated error, and uses the actual complex exponential and compatible logarithms for subsequent height shifts. This is a local numerical approximation. The direct Cauchy-strip calculation and this endpoint estimate have different accuracy limits. Cuts, overflow, and unresolved phase can leave gaps in individual contour levels near singular or rapidly growing inputs.</p></details>
-<p>At \(\lambda=e^{1/e}\) the two fixed points defining the strip collide. Paulsen’s continuation of the Kneser branch has a cut in the <em>base</em> plane extending left from this point. On the real attracting interval the evaluator selects the regular fixed-point branch described above. <a href="#ref-complexbase">Paulsen, §7</a></p>
 </section>

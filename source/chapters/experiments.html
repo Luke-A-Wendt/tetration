@@ -1,3 +1,4 @@
 <section id="experiments"><h2>Height and inverse lookup</h2>
-<p>At base \(e\), choose a real height to calculate \(T(h)\) and its slope, or enter a tower value to recover its height by bisection. Both controls use the same increasing Kneser branch on \(-1.9\le h\le2\). The <a href="#real-slices">real-height curve</a> shows how the graph changes with the base.</p>
+<p>Choose a real height \(h\) to estimate \(T_e(h)\) and its slope, or enter a tower value to find \(h\). The lookup uses Kneser’s increasing real branch. It starts with \([-1.9,2]\) and repeatedly halves the interval, keeping the half whose output range contains the target. The slope uses the change in \(T_e\) between \(h-10^{-5}\) and \(h+10^{-5}\) divided by \(2\cdot10^{-5}\).</p>
+<p>The <a href="#integer-limit-trace">integer tower experiment</a> starts at \(1\) and lets you change the base. See also the <a href="#real-slices">real-height curves</a>.</p>
 <div id="height-lab"></div></section>

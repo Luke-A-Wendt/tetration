@@ -1,10 +1,16 @@
 <section id="dynamics">
 <h2>The exponential’s two nearest fixed points</h2>
-<p>On the positive real height axis, base-\(e\) tetration grows beyond every finite value. Along a vertical line in the height plane, Kneser’s extension approaches two finite limits. For fixed real \(x\),</p>
-\[\lim_{y\to+\infty}T(x+iy)=L,\qquad
-\lim_{y\to-\infty}T(x+iy)=L^*,\quad L^*=\overline L,\qquad
-L\approx0.3181315052+1.3372357014i.\]
-<p>These are <em>output</em> values for base \(e\). The height coordinate moves vertically while the base stays fixed. Taking the upper limit in the shift equation gives \(e^L=L\). All complex exponential fixed points can be written \(-W_k(-1)\) using the branches of Lambert \(W\). The pair closest to the real axis supplies these two limits. Conjugation symmetry, \(T(\bar z)=\overline{T(z)}\), explains why the two centers mirror each other. <a href="#ref-kouznetsov">Kouznetsov, §2</a> · <a href="#ref-lambert">Corless et al.</a></p>
-<p>To read the curl of a grid line, set \(T(z)=L+d\). Then one step to the right gives \(T(z+1)-L=L(e^d-1)=Ld+O(d^2)\). Near \(L\), each forward step therefore stretches the displacement by about \(1.375\) and turns it by about \(76.6^\circ\). A backward logarithm contracts by the reciprocal factor and reverses the turn. This local calculation explains how the plot can show crowding around \(L\) although \(L\) repels forward exponential iteration. <a href="#ref-kouznetsov">Kouznetsov, §§2–3</a></p>
-<p>Because the inverse step contracts near \(L\), repeated logarithms provide a convergent way to define a local coordinate. This is the starting point for <a href="#construction">Kneser’s construction</a>.</p>
+<p>For this construction fix \(\lambda=e\), so one step is \(F(w)=e^w\). The real graph lies above the diagonal since \(e^x\ge1+x\). In the complex plane, \(F\) has fixed points. Write \(L\) for the one just above the real axis and \(L^*=\overline L\) for its reflection.</p>
+\[ L\approx0.3181315052+1.3372357014i. \]
+<p><strong>Finding the pair.</strong> For \(w=x+iy\) with \(0\lt y\lt\pi\), the equation \(e^w=w\) gives \(y=e^x\sin y\) and \(x=e^x\cos y\). Thus \(x=\ln(y/\sin y)=y\cot y\). To find \(y\), solve</p>
+\[p(y)=\ln(y/\sin y)-y\cot y=0.\]
+<p>There is exactly one root in that strip. The limit at zero is \(-1\), \(p(\pi/2)=\ln(\pi/2)&gt;0\), and \(yp'(y)=(1-y\cot y)^2+y^2&gt;0\). Bisect the interval \([0,\pi/2]\), using the limit at zero. At each step keep the half whose endpoints have opposite signs. These nested intervals shrink to the root. Conjugation gives the nearest lower point. Equivalently, \((-w)e^{-w}=-1\), so all fixed points have the form \(-W_j(-1)\), where the branches \(W_j\) invert \(u\mapsto ue^u\). <a href="#ref-kouznetsov">Kouznetsov, Eq. 2.4</a> <a href="#ref-lambert">Corless et al., Lambert W branches</a></p>
+
+<h3>Forward steps and vertical limits</h3>
+<p>The multiplier is \(F'(L)=L\). For a small displacement \(d\),</p>
+\[ F(L+d)-L=L(e^d-1)=Ld+O(d^2). \]
+<p>Here \(O(d^2)\) means an error bounded in magnitude by a constant times \(|d|^2\) near zero. One forward step stretches by about \(1.375\) and turns by about \(76.6^\circ\). Since \(\operatorname{Log}L=L\), the principal logarithm reverses this step locally with multiplier \(1/L\).</p>
+<p>The numerical construction of Kneser’s branch uses these two points as boundary data. For fixed real part \(x\), it seeks</p>
+\[\lim_{y\to+\infty}T(x+iy)=L,\qquad \lim_{y\to-\infty}T(x+iy)=L^*.\]
+<p>Any such limits must be fixed points because they agree at \(x+1\). Moving vertically in height differs from iterating \(F\), which moves one unit to the right. <a href="#ref-kouznetsov">Kouznetsov, Assumption 1 and Table 1</a> <a href="#ref-complexbase">Paulsen, §§1–2, real-base case</a></p>
 </section>

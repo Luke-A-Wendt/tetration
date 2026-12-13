@@ -1,9 +1,10 @@
 <section id="real-slices">
 <h2>Tetration at real heights</h2>
-<p>Fix a nonzero real base \(a\) and vary the real height \(h\). At nonnegative integers the curve passes through the ordinary tower values. Between them it follows the selected height extension. For \(0&lt;a&lt;1\) its values can be complex. For \(a&lt;0\), the chart uses \(\operatorname{Log}a=\ln|a|+i\pi\). Choose a component to inspect either part of the value.</p>
+<p>Here \(a\) is a nonzero real base and \(h\) is a real height, including fractions. At \(h=n\ge0\) with \(n\) an integer, the curve passes through the usual tower values. Between them it uses the Height map’s default branch. For \(a&lt;0\) the base logarithm is \(\ln|a|+i\pi\) and the evaluator uses a <a href="#repelling-chart">repelling chart</a>.</p>
+<p>Try \(a=1/2\) at \(h=1/2\). Switch from the real to the imaginary component. Even though both inputs are real, the chosen extension gives a complex output.</p>
 <div id="real-height-curve"></div>
 <h3 id="base-height-map">Contours in the base–height plane</h3>
-<p>Horizontal position is the base \(a\), vertical position is the real height \(h\), and each contour holds one component of the output fixed. Read a vertical slice to follow the curve above. Along \(h=0\) every base gives 1. Along \(h=1\) the real output is exactly the horizontal coordinate. The map samples \(-1\le h\le4\), with separate base windows for \(0.025\le a\le3.5\) and \(-2\le a\le-0.05\). Near zero the logarithm of the base is singular, so the two windows are drawn separately.</p>
+<p>Each vertical slice fixes \(a\) and varies \(h\), as in the curve above. Each horizontal slice holds \(h\) fixed across real bases. At \(h=0\) every output is 1. At \(h=1\) every output equals the horizontal coordinate. Click a point to select its base in the curve.</p>
 <div id="parameter-contours"></div>
-<p>See <a href="#base-algorithm">the real-base branch choices</a> for what happens at the two convergence endpoints, and <a href="#base-continuity">approaching a real base</a> to compare nearby complex bases at the same height.</p>
+<p>This comparison uses precomputed samples, with separate windows on either side of zero where the logarithm is undefined. The explorer’s <a href="index.html#base">Base map</a> instead varies both components of \(\lambda\) at a single positive integer height.</p>
 </section>

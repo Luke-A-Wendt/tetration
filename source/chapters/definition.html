@@ -1,16 +1,44 @@
-<section id="definition"><h2>Towers and heights</h2><p>Tetration is repeated exponentiation with the powers grouped from the top down. Write \(T_\lambda(z)\) for the tower of base \(\lambda\) and height \(z\). When the base is fixed we write \(T(z)\). At a positive real base \(\lambda=a\) and a nonnegative integer height \(n\),</p>
-\[ T(n+1)=a^{T(n)},\qquad T(0)=1,\qquad T(n)=a\uparrow\uparrow n. \]
-<p>Parentheses matter at height three. With base \(a=3\), the tower gives \(T(3)=3^{27}\), while \((3^3)^3=3^9\). The base and height play different roles. For example, \(2\uparrow\uparrow3=16\) and \(3\uparrow\uparrow2=27\).</p>
-<h3 id="ladder">The fourth hyperoperation</h3><p>The rank-zero operation is the successor \(b\mapsto b+1\), the step used in counting. Addition, multiplication and exponentiation have ranks one, two and three. Here \(a,b\) are the two integer operands. All four binary operations fit the same recursion on positive integer bases. <a href="#ref-knuth">Knuth</a></p>
+<section id="definition">
+<h2>One tower, two maps</h2>
+<p>Start with 1. Raise a fixed base \(\lambda\) to that power, then use the result as the next exponent. The number of steps \(n=0,1,2,\ldots\) is the height of the tower. This is <strong>tetration</strong>.</p>
+\[ T_\lambda(n+1)=\lambda^{T_\lambda(n)},\qquad T_\lambda(0)=1. \]
+<p>At base 2 we get \(T_2(1)=2\), \(T_2(2)=2^2=4\) and \(T_2(3)=2^{(2^2)}=16\). Group powers from the top. With three copies of 3, the tower is \(3^{27}\), whereas \((3^3)^3=3^9\).</p>
+<div class="map-index">
+<div><h3><a href="index.html?zre=2#base">Base map</a></h3><p>Fix an integer height \(n\) from 1 to 100. A point is a base \(\lambda\). At height 2 the map sends each base to \(\lambda^\lambda\).</p><a href="#integer-algorithm">Compute one tower</a></div>
+<div><h3><a href="index.html#height">Height map</a></h3><p>Fix a nonzero base \(\lambda\). A point is a complex height \(z\). Values between whole steps require a <a href="#extension">choice of extension</a>.</p><a href="#algorithms">Compute one height</a></div>
+</div>
+<p>Both maps draw curves or shades at the <em>input</em> point. Look for \(T_2(3)=16\) at \(\lambda=2\) on the <a href="index.html?zre=3&amp;fre=2&amp;fim=0#base">Base map at height 3</a>, or at \(z=3\) on the <a href="index.html?base=two&amp;zre=3#height">Height map at base 2</a>. Both points have real output 16 and imaginary output 0. See <a href="#numerics">how the five plot modes work</a>.</p>
+<details id="ladder"><summary>Why call it the fourth hyperoperation?</summary><p>The rank-zero operation is the successor \(b\mapsto b+1\), the step used in counting. Addition, multiplication and exponentiation have ranks one, two and three. Here \(a\) is a positive integer and \(b\) a nonnegative integer. All four binary operations fit the same recursion on positive integer bases. <a href="#ref-goodstein">Goodstein, recursive hierarchy</a> <a href="#ref-knuth">Knuth, arrow notation</a></p>
 \[H_0(a,b)=b+1,\qquad H_r(a,b+1)=H_{r-1}\!\left(a,H_r(a,b)\right)\quad(r\ge1).\]
-<p>The starting values are \(H_1(a,0)=a\), \(H_2(a,0)=0\), and \(H_r(a,0)=1\) for \(r\ge3\). In particular \(T(n)=H_4(a,n)\).</p>
+<p>The starting values are \(H_1(a,0)=a\), \(H_2(a,0)=0\), and \(H_r(a,0)=1\) for \(r\ge3\). In particular \(T_a(n)=H_4(a,n)\).</p>
 <table class="ladder"><thead><tr><th>Rank</th><th>Operation</th><th>Rule</th><th>At \(a=3,\ b=2\)</th></tr></thead><tbody>
 <tr><td>0</td><td>Successor</td><td>\(b+1\)</td><td>\(3\)</td></tr>
 <tr><td>1</td><td>Addition</td><td>\(a+b\)</td><td>\(5\)</td></tr>
 <tr><td>2</td><td>Multiplication</td><td>\(ab\)</td><td>\(6\)</td></tr>
 <tr><td>3</td><td>Exponentiation</td><td>\(a^b\)</td><td>\(9\)</td></tr>
 <tr><td>4</td><td>Tetration</td><td>\(a\uparrow\uparrow b\)</td><td>\(27\)</td></tr></tbody></table>
-<h3>From integer towers to complex heights</h3><p>A real height \(h\) can lie between integers. A complex height \(z\) may also have an imaginary part. At base \(e\), Kneser’s extension assigns a value \(w=T(z)\) to each height on its chosen branch. A horizontal step of length one sends \(w\) to \(e^w\).</p>
+</details>
+<h3 id="notation">Complex numbers and powers</h3>
+<p>Write \(w=u+iv\), where \(i^2=-1\). The coordinates \(\Re w=u\) and \(\Im w=v\) give the horizontal and vertical positions. The distance from zero is \(|w|=\sqrt{u^2+v^2}\). For \(w\ne0\) the <strong>phase</strong> is the angle from the positive real axis, in radians, up to whole turns. The principal angle \(\operatorname{Arg}w\) lies in \((-\pi,\pi]\). At zero there is no phase.</p>
+<p>Let \(e\approx2.71828\) be the base of the natural logarithm \(\ln\). The complex exponential \(\exp w=e^w\) and the principal logarithm are</p>
+\[ e^{u+iv}=e^u(\cos v+i\sin v),\qquad
+\operatorname{Log}w=\ln|w|+i\operatorname{Arg}w\quad(w\ne0). \]
+<p>The exponential repeats after \(2\pi i\). All logarithms of \(w\) therefore equal \(\operatorname{Log}w+2\pi i m\) for an integer \(m\). A <strong>branch</strong> is a single analytic choice on a region. The principal logarithm jumps across the negative real axis, its <strong>cut</strong>. At a negative real input the explorer uses the value from above, with angle \(\pi\). <a href="#ref-logpowers">NIST DLMF §4.2, logarithms and powers</a></p>
+<p>For a nonzero base \(\lambda\), define \(\lambda^w=\exp(w\operatorname{Log}\lambda)\). Keep this logarithm fixed throughout the tower. The step function and its iterates are</p>
+\[ k=\operatorname{Log}\lambda,\qquad F(w)=\exp(kw),\qquad w_n=T_\lambda(n)=F^{\circ n}(1). \]
+<p>The superscript \(\circ n\) means apply \(F\) successively \(n\) times, with zero applications leaving the input unchanged. The sequence \(w_0,w_1,\ldots\) is the <strong>orbit</strong> of 1. We exclude \(\lambda=0\) because it has no logarithm. At \(\lambda=1\), \(k=0\) and every step gives 1.</p>
+<details id="symbols"><summary>Notation used throughout</summary>
+<dl class="symbols">
+<dt>\(\lambda,\ a\)</dt><dd>The base. In real-base discussions \(a\) denotes a real base. In \(\lambda=a+bi\), \(a\) is its real part.</dd>
+<dt>\(n,\ z,\ h\)</dt><dd>Integer height, complex height and a continuous real height, respectively. \(m,j,p\) usually count steps, branches or series terms.</dd>
+<dt>\(T,\ w\)</dt><dd>With a fixed base write \(T=T_\lambda\). Its output is \(w=T(z)\). A bar denotes complex conjugation, which negates the imaginary part.</dd>
+<dt>\(L,\ \mu\)</dt><dd>A <a href="#infinity">fixed point</a> of \(F\) and its multiplier \(F'(L)\).</dd>
+<dt>\(A,\ W_j\)</dt><dd>A chosen local inverse of the height function, and a branch of the inverse of \(v\mapsto ve^v\), respectively.</dd>
+</dl>
+<p>We write \(\mathbb Z,\mathbb Q,\mathbb R,\mathbb C\) for the integers, rational numbers, real numbers and complex numbers. A holomorphic function is complex differentiable throughout an open set. Its derivative \(f'(z)\) gives the local linear change. The floor \(\lfloor x\rfloor\) is the greatest integer at most \(x\). We write \(O(d^p)\) for a remainder bounded in magnitude by a constant times \(|d|^p\) as \(d\to0\), and \(a_j\sim b_j\) when \(a_j/b_j\to1\).</p>
+</details>
+<h3 id="unit-step">One more step at any height</h3>
+<p>Fix the base and write \(T=T_\lambda\). An extension satisfies \(T(z+1)=F(T(z))\) wherever the chosen values are compatible. A unit step moves horizontally in the height plane. Follow its image below for the explorer’s reference extension at base \(e\approx2.71828\).</p>
 <figure class="recurrence-step" id="recurrence-step" aria-labelledby="recurrence-title">
 <header><h4 id="recurrence-title">One step at base <i>e</i></h4>
 <label>Starting height \(z\)
@@ -24,9 +52,5 @@
 <div class="step-footer"><span data-step="reading"></span><a href="index.html#explorer" data-step="inspect">Pin this height in the explorer</a></div>
 <noscript><p>At \(z=0\), the segment runs from 0 to 1 and its image runs from 1 to \(e\). Enable JavaScript to track the other starting heights.</p></noscript>
 </figure>
-<table><thead><tr><th>Height</th><th>Value</th><th>How to read it</th></tr></thead><tbody>
-<tr><td>\(-2\)</td><td>Logarithmic branch point</td><td>The real limit from the right is \(-\infty\).</td></tr>
-<tr><td>\(-1\)</td><td>\(0\)</td><td>One backward logarithm from \(1\).</td></tr>
-<tr><td>\(0,1,2\)</td><td>\(1,e,e^e\)</td><td>Three successive points on the same orbit.</td></tr>
-<tr><td>\(3\)</td><td>\(e^{e^e}\approx3{,}814{,}279.105\)</td><td>Three exponential steps starting from 1.</td></tr></tbody></table>
-<p>The recurrence and starting value determine every nonnegative integer tower once the base logarithm is fixed. To vary the height continuously we must also choose an extension.</p></section>
+<p>Starting at height \(-1\) on this branch gives \(T(-1)=0\), so one step gives \(e^0=1\). Another backward step would require a logarithm of zero. The real limit is \(-\infty\) from the right, and \(-2\) is a <a href="#height-branch-point">branch point</a>. There is no finite \(T(-2)\).</p>
+</section>

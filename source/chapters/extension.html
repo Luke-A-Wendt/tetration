@@ -1,23 +1,24 @@
 <section id="extension">
 <h2>Choosing a value between tower heights</h2>
-<p>How high is half an exponential step? At base \(e\), the recurrence determines \(T(0)=1\) and \(T(1)=e\). A choice of values between them propagates to the next interval by exponentiation. Different choices can satisfy exactly the same integer data.</p>
-<p>Even requiring the curve to increase and be real analytic leaves a choice. Take Kneser’s solution \(T\) and set \(H(h)=h+\varepsilon(1-\cos(2\pi h))\), with \(0&lt;|\varepsilon|&lt;1/(2\pi)\). Then \(H\) is increasing, fixes every integer and satisfies \(H(h+1)=H(h)+1\). Hence \(S(h)=T(H^{-1}(h))\) obeys the same recurrence on \((-2,\infty)\). Since \(H(1/2)=1/2+2\varepsilon\), its half-height differs from Kneser’s. <a href="#ref-abel">Trappmann and Kouznetsov</a></p>
-<p>In 1950 Hellmuth Kneser published a real-analytic half-iterate of the exponential. His <a href="#construction">conformal construction</a> imposes a global geometric condition that singles out a height scale. This is the base-\(e\) scale in the explorer. <a href="#ref-kneser">Kneser</a></p>
-<h3>Comparing extension methods</h3>
-<table><thead><tr><th>Method</th><th>What it gives</th><th>Where the choice enters</th></tr></thead><tbody>
-<tr><td>Choose a real seed on one unit interval</td><td>An elementary way to build continuous examples and test how much the height equation determines.</td><td>Take \(S(x)=1+x\) on \([-1,0]\) and extend by exponentials to the right and real logs to the left. Then \(S(x)=e^x\) on \([0,1]\). At zero the two pieces have second derivatives 0 and 1, so this choice loses real analyticity.</td></tr>
-<tr><td>Linearize at one fixed point</td><td>A local fractional iterate \(E_t(w)=\chi^{-1}(\mu^t\chi(w))\) near a hyperbolic fixed point of multiplier \(\mu\ne0\). Local power series give practical computations.</td><td>The fixed point, branch of \(\log\mu\) and domain of the inverse matter. A complex fixed point alone does not enforce reality on the real axis. <a href="#ref-abel">Trappmann &amp; Kouznetsov</a></td></tr>
-<tr><td>Kneser’s conformal construction</td><td>An analytic real height scale and a geometric characterization against which a proposed solution can be checked.</td><td>Global conformal mapping imposes the compatibility between the upper and lower halves. Its existence proof gives no immediate elementary formula. <a href="#ref-kneser">Kneser</a></td></tr>
-<tr><td>Cauchy integrals and quadrature</td><td>Numerical values and derivatives for plotting the selected branch. Kouznetsov solves on a vertical strip. Paulsen and Cowgill give a higher-precision iteration for real bases above \(e^{1/e}\).</td><td>Numerical work requires the branch, boundary conditions and truncation choices. Residuals and comparisons with tabulated values test the computation. <a href="#ref-kouznetsov">Kouznetsov</a> · <a href="#ref-paulsen">Paulsen &amp; Cowgill</a></td></tr>
-</tbody></table>
-<p>The seed example makes the difference visible numerically. At height \(1/2\) it gives \(e^{1/2}\approx1.64872127\), while Kneser’s value is about \(1.64635423\). Both constructions hit every positive integer tower exactly.</p>
+<p>Take \(\lambda=e\). The equation \(T(z+1)=e^{T(z)}\) connects heights one unit apart. It gives \(T(1)=e\) from \(T(0)=1\), yet neither value determines \(T(1/2)\). To see why, try two constructions.</p>
 
-<h3 id="working-backward">Working backward from infinity</h3>
-<p>For harmonic numbers, the step adds a known term. The condition \(H(z+N)-H_N\to0\) as integers \(N\to\infty\) fixes the ambiguity left by the recurrence. Subtracting the last \(N\) increments gives, away from the negative integers,</p>
-\[
-H(z)=\lim_{N\to\infty}\left(H_N-\sum_{k=1}^N\frac{1}{z+k}\right)
-=\sum_{k=1}^\infty\frac{z}{k(k+z)}.
-\]
-<p>The individual sums can grow while their difference converges. Any two solutions of the harmonic recurrence differ by a periodic function of period one; the limit forces that difference to vanish. <a href="#ref-digamma">NIST, digamma series</a></p>
-<p>For tetration, one backward step takes a logarithm of the previous <em>value</em>. At base \(e\) the positive integer towers diverge, but the Kneser branch has <a href="#dynamics">finite limits at imaginary heights</a> as \(\Im z\to\pm\infty\) with \(\Re z\) fixed. These limits supply boundary data for the <a href="#cauchy-strip">strip calculation</a>. The <a href="#construction">global Abel-coordinate construction</a> explains which branch it computes.</p>
+<h3>A continuous example</h3>
+<p>Set \(S(x)=1+x\) for \(-1\le x\le0\). The endpoints agree with the recurrence since \(e^0=1\). Extend one interval at a time by exponentiating to the right, and take one real logarithm to the left. This gives a continuous solution on \((-2,\infty)\) with \(S(x)=e^x\) on \([0,1]\). It has a defect at zero. The left and right second derivatives are 0 and 1. The DLMF convention shifts the origin by one step, so this example corresponds to \(\varphi(x)=S(x-1)\) with \(\varphi(0)=0\). <a href="#ref-dlmf">DLMF, generalized exponentials</a></p>
+<p>The explorer uses <a href="#construction">Kneser’s extension</a> at base \(e\). It is real analytic, meaning that a convergent power series represents it near every real height above \(-2\). The two solutions agree at all nonnegative integer heights. Halfway between 0 and 1, compare Kouznetsov’s values in Table 2 <a href="#ref-kouznetsov">Kouznetsov, Table 2</a> with the elementary example.</p>
+\[ T(1/2)\approx1.64635423,\qquad S(1/2)=\sqrt e\approx1.64872127. \]
+
+<h3 id="height-offsets">Even real analyticity leaves a choice</h3>
+<p>Let \(T\) be Kneser’s strictly increasing real solution. Change the height scale by a small periodic displacement, taking \(\varepsilon\) real.</p>
+\[H_\varepsilon(h)=h+\varepsilon(1-\cos(2\pi h)),\qquad 0\lt|\varepsilon|\lt 1/(2\pi).\]
+<p>This map fixes every integer and satisfies \(H_\varepsilon(h+1)=H_\varepsilon(h)+1\). Its derivative is at least \(1-2\pi|\varepsilon|&gt;0\). Thus it maps each interval between consecutive integers onto itself and has a real-analytic inverse. For \(h&gt;-2\), put \(U(h)=T(H_\varepsilon^{-1}(h))\). The inverse also commutes with a unit step, so</p>
+\[ U(h+1)=T(H_\varepsilon^{-1}(h)+1)=e^{U(h)}. \]
+<p>Now \(U(0)=1\), but \(U(1/2+2\varepsilon)=T(1/2)\). Strict increase gives \(U(1/2)\ne T(1/2)\). To select a single solution we need more information. Kneser uses the geometry of a <a href="#construction">complex inverse coordinate</a>. <a href="#ref-abel">Trappmann and Kouznetsov, introduction</a> <a href="#ref-kneser">Kneser</a></p>
+
+<details id="working-backward"><summary>How a condition at infinity can select a solution</summary>
+<p>Compare harmonic numbers \(H_m=\sum_{j=1}^m1/j\). Seek \(B(z+1)=B(z)+1/(z+1)\) with \(B(z+m)-H_m\to0\) as \(m\to\infty\) for each fixed \(z\) outside the negative integers. Subtracting the last \(m\) increments forces</p>
+\[ B(z)=\lim_{m\to\infty}\sum_{j=1}^m\left(\frac1j-\frac1{j+z}\right)
+=\sum_{j=1}^\infty\frac{z}{j(j+z)}. \]
+<p>The summands decay like \(1/j^2\) or faster. Subtracting adjacent series telescopes to \(1/(z+1)\), and substituting \(z+m\) gives \(B(z+m)-H_m=\sum_{j&gt;m}z/[j(j+z)]\to0\). This proves existence and uniqueness for the harmonic recurrence with this limit condition. <a href="#ref-digamma">NIST DLMF, Eq. 5.7.6</a></p>
+<p>For tetration the inverse step is a logarithm, with a branch to choose. The <a href="#dynamics">vertical limits</a> supply data for a <a href="#cauchy-strip">numerical strip calculation</a>. The geometric uniqueness theorem below has its own hypotheses.</p>
+</details>
 </section>

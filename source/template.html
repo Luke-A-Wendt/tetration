@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- legacy entry --><script>
+if(/^https?:$/.test(location.protocol)){
+  const page=['#base','#base-field','#tower-plane'].includes(location.hash)?'base/':'height/';
+  const fragment=['#height','#explore','#base','#base-field'].includes(location.hash)?'':location.hash;
+  location.replace(page+location.search+fragment);
+}
+</script><!-- end entry -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Explore tetration in its height and base planes. A mathematical guide to power towers, complex iteration, convergence, branches and Kneser’s construction.">
@@ -61,10 +68,10 @@
     </button>
     <div id="rule-body" hidden>
       <div><strong>What is tetration?</strong>
-        <p>Tetration builds a power tower. A tower of height <i>n</i> contains <i>n</i> copies of the base <i>λ</i>. We start with \(T(-1)=0\), \(T(0)=1\) and</p>
+        <p>Tetration builds a power tower. A tower of height <i>n</i> contains <i>n</i> copies of the base <i>λ</i>. We start at \(T(0)=1\). The first three towers are</p>
         <p class="tower-example">\(T(1)=\lambda,\quad T(2)=\lambda^\lambda,\quad T(3)=\lambda^{\lambda^\lambda}.\)</p>
         <p>Each step raises the base \(\lambda\) to the power of the previous tower, so \(T(n+1)=\lambda^{T(n)}\).</p>
-        <p>Extending the height to complex numbers lets us ask for a half step \(T(1/2)\), an irrational height \(T(\pi)\), or even an imaginary height \(T(i)\).</p>
+        <p>The standard base-\(e\) extension gives \(T(-1)=0\). Complex heights let us ask for a half step \(T(1/2)\), an irrational height \(T(\pi)\), or even an imaginary height \(T(i)\).</p>
       </div>
       <div><strong>What does the map show?</strong>
         <p id="feature-description">Choose a base λ, such as <i>e</i>, π or ½. Each point on the large map is a height <i>z</i>. Its horizontal and vertical coordinates give the real and imaginary parts of <i>z</i>. The result is <i>w</i> = <i>T</i>(<i>z</i>).</p>
@@ -83,15 +90,12 @@
 <div id="base-field" hidden>
   <div class="field-tools plot-tools">
     <div class="select-line">
-      <button class="picker-toggle" id="change-height" title="Change height" type="button" aria-expanded="true" aria-controls="height-picker"><span class="visually-hidden">Change height</span><output id="fixed-height">z = 3</output></button>
+      <button class="picker-toggle" id="change-height" title="Change height" type="button" aria-expanded="true" aria-controls="height-picker"><span class="visually-hidden">Change height</span><output id="fixed-height">n = 100</output></button>
     </div>
     <div class="mode-line">
     <label><select id="field-mode" aria-label="Base plane plot mode">
       <option value="contours">Cartesian contours</option><option value="phase-contours">Phase contours</option><option value="magnitude-contours">Magnitude contours</option>
       <option value="phase">Phase shading</option><option value="modulus">Magnitude shading</option>
-      <optgroup id="integer-modes" label="Positive integer heights">
-        <option value="passage">First crossing</option><option value="step">Last relative step</option>
-      </optgroup>
     </select></label>
     <button id="field-settings" type="button" aria-expanded="false" aria-controls="base-field-options" aria-label="Plot settings" title="Plot settings">Settings</button>
     </div>
@@ -99,16 +103,9 @@
   </div>
   <div id="base-field-options" hidden></div>
   <div class="field-panes">
-    <aside class="height-side picker-open" aria-label="Select a complex height">
+    <aside class="height-side picker-open" aria-label="Select an integer height">
       <div id="height-picker"></div>
 
-    <details id="orbit" open hidden><summary>Selected orbit</summary>
-      <div class="orbit-panel"><svg viewBox="0 0 260 145" role="img" aria-label="Successive tower values in the complex plane"></svg>
-      <div><div class="orbit-values"></div>
-        <p>Value plane · radius log(1 + |w|)</p>
-        <a href="math.html#orbit-diagnostics" target="_blank" rel="noopener">How to read the orbit</a>
-      </div></div>
-    </details>
     </aside><div class="base-results"><div id="field-chart"></div></div>
   </div>
   <div class="field-links"><button type="button" id="same-base" title="Explore heights at the selected base">Height map here</button></div>

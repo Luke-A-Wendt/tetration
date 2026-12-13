@@ -10,13 +10,19 @@
 </tbody></table>
 <p>Each curve on the screen is a <em>preimage</em> of one of these shapes. For example, a unit circle and a ray at angle zero meet at \(w=1\). Their contours meet at every input with that output, including height \(z=0\) on the base-\(e\) map.</p>
 <h3 id="orthogonal-contours">Why contours meet at right angles</h3>
+<p>Imagine a tiny square in the input plane. At a regular point where \(f'(\xi)\ne0\), the first-order effect of an analytic function is multiplication by one complex number, \(f'(\xi)\). That turns and scales the square equally in every direction. Zoom in far enough and the grid still looks square, even when the larger curves are visibly bent.</p>
 <p>Suppose \(f\) is holomorphic near the input. Write \(f=u+iv\). The gradient \(\nabla u=(u_x,u_y)\) collects the two partial derivatives. Along a regular level curve its dot product with the tangent is zero, since \(u\) stays constant. Computing \(f'\) along the real and imaginary directions gives \(u_x+iv_x=(u_y+iv_y)/i\). Equating real and imaginary parts gives the Cauchy–Riemann equations, hence</p>
 \[
 \nabla v=(-u_y,u_x),\qquad
 |\nabla u|=|\nabla v|=|f'|.
 \]
-<p>Where \(f'\ne0\), the gradients differ by a quarter turn, so the Cartesian families meet at right angles. Where \(f\ne0\) as well, apply the same argument to a local logarithm of \(f\). Its components are \(\ln|f|\) and a continuous choice of phase. Thus magnitude and phase contours also cross at right angles. <a href="#ref-wegert">Wegert, §2.2.3</a></p>
+<p>The dot product is \(-u_xu_y+u_yu_x=0\). Where \(f'\ne0\), the gradients differ by a quarter turn, so the Cartesian families meet at right angles. Where \(f\ne0\) as well, apply the same argument to a local logarithm of \(f\). Its components are \(\ln|f|\) and a continuous choice of phase. Thus magnitude and phase contours also cross at right angles. <a href="#ref-wegert">Wegert, §2.2.3</a></p>
 <p>In either polar family the gradient has length \(|f'/f|\). To first order, a small spacing \(\delta\) in log magnitude or angle corresponds to a distance \(\delta/|f'/f|\) across the contours. This explains the crowding near the <a href="#zeros-and-poles">simple zero</a> at \(z=-1\) for base \(e\). There \(T(z)\) is approximately \(T'(-1)(z+1)\), so the contours resemble circles and rays. Phase is undefined at the zero itself. The argument also requires care at critical points (\(f'=0\)) and does not apply across a discontinuity.</p>
+<details><summary>What happens when the derivative vanishes?</summary>
+<p>At <a href="index.html?zre=2&amp;fcx=0.36787944&amp;fcy=0&amp;fspan=0.8&amp;fre=0.36787944&amp;fim=0#base">height 2 near \(\lambda=1/e\)</a> the Base map is \(f(\lambda)=\lambda^\lambda\). From the <a href="#tower-dynamics">Base map derivatives</a>, at \(c=1/e\), \(f'(c)=0\) and \(f''(c)=f(c)/c&gt;0\). Locally,</p>
+\[f(c+\eta)-f(c)=\tfrac12 f''(c)\eta^2+O(|\eta|^3).\]
+<p>Squaring doubles angles. Write \(\eta=x+iy\). The real and imaginary parts of \(\eta^2\) are \(x^2-y^2\) and \(2xy\). The levels through the critical value have diagonal and axial tangents, respectively, alternating every 45°. The selected levels may miss the critical value itself. Away from it the right-angle rule returns.</p>
+</details>
 <h3 id="contour-numerics">Recovering the last step without overflow</h3>
 <p>When the previous height exists on the chosen branch, let \(p=kT_\lambda(z-1)\) with \(k=\operatorname{Log}\lambda\). At integer height \(n\ge1\) use \(p=kw_{n-1}\). Writing \(e^p=e^{\Re p}e^{i\Im p}\) gives</p>
 \[

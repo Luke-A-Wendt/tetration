@@ -2,15 +2,16 @@
 <h2>From samples to a map</h2>
 <p>Both maps draw in the <em>input</em> plane. The <a href="index.html#height">Height map</a> fixes \(\lambda\), constructs one <a href="#algorithms">height function</a> and samples \(w=T_\lambda(z)\). The <a href="index.html#base">Base map</a> fixes \(1\le n\le100\) and runs the <a href="#integer-algorithm">integer iteration</a> at each nonzero \(\lambda\). Write \(w=u+iv\). For \(w\ne0\) let \(s=\ln|w|\) and let \(\theta\) denote an angle of \(w\) in radians.</p>
 <table>
-<thead><tr><th>Mode</th><th>How to read it</th></tr></thead>
+<thead><tr><th>Mode</th><th>What the renderer computes</th></tr></thead>
 <tbody>
-<tr><th>Cartesian contours</th><td>Solid lines hold \(u\) fixed. Dashed lines hold \(v\) fixed. The zero levels are heavier.</td></tr>
-<tr><th>Phase contours</th><td>Equal directions modulo \(2\pi\). The reference scale has 12 rays, with heavier quarter turns.</td></tr>
-<tr><th>Magnitude contours</th><td>Equal \(s\). The reference radii are \(2^j\) for \(-8\le j\le8\), dashed below 1 and heavy at 1.</td></tr>
-<tr><th>Phase shading</th><td>Gray values at successive quarter turns are 255, 144, 48, 144, 255. The ramp interpolates between them, so opposite signs of the angle look alike.</td></tr>
+<tr><th>Cartesian contours</th><td>Trace \(u=\ell\) in solid ink and \(v=\ell\) in dashes for each selected level \(\ell\). The zero levels are heavier.</td></tr>
+<tr><th>Phase contours</th><td>For \(m\) directions, trace \(\theta=2\pi j/m\) modulo \(2\pi\), with \(0\le j&lt;m\) an integer. The default is 12 rays, with heavier quarter turns.</td></tr>
+<tr><th>Magnitude contours</th><td>Trace \(s=j\ln r\), so the radii are \(r^j\). The default ratio is \(r=2\) with integer \(j\) from −8 to 8. Curves are dashed below radius 1 and heavy at 1.</td></tr>
+<tr><th>Phase shading</th><td>Gray values at successive quarter turns are 255, 144, 48, 144, 255. The <a href="assets/atlas-palettes.js">palette</a> interpolates linearly and rounds to the nearest gray at 1,536 angles. Select the nearest angle. The two signs of a phase give the same shade.</td></tr>
 <tr><th>Magnitude shading</th><td>Clip \(1/2+s/(4\ln 10)\) to \([0,1]\) for brightness. Magnitudes \(0.01,1,100\) give black, midgray and white.</td></tr>
 </tbody></table>
 
+<aside class="map-note"><strong>One point, five readings.</strong> At <a href="index.html?zre=1&amp;fre=0&amp;fim=1#base">height 1 and base \(i\)</a>, \(w=i\). With Fit levels to view off and the default intervals the solid 0 and dashed 1 contours meet here. So do the \(90^\circ\) ray and the unit circle. Phase shading gives 144 out of 255, magnitude shading about 128. A shade alone cannot identify the output. At \(w=0\) there is no direction, and the limiting magnitude shade is black.</aside>
 <h3 id="plot-sampling">Sampling versus contour spacing</h3>
 <p>If every visible magnitude lies between 34 and 60, no amount of sampling will reveal a power of two. The neighboring levels are 32 and 64. Changing to \(2^{j/8}\) supplies seven intervening levels. Try <a href="index.html#preset-flat">a nearly flat region</a> with <strong>Fit levels to view</strong> on and off.</p>
 <details><summary>How the explorer chooses levels</summary>
@@ -20,11 +21,12 @@
 \[
 d'=d\,2^{-\operatorname{round}(\log_2(Nd/S))}.
 \]
-<p>Phase can only gain rays. Cartesian and log levels can also move to a new range, using multiples of \(d'\) with four extra steps on each side. A coarser step is unnecessary if the old levels already cover the varying ranges well. Too few samples, negligible variation or unsafe numerical spacing keep the original scale. See <a href="assets/contour-levels.js">level selection</a>.</p>
+<p>Phase can only gain rays. Cartesian and log levels can also move to a new range, using multiples of \(d'\) with four extra steps on each side.</p>
+<p>Use only components with at least six usable samples. Let \(M\) be the maximum of 1 and the absolute values of the trimmed endpoints, and put \(\delta=4096\cdot 2^{-52}M\). Keep the reference scale if there is no usable range, \(S&lt;8\delta\), or \(d'&lt;\delta\). For phase, also guard against losing the new step when reducing very large angles. For an equal or coarser Cartesian or log step, retain the reference if every varying range already contains at least five reference levels. See <a href="assets/contour-levels.js">level selection</a>.</p>
 </details>
 
 <h3 id="progressive-base-map">Where the extra detail comes from</h3>
-<p>The Height map uses a <strong>quadtree</strong>, as do Base map contours at heights \(n\ge2\). Each selected rectangle splits into four smaller ones <a href="#ref-samet">Samet, recursive subdivision</a>. At \(n=1\) the Base map is the identity on nonzero bases and uses a fixed mesh for contours. Base map shading uses separate pixel samples.</p>
+<p>The Height map normally uses a <strong>quadtree</strong>, as do Base map contours at heights \(n\ge2\). Each selected rectangle splits into four smaller ones <a href="#ref-samet">Samet, recursive subdivision</a>. At \(n=1\) the Base map is the identity on nonzero bases and uses a fixed mesh for contours. Base map shading uses separate pixel samples. The Height map at \(\lambda=1\) is constant and needs no adaptive search.</p>
 <p>To locate a sample, take fractions \(r,t\) of the plot width from the left and height from the top. If the visible bounds are \(x_0,x_1\) and \(y_0,y_1\) in increasing order, the input is</p>
 \[\xi=x_0+r(x_1-x_0)+i\bigl(y_1-t(y_1-y_0)\bigr).\]
 <p>The minus sign puts positive imaginary values above the real axis. A mesh uses grid intersections. A pixel sample starts at its center.</p>
@@ -50,9 +52,43 @@ while adaptive and another split fits the target scale
         replace the parent only when all four children are ready
     redraw active cells with the same contour levels
     cancel stale work if the inputs or view change</code></pre>
-<p>On Standard, the adaptive mesh starts with up to 64 cells along its longer side. Halving usually ends at one to two CSS pixels in difficult regions. A density limit or work budget can stop it sooner. A finer setting allows more work. No finite mesh can rule out features between its samples.</p>
+<p><strong>Waiting improves spatial detail.</strong> The first picture uses at most 20 cells across the longer side on Height and 8 on adaptive Base contours. The full initial mesh usually has 64 on Standard. Its levels stay fixed while extra samples check the shape of individual curves. Each split halves both side lengths. A region starting at 12 pixels per cell can progress through 6, 3 and 1.5 pixels, while a quiet neighbor stays at 12. The arithmetic uses the same number of digits at every stage.</p>
+<figure id="mesh-demo" aria-labelledby="mesh-title">
+<h4 id="mesh-title">One view, three stages</h4>
+<div class="mesh-bar">
+<div role="group" aria-label="Rendering stage">
+<button type="button" aria-pressed="false" disabled>Preview</button>
+<button type="button" aria-pressed="false" disabled>Initial mesh</button>
+<button type="button" aria-pressed="true" disabled>Refined</button>
+</div>
+<label><input type="checkbox" disabled> Show cells</label>
+</div>
+<canvas width="768" height="384" role="img" aria-label="Cartesian contours of base-e tetration. The cells become finer around crowded curves and the boundary of the gray region."></canvas>
+<output aria-live="polite">Preparing three stages of the same view…</output>
+<figcaption>Turn on <strong>Show cells</strong> and compare the open curves on the left with the crowded region on the right. Each stage uses the explorer’s Height map at \(\lambda=e\), from \(0.5\) to \(3.5\) horizontally and \(-0.75\) to \(0.75\) vertically. The levels stay fixed at the Cartesian reference scale. Pixel sizes refer to this figure’s 768 × 384 drawing area. <a href="assets/refinement-guide.js">Figure code</a></figcaption>
+</figure>
+
 <details><summary>How a cell earns another split</summary>
-<p>The renderer checks for differing sample status, branch cuts, a cutoff crossing and steep or curved variation. For example, with Cartesian step \(d\), a center value differing from the four-corner average by more than \(0.12d\) in either component requests refinement. The function \(xy\) on a square centered at the origin shows why this alone is insufficient. Both the center and corner average are zero, while the alternating sum of corners detects the bend. Extreme winding can already be too dense to draw at the finest scale. See the priority tests in <a href="assets/base-field-engine.js">the sampling engine</a>.</p>
+<p>Compare the four corners, in clockwise order \(A,B,C,D\), and where available an independently evaluated center. The algorithm gives high priority to mixed validity and cut crossings, then to cutoff boundaries and uncertain winding. In smooth regions it looks for changes on the scale of the displayed levels.</p>
+<ul>
+<li><strong>Cartesian.</strong> For interval \(d\), a center differing from the corner average by more than \(0.12d\) in either component requests refinement. So does a bend \(|A-B+C-D|&gt;1.6d\) using complex corner values. Consider \(xy\) on a square centered at zero. The center and corner average are both zero, but the alternating sum detects the bend.</li>
+<li><strong>Magnitude contours.</strong> Where the range meets the plotted levels, use log magnitudes and log interval \(d\). A corner span above \(0.60d\), center discrepancy above \(0.064d\) or alternating difference above \(0.32d\) requests a split.</li>
+<li><strong>Phase.</strong> A span above 1.8 radians can request another split even when the wrapped corners look alike. If the angle winds too quickly for even the finest available cells, the sampler can stop spending work there. The drawing tests decide what remains visible.</li>
+</ul>
+<p>These are examples of the <a href="assets/base-field-engine.js">priority tests</a>. A request for more samples is separate from the final decision to draw a curve.</p>
+</details>
+<details><summary>How progressive rendering avoids holes and knows when to stop</summary>
+<p>Each pass processes one depth in priority order. Four children share a 3 × 3 array of corners. The sampler reuses points at the same grid coordinates, including coincident preview samples, and computes missing corners and required child centers. Only then do the four children replace the parent. If a budget runs out halfway, the parent stays active. Only the active cells, called leaves, contribute to the picture.</p>
+<p>Small grids use arrays for whole levels. Deeper levels can allocate tiles of 12 × 12 cells with a rim of neighboring samples for slope estimates. A tile is a storage unit. Its outline has no mathematical meaning. The sampler can send an intermediate picture after about 180 milliseconds between passes. The viewer can skip a pending frame and cancels obsolete work after a change of view.</p>
+<p>For initial longer cell side \(p\) and target \(t\) in CSS pixels, the depth limit is \(\lfloor\log_2(p/t)\rfloor\), clamped to 0 through 12. The <a href="#sampling-controls">resolution setting</a> also limits extra evaluations and storage. These are ceilings, so the finest cell reported in Details may occur only in a small part of the plot.</p>
+<table>
+<thead><tr><th>Budget per adaptive render</th><th>Draft</th><th>Standard</th><th>Fine</th></tr></thead>
+<tbody>
+<tr><th>Height contour evaluations beyond the initial mesh</th><td>42,000</td><td>185,000</td><td>260,000</td></tr>
+<tr><th>Height shading or Base contour extra evaluations</th><td>32,000</td><td>115,000</td><td>190,000</td></tr>
+<tr><th>Refinement grid slots</th><td>100,000</td><td>235,000</td><td>310,000</td></tr>
+</tbody></table>
+<p>Base contours also cap extra evaluations at \(\lceil4{,}000{,}000/n\rceil\), giving at most 40,000 at height 100. Once a limit is reached or no cells qualify, waiting longer has no effect. Zooming in gives the smaller region a fresh budget. No finite mesh can rule out features between samples.</p>
 </details>
 <details><summary>Base map shading, pixel by pixel</summary>
 <p>The raster size depends on the screen, quality and tower height. For a pixel of width \(\Delta x\) and height \(\Delta y\) in base coordinates, let \(g=w_n'/w_n\), where the derivative is with respect to \(\lambda\). On a holomorphic branch, the Cauchy–Riemann equations give the phase gradient \((\Im g,\Re g)\). This supplies a first-order test for rapid winding.</p>
@@ -66,13 +102,22 @@ mark pixels differing from an edge neighbor in validity
     or by more than 70 gray units
 for each marked pixel
     repeat at the four quadrant centers and average the shades</code></pre>
-<p>The tests use the original pixel size even on the second pass. See <a href="assets/base-field-shading.js">the pixel sampler</a>.</p>
+<p>The tests use the original pixel size even on the second pass. An unresolved quadrant contributes one quarter of the mask shade. Averaging shades avoids inventing a new complex value between two rapidly changing samples. See <a href="assets/base-field-shading.js">the pixel sampler</a>.</p>
 </details>
 
+<h3 id="plot-cuts">Which jumps should a curve cross?</h3>
+<p>A cut in the input can separate two different answers. A jump in a displayed angle can simply mean that we passed the end of the angle scale. The renderer treats these cases separately.</p>
+<p><strong>Base map.</strong> Use one principal \(k=\operatorname{Log}\lambda\) throughout each tower. On the negative real axis the chosen angle is \(+\pi\), so the point belongs to the upper side. At \(n\ge2\) the tracer skips cells that reach left of zero and have \(y_{\rm top}\ge0&gt;y_{\rm bottom}\). Otherwise it could join upper and lower values across a <a href="#power-sheets">change of logarithm</a>. For example, at height 2 the two limiting values at \(\lambda=-1/2\) are \(-i\sqrt2\) from above and \(+i\sqrt2\) from below. Joining them with a line would invent a crossing through zero. At \(n=1\), \(w=\lambda\) has no such jump. The input zero is excluded throughout. Base shading evaluates each pixel sample on its own side.</p>
+<p><strong>Height map.</strong> Fix the base and <a href="#chart-choice">choose one chart</a> for the view. A chart is a formula with a specified region and branch. A forward step uses \(F\). For \(k\ne0\), a <a href="#continue-strip">backward logarithmic step</a> takes a logarithm of \(w\ne0\) and divides by \(k\). The base-\(e\) reference chart uses the principal value. Other sheets differ by multiples of \(2\pi i/k\). Some <a href="#strip-parameters">complex strip calculations</a> first factor out the zero to keep the chosen cut in place. At base \(e\) the zero at height −1 produces the <a href="index.html#preset-branch">logarithmic branch point at −2</a>. The selected slit runs left from there. Other charts can have their own <a href="#linear-models">cut tests</a>.</p>
+<p>Edges touching the detected Height map cut are blocked, even when an edge belongs to a neighboring cell used to estimate a slope. The sampler tries smaller cells along the boundary. The tracer omits remaining crossings. Hiding the dashed overlay changes only the annotation and snapping. See <a href="#branching">continuation around a branch point</a> for what happens on another sheet.</p>
+<p><strong>Phase wrap.</strong> A change from \(179^\circ\) to \(-179^\circ\) can be a turn of just \(2^\circ\). Keep the angle before reducing it modulo \(2\pi\) when available. Otherwise start at one corner and add the shortest signed changes around the cell. Reject this local angle if any turn exceeds \(0.88\pi\) in absolute value or the sum around the loop differs from zero by more than \(10^{-5}\) radians. A loop around a zero, for instance, can accumulate a whole turn. Direct Cartesian samples can sometimes still resolve the curves.</p>
+
 <h3 id="contour-tracing">Drawing a curve through a cell</h3>
-<p>Skip cells crossing a detected cut, including the <a href="index.html#preset-branch">base-\(e\) slit</a>. Where available, keep the angle before reduction modulo \(2\pi\). Otherwise add successive shortest signed angle differences to one corner angle. Reject this interpolation if any turn exceeds \(0.88\pi\) in absolute value or the sum around the loop differs from zero by more than \(10^{-5}\) radians. Interpolate each needed scalar using bilinear interpolation with slope-limited cubic edge corrections where available. Height shading samples these surfaces. For contours, divide them into small rectangles and apply marching squares.</p>
+<p>First build a smooth estimate between sampled points. The renderer starts with bilinear interpolation, a straight blend along two opposite edges followed by a straight blend between them. It adds slope-limited cubic corrections where neighboring data permit. An angle recovered from wrapped corners uses the simpler bilinear blend. Height shading reads these surfaces at pixel centers.</p>
+<p>For contours, divide each accepted leaf into small rectangles. Normally the number of divisions per side is the longer side in CSS pixels divided by three, rounded up and limited to 1–6. Tiny displacements near a tower value can call for finer tracing. These subdivisions evaluate the interpolant. Only a quadtree split calls for new tower samples.</p>
+<p>Use \(s\) for magnitude and a continuous angle for phase. For Cartesian levels use the components directly or recover \(e^s\cos\theta\) and \(e^s\sin\theta\). Where the unwrapped angle is reliable and the output is nonzero, the two zero levels can be traced from the zeros of cosine and sine. Finally, <strong>marching squares</strong> locates edge crossings in each small rectangle. If a value rises from 2 to 5, level 3 crosses one third of the way along the edge.</p>
 <details><summary>Edge crossings and the four-crossing case</summary>
-<p>The interpolation starts with straight lines between the corner values. When nearby samples on the same side of a cut support a slope estimate, the renderer adds a cubic correction. For an edge from \(a\) to \(b\), let \(d=b-a\). In edge coordinates \(0\le t\le1\), let \(p_0,p_1\) be the endpoint slopes from centered differences. Limit each slope to the interval between \(0\) and \(2d\), using \(d\) for a missing slope. The correction to \(a+td\) is</p>
+<p>When nearby samples on the same side of a cut support a slope estimate, the renderer adds a cubic correction. For an edge from \(a\) to \(b\), let \(d=b-a\). In edge coordinates \(0\le t\le1\), let \(p_0,p_1\) be the endpoint slopes from centered differences. Limit each slope to the interval between \(0\) and \(2d\), using \(d\) for a missing slope. When estimating Cartesian slopes, the code also discards a neighboring step if its complex length exceeds four times the current edge’s output change. This guards against jumps on a nearby sheet. The correction to \(a+td\) is</p>
 \[t(1-t)\big((1-t)(p_0-d)-t(p_1-d)\big).\]
 <p>This vanishes at both ends and gives the desired slopes after addition. Blend the corrections on opposite edges linearly across the cell, then add both blends to the bilinear surface.</p>
 <p>On a subcell edge from scalar value \(a\) to \(b\), solve \(a+t(b-a)=\ell\) to locate level \(\ell\). For a phase ray include every relevant translate by \(2\pi\). For magnitude use the logarithm of the target radius.</p>
@@ -86,13 +131,19 @@ for each marked pixel
         if A C ≥ B D, pair top–right and bottom–left
         otherwise pair right–bottom and left–top
 commit the subcell only if all requested families pass
-join dashed segments by shared mesh edges</code></pre>
+join dashed segments with matching edge identifiers</code></pre>
 <p>For alternating corner signs, the bilinear interpolant has saddle value \((AC-BD)/(A-B+C-D)\), obtained by setting both partial derivatives to zero. Its sign decides which opposite corners remain connected <a href="#ref-decider">Nielson and Hamann, the asymptotic decider</a>. At equality the level passes through the saddle, and the code uses the first pairing as a drawing convention. See <a href="assets/explorer.js">traceLevel</a> and <a href="assets/base-field-view.js">renderField</a>.</p>
 </details>
 
 <h3 id="precision">What does gray mean?</h3>
 <p>With masking on, dark gray marks a missing value, a cut, an unreliable interpolation, a plotting cutoff or unresolved detail. For example, the default Cartesian cutoff on the Base map and at base \(e\) on the Height map excludes \(|w|\ge65\). A whole region on a constant level can have a separate gray fill. Turning the mask off makes unresolved regions black. Neither color proves divergence.</p>
-<p>Near a regular point of a scalar field \(f\), moving a distance \(r\) along its gradient changes \(f\) by about \(r|\nabla f|\). A level step \(d\) therefore gives about \(d/|\nabla f|\) pixels of separation when the gradient is measured per pixel. The usual minimum is 2.25 CSS pixels. On the tenths reference scale the Cartesian test uses 1.8 pixels, fading minor curves first. The reported resolved percentage estimates coverage under these tests. A single point can be accurate where its surrounding curves are too crowded.</p>
+<p>Near a regular point of a scalar field \(f\), moving a distance \(r\) along its gradient changes \(f\) by about \(r|\nabla f|\). A level step \(d\) therefore gives about \(d/|\nabla f|\) pixels of separation when the gradient is measured per pixel. The usual minimum is 2.25 CSS pixels. On the tenths reference scale the Cartesian test uses 1.8 pixels, fading minor curves first. For contours the resolved percentage estimates the <em>area</em> accepted under these tests. With masking on, a pixel with accepted fraction \(c\) gets a mask background of \(26(1-c)\) on the 0–255 scale. Refinement can uncover a previously missed problem, so the percentage can fall. It is not a confidence rating. A single point can be accurate where its surrounding curves are too crowded.</p>
+<details><summary>How numerical errors are caught</summary>
+<p><strong>At a point.</strong> The browser uses binary64 numbers with 53 significant binary digits. It tracks <a href="#integer-error">estimated error through integer steps</a> and uses <a href="#numerical-checks">separate checks on height charts</a>. It keeps usable quantities separately. At \(\lambda=e\), \(T(3)\) is about 3.81 million. The next exponential overflows, yet \(\ln|T(4)|=T(3)\) and its phase is zero. A magnitude plot can still use this information. A further ordinary iteration cannot use an overflowed value as an exponent.</p>
+<p><strong>What can survive a lost phase?</strong> For example, on the base-\(e\) Height map to the right of \(\Re z=2.5\), a failed polar computation can still leave \(v=T(z-1)\) available. For a magnitude view, the sampler can retain \(\Re v=\ln|T(z)|\) if \(|\Re v|&gt;0.003|v|+40\). This conservative test uses the scale of the previous value to check that its real part is far from zero. It gives no information about the missing direction.</p>
+<p><strong>Between points.</strong> On cells with independent center checks, compare the interpolant at the center with the actual evaluation. Examples of rejection thresholds are 0.22 radians for a tracked angle, 0.30 radians for a reconstructed phase and 0.22 of a log interval for unsaturated magnitude contours. For directly interpolated Cartesian values the allowed center error is 0.23 of a major interval. There is also an edge curvature check. Raw angles of magnitude \(10^{13}\) or more fail the renderer’s whole-turn check.</p>
+<p><strong>At the scale of the screen.</strong> The <a href="#overlay-controls">phase-change limit</a> and separation tests can suppress lines even when the individual values are accurate. The checks reduce false detail, but do not certify every pixel. Compare a closer zoom with fixed levels, probe a point and check the recurrence before interpreting a tiny feature. <a href="assets/base-field-view.js">Rendering checks</a> · <a href="source/verify-rendering.cjs">Rendering tests</a></p>
+</details>
 <details id="near-one"><summary>How can a contour survive rounding to 1?</summary>
 <p>At base \(e\) take \(p=T(z-2)\), \(q=e^p\) and \(w=e^q\). At <a href="index.html#preset-detail">\(z=4.6+0.3i\)</a>, \(w-1\approx(-1.666-4.380i)\times10^{-56}\). Direct subtraction loses the real component. Instead factor</p>
 \[
@@ -106,6 +157,7 @@ w-1=qS(q),\qquad S(q)=1+\frac q{2!}+\frac{q^2}{3!}+\cdots.
 \end{aligned}
 \]
 <p>Indeed the two components of \(e^D\) are proportional to the cosine and sine of \(\Im D\). For \(|w|=1\) use \(\Re q=0\) instead. For the positive real ray use \(\Im q=0\) in this small disk. For other bases with \(k=\operatorname{Log}\lambda\ne0\), use \(q=kT_\lambda(z-1)\) and a local logarithm \(p\) of \(q\) where available.</p>
-<p>When \(q\) underflows, \(D\approx p\) can still resolve <a href="index.html#preset-underflow">tiny displacements</a>. At base \(e\), if the current value is \(C+e^D\), its next displacement from \(e^C\) is \(e^Ce^D S(e^D)\). Repeating this factorization tracks later turns near <a href="index.html#preset-winding">\(T(2)\)</a>. Compare the <a href="index.html#preset-precision">wide view</a>, <a href="index.html#preset-pinpoint">close-up</a>, <a href="index.html#preset-resolved">resolved winding</a> and <a href="index.html#preset-subnormal">underflow at a later step</a>. The <a href="source/verify-precision.cjs">precision tests</a> check these crossings. See also the <a href="#numerical-checks">numerical checks</a> and <a href="#plates">reference figures</a>.</p>
+<p>The <a href="assets/tetration.js">base-\(e\) evaluator</a> keeps terms through \(q^{12}/13!\) and uses a stable <code>log1p</code> calculation for the small correction. For \(|q|\le1/4\) the first omitted term has magnitude at most \(4^{-13}/14!\). Later terms shrink by a factor of at least 60 at each step, so the truncation error in \(S\) is below \(1.8\cdot10^{-19}\). This bounds the omitted series terms alone. Rounding and error in \(p\) still matter.</p>
+<p>When \(q\) underflows, \(D\approx p\) can still resolve <a href="index.html#preset-underflow">tiny displacements</a>. For instance, at \(z=4.8+0.15i\) the ordinary value rounds to 1, yet the evaluator retains \(\ln|w-1|\approx-3884.85\) and a displacement angle of about 1205.60 radians before wrapping. Without reliable displacement data, a value within \(64\cdot2^{-52}\) of 1 can trigger a mask to prevent false crossings. The known normalization at height zero is handled separately. At base \(e\), if the current value is \(C+e^D\), its next displacement from \(e^C\) is \(e^Ce^D S(e^D)\). Repeating this factorization tracks later turns near <a href="index.html#preset-winding">\(T(2)\)</a>. Compare the <a href="index.html#preset-precision">wide view</a>, <a href="index.html#preset-pinpoint">close-up</a>, <a href="index.html#preset-resolved">resolved winding</a> and <a href="index.html#preset-subnormal">underflow at a later step</a>. The <a href="source/verify-precision.cjs">precision tests</a> check these crossings. See also the <a href="#numerical-checks">numerical checks</a> and <a href="#plates">reference figures</a>.</p>
 </details>
 </section>

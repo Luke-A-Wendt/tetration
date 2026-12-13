@@ -1,0 +1,50 @@
+<section id="map-settings">
+<h2>Choosing the map settings</h2>
+<p>The <a href="index.html#height">Height map</a> and <a href="index.html#base">Base map</a> open with <strong>Cartesian contours</strong>. Use the <a href="#numerics">plot menu</a> to choose what to draw. Open <strong>Settings</strong> to see the controls for the current map and mode. <a href="index.html#tx-controls">Open Height map settings</a>. On a small screen, tap the displayed \(\lambda\) or \(n\) to open the selector.</p>
+<p>For a sparse plot, try <strong>Fit levels to view</strong>. For a rough boundary, try <strong>Fine</strong>. For a crowded plot, zoom in. These change the output levels, sampling budget and visible region, respectively.</p>
+
+<details id="base-controls"><summary>Base map · integer height and selected base</summary>
+<p><strong>Height \(n\).</strong> Slide or enter a whole number from 1 to 100. The default is 100. At 1 the output equals the base. At 2 the map draws \(\lambda^\lambda\). Every additional step raises the same base to the preceding value.</p>
+<p>Click the map to inspect a base. The initial probe is \(e\). The three labeled points are the real <a href="#base-convergence">convergence endpoints</a> and \(e\). <strong>Height map here</strong> takes the selected nonzero base to its default height chart and probes the current \(n\).</p>
+</details>
+
+<details id="height-controls"><summary>Height map · base, bounds and branch</summary>
+<p><strong>Base plane.</strong> Click or drag to set \(\lambda=a+bi\), initially \(e\). Use the arrow keys in this small plane to move one CSS pixel, or hold Shift to move ten. Its − and + buttons zoom the selector. <strong>Fit</strong> or Home brings the landmarks and selected base into view. <strong>Preset</strong> selects a named point and its default branch. <strong>Custom</strong> opens the numeric controls.</p>
+<p><strong>Real \(a\)</strong> and <strong>Imaginary \(b\)</strong> in Settings each have a slider and an editable value. Type and press Enter for a tiny offset, since sliders snap near zero. The base must be finite and nonzero.</p>
+<p><strong>Bounds &amp; branch.</strong> The real range starts at \([0,\pi]\), the imaginary range at \([-\pi,\pi]\). Set finite Lower and Upper bounds in increasing order. Narrowing a range moves an excluded coordinate to the nearest endpoint. Selecting a base beyond the range expands it. Labels mark fixed coordinates. The moving dots mark intersections with the <a href="#complex-tower-limits">neutral boundary</a> at the other coordinate’s current value.</p>
+<p><strong>Height branch.</strong> Where offered, choose <strong>Default for this base</strong> or <strong>Repelling alternative</strong>. The <a href="#chart-choice">default</a> depends on \(\lambda\). The <a href="#alternative-fixed-point">alternative</a> uses a repelling fixed point. Both agree at nonnegative integer heights by the recurrence. At a fractional height they can give different answers.</p>
+</details>
+
+<details id="sampling-controls"><summary>Resolution, sampling and unresolved regions</summary>
+<p><strong>Resolution.</strong> The <a href="#progressive-base-map">adaptive mesh</a> starts with a coarse grid. Counts below are nominal cells along the longer side, before refinement. Targets use CSS pixels.</p>
+<table>
+<thead><tr><th scope="col">Resolution</th><th scope="col">Height map</th><th scope="col">Base contours, \(n\ge2\)</th><th scope="col">Target</th></tr></thead>
+<tbody>
+<tr><th scope="row">Draft</th><td>40</td><td>40</td><td>2 px</td></tr>
+<tr><th scope="row">Standard (default)</th><td>64</td><td>64</td><td>1 px</td></tr>
+<tr><th scope="row">Fine</th><td>128</td><td>96</td><td>1 px, more work allowed</td></tr>
+</tbody></table>
+<p>At \(n=1\) Base contours use a fixed mesh of 80, 150 or 240 cells along the longer side. Base shading uses a <a href="assets/base-field-shading.js">pixel grid</a>. Draft, Standard and Fine request 0.6, 1 or 1.5 samples per CSS pixel along each axis, with a total target capped at 1.4 million pixels and at \(1.8\), \(6.5\) or \(15\) million divided by \(n\). Taller towers cost more per sample.</p>
+<p><strong>Sampling</strong> on the Height map defaults to <strong>Viewport</strong>, following the screen target. Choosing 50, 150 or 300 cells per unit also limits the target density in height coordinates. At 600 pixels per unit, 150 cells per unit gives a target of 4 pixels. The mesh can stop coarser.</p>
+<p><strong>Shade unresolved regions</strong> defaults to on. Unresolved samples contribute dark gray when on and black when off. The <a href="#precision">validity checks</a> remain active either way. Use <strong>Details</strong> below the plot to check sampling progress, the current scale where applicable and the fraction resolved. That fraction measures coverage.</p>
+</details>
+
+<details id="level-controls"><summary>Contour families, intervals, angles, ratios and cutoffs</summary>
+<p><strong>Fit levels to view</strong> defaults to on in all three contour modes. It lets the <a href="#plot-sampling">level selection algorithm</a> adjust the reference scale from the visible samples. Turn it off to compare identical output levels between views. On the Height map, expand <strong>Levels &amp; overlays</strong> to change the reference levels.</p>
+<p><strong>Cartesian contours.</strong> <strong>Contour families</strong> starts with both. Choose Real only for solid curves or Imaginary only for dashed ones. <strong>Contour interval</strong> defaults to 0.1 on Height and 0.5 on Base. The 0.1 reference combines tenths through \(\pm11.9\) with integers through \(\pm32\). Each other step \(d\in\{0.25,0.5,1,2\}\) gives 17 reference levels from \(-8d\) to \(8d\).</p>
+<p><strong>Phase contours.</strong> <strong>Angles around one turn</strong> on Height and <strong>Angles per turn</strong> on Base set 4, 8, 12 (default) or 24 reference directions. This gives 90°, 45°, 30° or 15° between rays.</p>
+<p><strong>Magnitude contours.</strong> <strong>Magnitude ratio</strong> chooses the factor between successive radii, \(\sqrt2\), 2 (default) or 10. Reference radii run from the factor’s power \(-8\) to its power \(8\).</p>
+<p><strong>Cartesian cutoff.</strong> A threshold \(M\) suppresses Cartesian contours where \(|w|\ge M\). Choose 16, 65, 256, 1,024 or Off. Base uses <strong>|w| cutoff</strong>, initially 65. Height uses <strong>|T| cutoff</strong> and also offers <strong>Custom</strong> from \(10^{-300}\) to \(10^{300}\), and <strong>Auto</strong> (default). Auto shows its current choice. For positive real bases it uses 65 outside the closed convergence interval and Off inside. For other bases it uses 65 on the complex strip or the matched upper repelling chart with \(a&lt;e^{-e}\), and Off elsewhere. Off removes this magnitude test alone.</p>
+</details>
+
+<details id="overlay-controls"><summary>Height map · phase-change limit and overlays</summary>
+<p><strong>Phase-change limit.</strong> Where the evaluator can track whole turns, it checks how far the unwrapped angle varies across a cell. Choose 2.2 radians (standard), 1.1 (strict) or 0.55 (finer check). Smaller limits can trigger more splits or leave more cells unresolved. For magnitude the relevant angle is one step earlier, since \(\ln|T(z)|=\Re(kT(z-1))\). The angle of the final output can turn rapidly even at constant magnitude.</p>
+<p><strong>Axes</strong>, <strong>Landmarks</strong> and <strong>Branch cut</strong> start on. Use Axes for ticks, labels and zero lines. The landmark dots identify 0 through 3, plus −2 and −1 on charts with the real slit. Click within five CSS pixels of one of these dots to snap to it. Where available, Branch cut draws the dashed slit \(x\le-2,\ y=0\) and enables snapping within three CSS pixels. Hiding the line still leaves the <a href="#plot-cuts">cut checks</a> in place.</p>
+</details>
+
+<details id="view-controls"><summary>Moving, probing and comparing views</summary>
+<p>Drag the large plot to pan. Scroll, pinch or use − and + to zoom. With the plot focused, arrow keys pan and − or + zoom. <strong>Reset</strong> restores the viewing window while retaining the settings. On Height it also releases the probe and returns it to zero. The Height map supports double-click to zoom, Home to reset and full screen where available.</p>
+<p>On Height, hover to read a point. Click to pin, then click it again or press Escape in the plot to release. <a href="index.html#pin-input">Probe an exact height</a> accepts the two coordinates of \(z\). <strong>Pin value</strong> bypasses mouse snapping. <strong>Base map at nearest \(n\)</strong> keeps the base and plot mode, rounds \(\Re z\) to the nearest integer (ties upward), limits it to 1–100 and discards \(\Im z\).</p>
+<p><strong>Base-\(e\) views</strong> choose the standard extension at \(e\) and place the window and probe. Try <a href="index.html#preset-overview">Overview</a>, <a href="index.html#preset-branch">Branch point −2</a> or <a href="index.html#preset-growth">Rapid growth</a> with the current mode. <a href="index.html#preset-limits">Vertical limits</a> switches to Cartesian contours. <a href="index.html#preset-precision">Contours near 1</a> also restores both families, 0.1 spacing, Auto cutoff, Viewport sampling, the standard phase limit, fitted levels and gray shading.</p>
+</details>
+</section>

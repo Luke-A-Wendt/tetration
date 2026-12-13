@@ -25,6 +25,11 @@ if(/^https?:$/.test(location.protocol)){
 <script defer src="assets/variable-base.js"></script>
 <script defer src="assets/atlas-palettes.js"></script>
 <script defer src="assets/tower-orbit.js"></script>
+<script defer src="assets/contour-levels.js"></script>
+<script defer src="assets/base-field-engine.js"></script>
+<script defer src="assets/base-field-view.js"></script>
+<script defer src="assets/explorer.js"></script>
+<script defer src="assets/refinement-guide.js"></script>
 <link rel="stylesheet" href="assets/recurrence-step.css">
 <script defer src="assets/recurrence-step.js"></script>
 <link rel="stylesheet" href="assets/kneser-region.css">
@@ -59,6 +64,8 @@ if(/^https?:$/.test(location.protocol)){
 <div class="guide-group"><h3>01 &nbsp; Towers and maps</h3>
 <a href="#definition">One tower, two maps</a>
 <a href="#notation">Complex powers</a>
+<a href="#history">From logs to towers</a>
+<a href="#tower-uses">Uses of towers</a>
 <a href="#tower-dynamics">The base plane</a>
 <a href="#infinity">Convergence</a>
 <a href="#complex-tower-limits">Attraction boundary</a>
@@ -79,10 +86,14 @@ if(/^https?:$/.test(location.protocol)){
 <a href="#cauchy-strip">Strip construction</a>
 <a href="#numerical-checks">Accuracy checks</a>
 <a href="#contour-math">Contour geometry</a>
+<a href="#orthogonal-contours">Right angles</a>
 <a href="#numerics">Five plot modes</a>
 <a href="#progressive-base-map">Adaptive sampling</a>
+<a href="#mesh-demo">Inspect the mesh</a>
+<a href="#plot-cuts">Branch handling</a>
 <a href="#contour-tracing">Tracing curves</a>
 <a href="#precision">Gray regions</a>
+<a href="#map-settings">Settings reference</a>
 <a href="#plates">Figure gallery</a>
 </div>
 <div class="guide-group"><h3>04 &nbsp; Branches and inverses</h3>
@@ -102,6 +113,7 @@ if(/^https?:$/.test(location.protocol)){
 </nav></details></aside>
 <article id="chapters" class="reading">
 <!--SECTION:definition-->
+<!--SECTION:history-->
 <!--SECTION:tower-plane-->
 <!--SECTION:infinity-->
 <!--SECTION:integer-algorithm-->
@@ -115,6 +127,7 @@ if(/^https?:$/.test(location.protocol)){
 <!--SECTION:algorithms-->
 <!--SECTION:contour-math-->
 <!--SECTION:numerics-->
+<!--SECTION:settings-->
 <section id="plates"><h2>Figure gallery</h2><p>Select a reference view of the base-\(e\) Kneser branch. Each plate identifies its coordinates and the feature to look for.</p><div id="plate-list"></div></section>
 <!--SECTION:branching-->
 <!--SECTION:inverses-->
@@ -126,7 +139,7 @@ if(/^https?:$/.test(location.protocol)){
 <!--SECTION:pentation-->
 <div id="bibliography"><!--REFERENCES--></div></article></div>
 </main>
-<footer><div class="foot-inner"><a class="site-name" href="index.html"><img src="assets/power-tower.svg" width="30" height="30" alt="">Tetration Explorer</a><span>Edition 1.63</span><a href="#overview">Back to top</a></div></footer>
+<footer><div class="foot-inner"><a class="site-name" href="index.html"><img src="assets/power-tower.svg" width="30" height="30" alt="">Tetration Explorer</a><span>Edition 1.65</span><a href="#overview">Back to top</a></div></footer>
 <dialog id="plate-dialog" aria-labelledby="plate-title"><div class="dialog-head"><h2 id="plate-title"></h2><button class="close" aria-label="Close plate">×</button></div><img id="plate-large" alt=""><p id="plate-caption"></p></dialog>
 </body>
 </html>

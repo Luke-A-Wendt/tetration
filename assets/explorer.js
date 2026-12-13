@@ -159,8 +159,7 @@
   <div class="mode-line">
   <label><select data-ctl="mode" aria-label="Height plane plot mode">
     <option value="contours">Cartesian contours</option><option value="phase-contours">Phase contours</option><option value="magnitude-contours">Magnitude contours</option>
-    <option value="domain">Domain coloring</option>
-    <option value="grid">Mapped grid</option><option value="phase">Phase shading</option><option value="modulus">Magnitude shading</option>
+    <option value="phase">Phase shading</option><option value="modulus">Magnitude shading</option>
   </select></label>
   <button type="button" id="tx-settings-toggle" aria-label="Plot settings" title="Plot settings" aria-controls="tx-controls" aria-expanded="false">Settings</button>
     <div class="tx-view-tools"></div>
@@ -1077,10 +1076,8 @@
     active=Z;probe={x:0,y:0};pinned=false;requestRender();probeReadout();
   }
   function modeChange(value){
-    if(!["contours","phase-contours","magnitude-contours","domain","phase","modulus","grid"].includes(value))return;
-    if(value==="grid"&&field.mode!=="grid"){
-      savedFieldView={...Z.camera};Z.camera=pose(initialW);W.camera=pose(initialW);
-    }else if(value!=="grid"&&field.mode==="grid")Z.camera={...savedFieldView};
+    if(value==="domain"||value==="grid")value="contours";
+    if(!Array.from(ctr.mode.options).some(option=>option.value===value))return;
     visibleLevels=null;field.mode=value;ctr.mode.value=value;active=Z;
     W.parent.hidden=value!=="grid";$(".txstage").classList.toggle("txpair",value==="grid");
     updatePresentation();legend();requestRender();
@@ -1088,8 +1085,7 @@
   function preset(name){
     if(!(name in presetViews))return;
     if(name==="limits"){
-      field.gridtype="rect";ctr.gridtype.value="rect";modeChange("grid");
-      W.camera=pose([.55,0,3.85,3.85]);
+      modeChange("contours");
     }else if(precisionViews.includes(name)){
       field.autoLevels=ctr.autoLevels.checked=true;
       field.showMask=ctr.showMask.checked=true;

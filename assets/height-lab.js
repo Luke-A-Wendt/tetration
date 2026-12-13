@@ -110,7 +110,7 @@
             <div class="hnb-controls">
               <div><div class="hnb-components"><label>Real part <i>a</i><input id="hnb-base" type="number" step="any" required></label>
                 <label>Imaginary part <i>b</i><input id="hnb-base-im" type="number" step="any" value="0" required></label></div>
-                <a class="hnb-hint" id="hnb-open" href="index.html#explore">Explore heights at this base</a>
+                <a class="hnb-hint" id="hnb-open" href="index.html#height">Explore heights at this base</a>
                 <div class="hnb-presets" role="group" aria-label="Example bases">
                   <button type="button" data-base="sqrt" aria-label="Square root of 2">√2</button><button type="button" data-base="e" aria-label="Euler's number e">e</button><button type="button" data-base="edge" aria-label="Upper threshold e to the power 1/e">e<sup>1/e</sup></button><button type="button" data-base="cycle">0.05</button>
                 </div></div>
@@ -211,7 +211,7 @@
     }
     function tower() {
       const n=Number(find('count').value);
-      find('open').href='index.html?'+new URLSearchParams({base,im:baseIm})+'#explore';
+      find('open').href='index.html?'+new URLSearchParams({base,im:baseIm})+'#height';
       find('step').value=n; find('base').value=String(base); find('base-im').value=String(baseIm);
       for(const b of presetsInTrace) b.setAttribute('aria-pressed',baseIm===0&&presets[b.dataset.base]===base);
       if(baseIm!==0 || base<0){complexTower(n);return;}

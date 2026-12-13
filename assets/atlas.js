@@ -52,7 +52,7 @@
     if(a===Math.E && b===0)url.searchParams.delete('base');else url.searchParams.set('base',alias||String(a));
     if(!alias && b!==0)url.searchParams.set('im',String(b));else url.searchParams.delete('im');
     if(alternate)url.searchParams.set('chart','alternate');else url.searchParams.delete('chart');
-    if((a!==Math.E || b!==0) && (url.hash.startsWith('#preset-') || url.hash==='#phase-growth'))url.hash='explore';
+    if((a!==Math.E || b!==0) && (url.hash.startsWith('#preset-') || url.hash==='#phase-growth'))url.hash='height';
     if(url.href!==location.href)history.replaceState(null,'',url);
   }
   explorer.addEventListener('tetration:base',event=>{
@@ -80,7 +80,7 @@
     if(Number.isFinite(a)&&Number.isFinite(b)&&(a!==0||b!==0))
       window.TetrationExplorer.setComplexBase(a,b,params.get('chart')==='alternate');
   }
-  if(location.hash==='#explore' && params.has('zre')){
+  if(['#height','#explore'].includes(location.hash) && params.has('zre')){
     const x=Number(params.get('zre')),y=Number(params.get('zim')??0);
     if(Number.isFinite(x)&&Number.isFinite(y))explorerApi.probe(x,y);
   }

@@ -50,7 +50,7 @@
       if(v===d)url.searchParams.delete(k);else url.searchParams.set(k,String(v));
     }
     for(const key of oldKeys)url.searchParams.delete(key);
-    url.hash='base-field';
+    url.hash='base';
     if(url.href!==location.href)history.replaceState(null,'',url);
   }
   function updateProbe(){
@@ -128,7 +128,7 @@
     const url=new URL(location.href);
     for(const key of oldKeys)url.searchParams.delete(key);
     if(view!=='base')for(const key of fieldKeys)url.searchParams.delete(key);
-    url.hash=view==='base'?'base-field':'explore';
+    url.hash=view;
     if(web()&&url.href!==location.href)history.replaceState(null,'',url);
     window.scrollTo(0,0);
   }
@@ -167,8 +167,16 @@
     const hash=location.hash.slice(1);
     const chapters={super:'inverses',sexp:'iteration',ssqrt:'super-root',srt:'super-roots',slog:'super-logarithm'};
     if(Object.hasOwn(chapters,hash)){location.replace('math.html#'+chapters[hash]);return;}
-    if(hash==='base-field'||hash==='tower-plane')select('base');
-    else if(!current||hash==='explore')select('height');
+    if(['base','base-field','tower-plane'].includes(hash))select('base');
+    else if(!hash||hash==='height'||hash==='explore'){
+      select('height');
+      if(web()&&hash!=='height'){
+        const url=new URL(location.href);
+        url.hash='height';
+        history.replaceState(null,'',url);
+      }
+    }
+    else if(!current)select('height');
   }
   route();window.addEventListener('hashchange',route);
 })();

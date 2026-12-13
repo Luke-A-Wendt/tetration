@@ -1,6 +1,6 @@
 # Tetration Explorer
 
-Edition 1.56. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
+Edition 1.57. The [explorer](index.html) opens directly to the height plane. **MATH** opens the [mathematical guide and references](math.html) in a new tab.
 
 ## Publish on GitHub Pages
 
@@ -22,7 +22,7 @@ Both planes refine local detail while the view is still. **Fit levels to view** 
 
 ### Choosing a fixed height
 
-In [Base map](index.html#base-field), drag the slider or type a height from 1 to 100. The default is Cartesian contours at height 100.
+In [Base map](index.html#base), drag the slider or type a height from 1 to 100. The default is Cartesian contours at height 100.
 
 
 [Super-exponentiation](math.html#iteration), [super-logarithms](math.html#super-logarithm) and [super-roots](math.html#super-roots) are developed in MATH, including the [real square super-root graph](math.html#root-figure).

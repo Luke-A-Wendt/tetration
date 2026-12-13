@@ -17,7 +17,7 @@
     const v=(lo+hi)/2;
     return {re:v/Math.tan(v)/logA,im:v/logA,angle:v};
   }
-  // Composite Gauss–Legendre quadrature. 16 nodes per two-unit panel.
+  // Composite Gauss–Legendre quadrature. 16 nodes per panel.
   const gx=[.095012509837637440,.28160355077925891,.45801677765722739,.61787624440264375,
     .75540440835500303,.86563120238783174,.94457502307323258,.98940093499164993];
   const gw=[.18945061045506850,.18260341504492359,.16915651939500254,.14959598881657673,
@@ -39,6 +39,48 @@
             -(L.re*(a[0]+b[0])-L.im*(a[1]-b[1]))/(2*pi)];
   }
   const no=status=>({status,re:NaN,im:NaN,phase:NaN,unwrappedPhase:NaN,logAbs:NaN});
+  // Beyond a resolved strip, the leading displacement from L is C exp(z Log μ),
+  // μ = k L. Calibrate C independently on each side. Two interior estimates
+  // must agree before extrapolation. These checks are numerical, not bounds.
+  function createStripTail(k,upper,lower,limit,noise,sample){
+    const fits=new Map();
+    function fit(L){
+      const mr=k.re*L.re-k.im*L.im,mi=k.re*L.im+k.im*L.re;
+      const rate=Math.log(Math.hypot(mr,mi)),theta=Math.atan2(mi,mr);
+      // The next term has coefficient k / (2 (μ−1)) in displacement units.
+      const curvature=Math.hypot(k.re,k.im)/Math.hypot(mr-1,mi);
+      function probe(level){
+        const y=level/theta;
+        if(!(Math.abs(y)<limit))return null;
+        const p=sample(y),dr=p.re-L.re,di=p.im-L.im,d=Math.hypot(dr,di);
+        if(p.status!=='ok'||!(d*curvature<.05 && d>4*noise))return null;
+        const scale=Math.exp(level),c=scale*Math.cos(y*rate),s=scale*Math.sin(y*rate);
+        return {re:c*dr+s*di,im:c*di-s*dr,error:scale*(noise+d*d*curvature)};
+      }
+      const p=probe(6),q=probe(7);
+      if(!p||!q)return null;
+      const gap=Math.hypot(p.re-q.re,p.im-q.im),size=Math.hypot(q.re,q.im);
+      if(!(gap<.03*size))return null;
+      return {L,rate,theta,mi,curvature,q,size,error:Math.max(q.error,2*gap)};
+    }
+    return (x,y,polar)=>{
+      const side=y>0?upper:lower;
+      if(!fits.has(side))fits.set(side,fit(side));
+      const f=fits.get(side);
+      if(!f)return no('unsupported');
+      const {L,rate,theta,mi,curvature,q,size,error}=f;
+      // A large real shift can undo the decay, even far up a vertical line.
+      const scale=Math.exp(x*rate-y*theta),angle=x*theta+y*rate;
+      const uncertainty=scale*(error+scale*size*size*curvature);
+      if(!(y*theta>7 && Math.abs(angle)<1e8 && scale*size*curvature<.001 &&
+           uncertainty<1e-7*Math.min(1,Math.hypot(L.re,L.im))))return no('unsupported');
+      const c=scale*Math.cos(angle),s=scale*Math.sin(angle);
+      const re=L.re+c*q.re-s*q.im,im=L.im+c*q.im+s*q.re;
+      if(!polar)return {status:'ok',re,im};
+      const phase=Math.atan2(im,re),unwrappedPhase=phase+2*pi*Math.round((mi-phase)/(2*pi));
+      return {status:'ok',logAbs:Math.log(Math.hypot(re,im)),phase,unwrappedPhase};
+    };
+  }
   function* construct(a,options){
     const c=Math.log(a);
     if(!(a>critical && Number.isFinite(a)))throw Error("This strip solver needs a finite base above exp(1/e).");
@@ -165,13 +207,20 @@
       return [re,h===0?0:im];
     }
     const logK=Math.log(c);
+    const tail=createStripTail({re:c,im:0},L,{re:L.re,im:-L.im},H-3,
+      Math.max(4e-10,seam*2,residual*4),h=>solve(0,h,false));
     function solve(x,y,polar){
-      if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1024||Math.abs(y)>H-3)return no("unsupported");
+      if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1024)return no("unsupported");
+      if(Math.abs(y)>H-3)return tail(x,y,polar);
       if(x<=-2&&y===0)return no("branch-cut");
       const h=Math.abs(y),s=y<0?-1:1,t=x+shift;
       let steps=Math.floor(t+.5),[re,im]=central(t-steps,h);
       if(y===0 && Number.isInteger(x)){re=1;im=0;steps=x;}
       let err=Math.max(4e-10,seam*2,residual*4);
+      // For long forward translations use the same bounded-disk handling
+      // as the variable-base strip. Keep short real tower offsets below.
+      if(steps>12 && h!==0 && globalThis.TowerOrbit)
+        return TowerOrbit.translate(a,0,steps,re,s*im,{re:c,im:0},err,polar);
       let unitLogRadius,unitAngle,residualData,seed;
       while(steps<0){const angle=Math.atan2(im,re);re=Math.log(Math.hypot(re,im))/c;im=angle/c;steps++;}
       while(steps>0){
@@ -213,5 +262,5 @@
     const run=construct(a,{anchor:globalThis.BaseFieldAnchors?.[a]});
     for(let step=run.next();;step=run.next()) if(step.done)return step.value;
   }
-  globalThis.AtlasOuterBase=Object.freeze({create,createImmediate,quadrature,closestFixed:a=>closestFixed(Math.log(a))});
+  globalThis.AtlasOuterBase=Object.freeze({create,createImmediate,quadrature,createStripTail,closestFixed:a=>closestFixed(Math.log(a))});
 })();

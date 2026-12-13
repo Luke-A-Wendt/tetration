@@ -36,6 +36,7 @@ self.onmessage=async ({data})=>{
     self.postMessage(message,[...transfer]);
   }
   try {
+    if(data.operation&&!globalThis.SuperFunctions)importScripts('super-roots.js','super-functions.js');
     const grid=await BaseField.grid(data,{
       onProgress:progress=>self.postMessage({progress}),
       onFrame:data.progressive?publish:undefined

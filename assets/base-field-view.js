@@ -6,8 +6,10 @@
   const fmt = (v,digits=6) => Number.isFinite(v) ? String(Number(v.toPrecision(digits))).replace('-','−') : String(v);
   const complex = (x,y,digits) => y===0 ? fmt(x,digits) : x===0 ? fmt(y,digits)+'i' : fmt(x,digits)+(y<0?' − ':' + ')+fmt(Math.abs(y),digits)+'i';
   const wrap = v => Math.atan2(Math.sin(v),Math.cos(v));
-  const overview = {cx:.42,cy:0,span:5.8};
+  const overview = {cx:(Math.exp(-Math.E)+Math.exp(1/Math.E))/2,cy:0,span:5.8};
   const descriptions = {
+    passage:'Each point records the first height at which the tower reaches the chosen magnitude. A crossing alone does not imply divergence.',
+    step:'Each point compares the last two values of its tower. A small final step need not mean convergence.',
     contours:'Curves join bases with the same real or imaginary output at the selected height.',
     'phase-contours':'Each curve joins bases whose outputs have the same argument modulo 2π.',
     'magnitude-contours':'Each curve joins bases whose outputs have the same magnitude.',
@@ -94,6 +96,15 @@
       function offset(start,end,backward){
         const k=start+(backward?-stride:stride);
         if(!valid(k,start)||d===0)return 0;
+        // An inverse logarithm can switch sheets within a single chart.
+        // Its jump may lie outside this leaf but inside its slope stencil.
+        // Compare complex distances so an extremum of one component alone
+        // doesn't look like a discontinuity. Use the local secant if suspect.
+        if(data===field.re || data===field.im){
+          const {re,im}=field;
+          const near=Math.hypot(re[end]-re[start],im[end]-im[start]);
+          if(Math.hypot(re[k]-re[start],im[k]-im[start])>4*near)return 0;
+        }
         const slope=(backward?data[end]-data[k]:data[k]-data[end])/2;
         return d*(clamp(slope/d,0,2)-1);
       }
@@ -128,13 +139,14 @@
     const isPhase=mode==='phase-contours',isMag=mode==='magnitude-contours',isCartesian=mode==='contours';
     const shading=!isCartesian&&!isPhase&&!isMag, logCutoff=Math.log(config.cutoff);
     const {traceLevel,DashedLevel}=window.TetrationContourPaths;
-    const heightSlice=spec.slice==='height';
+    const heightSlice=spec.slice==='height'||!!spec.operation;
     const levels=field.levels || window.TetrationLevels.plan(field,config);
     const {spacing,angles,logRatio,magFirst,magLast,cartLevels}=levels;
     // At the reference spacing a whole-number family is still legible
     // where neighboring tenths crowd into a single pixel.
     const reference=isCartesian && !levels.changed && spacing===.1;
     const majorStep=reference?1:spacing;
+    const minPitch=reference?1.8:2.25;
     const realLevels=new Map();
     if(isCartesian && config.family!=='imag')
       for(const t of cartLevels)if(t>0)realLevels.set(Math.log(t),t);
@@ -144,8 +156,8 @@
       if(!entry){entry=dashed?new DashedLevel():new Path2D();paths.set(id,entry);}
       return entry;
     }
-    const constant=heightSlice ? spec.base===1 && spec.baseIm===0 : spec.zIm===0&&spec.zRe===0;
-    const identity=spec.zIm===0&&spec.zRe===1;
+    const constant=spec.operation ? !!spec.constant : heightSlice ? spec.base===1 && spec.baseIm===0 : spec.zIm===0&&spec.zRe===0;
+    const identity=spec.identity || spec.zIm===0&&spec.zRe===1;
     const flatPossible=constant||(spec.zIm===0&&spec.zRe===-1);
     const showMask=config.showMask!==false;
     const maskTone=26, flatTone=48;
@@ -236,6 +248,70 @@
           const sub=pixelTrace?boundaryCuts:regularCuts,stride=cols*sub+1;
           const dx=sx/sub,dy=sy/sub;
           const levelOffset=edgeBase+(pixelTrace?regularEdges:0);
+          // On the base map, a change of chart forbids joining contour
+          // vertices, but it need not blank out the entire shading cell.
+          // At pixel scale average the measured shades, retaining each
+          // unresolved sample's share of gray. Never average complex values.
+          if(shading && !heightSlice && spec.adaptive && !identified &&
+             (spec.zIm!==0 || !Number.isInteger(spec.zRe))){
+            const fine=Math.max(sx,sy)<=2.01;
+            const mixed=ids.some(i=>chart[i]!==chart[k]);
+            const stripEdge=mixed && ids.every(i=>[3,5,6].includes(chart[i])) && ids.some(i=>chart[i]===3);
+            const cut=mixed||window.BaseField.cellCrossesCut(field,ids,spec.zRe,spec.zIm)||
+              ytop>=0 && ybottom<0 && worldX<0;
+            if(fine || stripEdge || cut){
+              const color=(f,i)=>f.chart[i]?window.BaseIntegerShade.tone(mode,f.logAbs[i],f.phase[i]):NaN;
+              const tones=ids.map(i=>color(field,i));
+              // Keep the angular sampling guard inside a single sheet.
+              if(mode!=='modulus' && !mixed && chart[k] && field.rawPhase){
+                const angles=ids.map(i=>field.rawPhase[i]);
+                if(angles.every(Number.isFinite)){
+                  const [a,b,c,d]=angles;
+                  const speed=Math.hypot(Math.max(Math.abs(a-b),Math.abs(c-d))/sx,
+                    Math.max(Math.abs(a-d),Math.abs(b-c))/sy);
+                  if(speed>Math.PI/2.25 || !Number.isFinite(center?.rawPhase[ci]) ||
+                     Math.abs(center.rawPhase[ci]-(a+b+c+d)/4)>.22)continue;
+                }else if(!cut && !lift(ids.map(i=>phase[i])))continue;
+              }
+              const middle=center&&color(center,ci);
+              const missing=showMask?maskTone:0;
+              // If refinement stopped at a coarser boundary, only render
+              // consistent samples or the known strip support curve.
+              if(!fine&&!stripEdge && (!tones.every(Number.isFinite)||
+                 Math.max(...tones)-Math.min(...tones)>3))continue;
+              const known=tones.filter(Number.isFinite).length;
+              if(!known && !Number.isFinite(middle))continue;
+              const x0=Math.max(0,Math.ceil(left*bw/width-.5)),x1=Math.min(bw,Math.ceil((left+sx)*bw/width-.5));
+              const y0=Math.max(0,Math.ceil(top*bh/height-.5)),y1=Math.min(bh,Math.ceil((top+sy)*bh/height-.5));
+              let valid=0;
+              for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+                let sum=0;
+                for(const ox of [.25,.75])for(const oy of [.25,.75]){
+                  const u=((x+ox)*width/bw-left)/sx,v=((y+oy)*height/bh-top)/sy;
+                  let tone;
+                  if(stripEdge){
+                    // The support curve is known even when the more costly
+                    // strip samples have stopped refining. Clip to each side.
+                    const b=ytop+v*(ybottom-ytop),side=rightSheet(worldX+u*wx,b);
+                    let best=Infinity;
+                    for(let j=0;j<4;j++){
+                      const id=chart[ids[j]];
+                      if((id===3?0:id===5?1:-1)!==side)continue;
+                      const d=(u-(j===1||j===2?1:0))**2+(v-(j>=2?1:0))**2;
+                      if(d<best){best=d;tone=tones[j];}
+                    }
+                  }else if(fine && Math.abs(u-.5)+Math.abs(v-.5)<=.5)tone=middle;
+                  else tone=tones[v<.5?(u<.5?0:1):(u<.5?3:2)];
+                  if(Number.isFinite(tone)){sum+=tone;valid++;}
+                  else sum+=missing;
+                }
+                const at=4*(y*bw+x);
+                gray.data[at]=gray.data[at+1]=gray.data[at+2]=sum/4;
+              }
+              if(valid)sampled+=cellWeight*valid/(4*(x1-x0)*(y1-y0));
+              continue;
+            }
+          }
           if(!identified && (!chart[k] || ids.some(i=>chart[i]!==chart[k])))continue;
           if(!identified && field.lift && Number.isFinite(field.lift[k])){
             const lifts=ids.map(i=>field.lift[i]);
@@ -244,7 +320,7 @@
           if(!heightSlice && sheet!==0 && ytop>=0&&ybottom<0&&worldX<0&&
              !(spec.zIm===0&&(spec.zRe===0||spec.zRe===1)))continue;
           if(!heightSlice && !identified && window.BaseField.cellCrossesCut(field,ids,spec.zRe,spec.zIm))continue;
-          const checked=!identified && center && ([3,4,5,6,8,9,11].includes(chart[k]) ||
+          const checked=!identified && center && (([3,4,5,6,8,9].includes(chart[k]) || chart[k]>=11) ||
             (chart[k]===1 && spec.adaptive && spec.zIm===0 && spec.zRe>=2));
           if(checked && center.chart[ci]!==chart[k])continue;
           const logs=ids.map(i=>logAbs[i]),flat=constant||sheet===0||
@@ -320,10 +396,13 @@
             }
           }
           const phaseStep=isPhase?TAU/angles:isCartesian&&config.family==='both'?Math.PI/2:Math.PI;
-          function resolved(v,px,py,step){
+          function gradient(v,px,py){
             const gx=Math.max(Math.abs(v[1]-v[0]),Math.abs(v[2]-v[3]))/px;
             const gy=Math.max(Math.abs(v[2]-v[1]),Math.abs(v[3]-v[0]))/py;
-            return Math.hypot(gx,gy)*2.25<=step;
+            return Math.hypot(gx,gy);
+          }
+          function resolved(v,px,py,step){
+            return gradient(v,px,py)*2.25<=step;
           }
           let errorReal=cartError,errorImag=cartError;
           if(checked && raw && log && isCartesian){
@@ -399,7 +478,7 @@
             // of a contour. Do not join it to samples on either side. Allow
             // the exact normalization at z=0 and the constant charts.
             const lost=(f,i)=>Math.hypot(f.re[i]-1,f.im[i])<64*Number.EPSILON;
-            if((!heightSlice || worldX>0 || worldX+wx<0 || ytop<0 || ybottom>0) &&
+            if((!spec.operation || raw) && (!heightSlice || worldX>0 || worldX+wx<0 || ytop<0 || ybottom>0) &&
                (ids.some(i=>lost(field,i)) || checked&&lost(center,ci)))continue;
           }
           if(shading||flat||rightBoundary){
@@ -412,6 +491,12 @@
               let tone=0;
               if(shading)tone=inZeroSet?0:paletteGray(mode,m,a);
               else if(rightBoundary)tone=isCartesian&&inZeroSet?flatTone:0;
+              else if(spec.operation && flat){
+                const onLevel=n=>cartLevels.some(t=>Math.abs(t-n)<1e-12);
+                if(isCartesian&&(config.family!=='imag'&&onLevel(re[k])||config.family!=='real'&&onLevel(im[k])))tone=flatTone;
+                if(isMag&&Math.abs(m/logRatio-Math.round(m/logRatio))<1e-10 && m/logRatio>=magFirst && m/logRatio<=magLast)tone=flatTone;
+                if(isPhase&&Number.isFinite(a)&&Math.abs(wrap(angles*a))<1e-10)tone=flatTone;
+              }
               else if(isCartesian&&(config.family!=='real'||cartLevels.includes(re[k])))tone=flatTone;
               else if(isMag&&Math.abs(m)<1e-14)tone=flatTone;
               else if(isPhase&&Number.isFinite(a)&&Math.abs(wrap(a))<1e-12)tone=flatTone;
@@ -495,17 +580,31 @@
               while(l<r){const m=(l+r)>>>1;if(cartLevels[m]<=lo)l=m+1;else r=m;}
               if(l===cartLevels.length||cartLevels[l]>hi)continue;
               const error=kind==='r'?errorReal:errorImag;
-              const majorOnly=reference && (error>spacing || !resolved(values,dx,dy,spacing*1.25));
-              const step=majorOnly?majorStep:spacing;
-              if(error>step || !resolved(values,dx,dy,reference?1.25*step:step)){
+              const slope=gradient(values,dx,dy);
+              if(error>majorStep || slope*minPitch>majorStep){
                 reliable=false;
                 continue;
               }
               for(let n=l;n<cartLevels.length&&cartLevels[n]<=hi;n++){
                 const level=cartLevels[n];
-                if(majorOnly && !Number.isInteger(level))continue;
+                // Fade crowded tenths locally. A half-unit contour is part
+                // of the same family and stays resolvable five times longer.
+                let shade='';
+                if(reference && !Number.isInteger(level)){
+                  const interval=Number.isInteger(2*level) ? .5 : spacing;
+                  if(error>interval)continue;
+                  const pitch=interval/slope;
+                  if(pitch<=minPitch)continue;
+                  // Eight opacity steps bound the number of canvas strokes.
+                  // Group solid segments by shade. Dashed curves still need
+                  // their own level IDs to join adjacent crossings.
+                  const tone=Math.ceil((pitch-minPitch)*5);
+                  if(tone<8)shade=':fade'+tone;
+                }
                 if(useOffset && (kind==='r' && level===realLevel || kind==='i' && level===0))continue;
-                if(level!==0||!raw)trace(kind+':'+level,kind==='i',values,level);
+                if(level===0&&raw)continue;
+                const id=shade && kind==='r' ? 'r:minor' : kind+':'+level;
+                trace(id+shade,kind==='i',values,level);
               }
             }
             if(reliable)commit();
@@ -552,9 +651,12 @@
       if(p instanceof DashedLevel){drawable=new Path2D();p.appendTo(drawable);ink.setLineDash([4,3]);}else ink.setLineDash([]);
       const fineReference=reference && !Number.isInteger(level);
       ink.strokeStyle=Number.isInteger(level)?'#eee':fineReference?'#666':'#bbb';
+      const fade=key.indexOf(':fade');
+      if(fade>=0)ink.globalAlpha=Number(key.slice(fade+5))/8;
       const emphasized=kind==='p'?level%(angles/4)===0:level===0;
       ink.lineWidth=emphasized?1.65:(fineReference ? .65 : 1);
       ink.stroke(drawable);
+      if(fade>=0)ink.globalAlpha=1;
     }
     return {tile,sampled,levels};
   }
@@ -601,9 +703,14 @@
   }
   window.TetrationFieldRenderer=Object.freeze({renderField,sampleStatus,stream,paletteGray});
   function mount(host,options={}){
-    const height={re:2,im:0,...options.height}, camera={...overview}, outCamera={cx:0,cy:0,span:6};
-    const probe={re:Math.E,im:0};
-    const config={mode:options.mode||'contours',quality:'standard',spacing:.5,angles:12,magRatio:2,cutoff:65,family:'both',gridtype:'rect',showMask:true,autoLevels:true};
+    const home=options.home||overview,spanLimit=1000;
+    const radii=[2,4,8,16,64], isMetric=mode=>mode==='passage'||mode==='step';
+    const eligible=()=>height.im===0&&Number.isInteger(height.re)&&height.re>=1&&height.re<=window.BaseField.maxIntegerHeight;
+    const validMode=m=>isMetric(m)&&!eligible()?'phase':m;
+    const height={re:2,im:0,...options.height}, camera={...home}, outCamera={cx:0,cy:0,span:6};
+    const probe={re:Math.E,im:0,...options.probe};
+    const config={mode:validMode(options.mode||'contours'),radius:radii.includes(options.radius)?options.radius:8,
+      quality:'standard',spacing:.5,angles:12,magRatio:2,cutoff:65,family:'both',gridtype:'rect',showMask:true,autoLevels:true};
     let active=options.active!==false,disposed=false,timer=0,revision=0,job=null,cached=null,drawn=null;
     let lastSize='',inView=true;
     const visible=()=>active&&!disposed&&inView&&!document.hidden;
@@ -617,6 +724,7 @@
         <details class="plot-info"><summary>Details</summary>
           <div class="plot-metrics"><span class="field-interval"></span>
             <span class="bfv-status" role="status" aria-atomic="true"></span>
+            <span class="bfv-branch-note"></span>
           </div>
         </details>
       </div>
@@ -626,6 +734,7 @@
       <label class="bfv-mask-toggle"><input type="checkbox" data-field="showMask" checked> Shade unresolved regions</label></div>
       <details class="bfv-settings"><summary>Sampling &amp; levels</summary><div class="bfv-options">
       <label>Resolution<select data-field="quality"><option value="draft">Draft</option><option value="standard" selected>Standard</option><option value="fine">Fine</option></select></label>
+      <label>Crossing radius R<select data-field="radius">${radii.map(r=>'<option>'+r+'</option>').join('')}</select></label>
       <label>Contour families<select data-field="family"><option value="both">Real and imaginary</option><option value="real">Real only</option><option value="imag">Imaginary only</option></select></label>
       <label>Contour interval<select data-field="spacing"><option value=".1">0.1 · reference</option><option value=".25">0.25</option><option value=".5" selected>0.5</option><option value="1">1</option><option value="2">2</option></select></label>
       <label>|w| cutoff<select data-field="cutoff"><option>16</option><option selected>65</option><option>256</option><option>1024</option><option value="Infinity">Off</option></select></label>
@@ -636,6 +745,8 @@
     const el=s=>host.querySelector(s), stage=el('.bfv-stage');
     const [source,out]=stage.querySelectorAll('canvas');
     const controls=host.querySelectorAll('[data-field]');
+    const radiusField=el('[data-field=radius]');
+    radiusField.value=String(config.radius);
     function setStatus(text,failed=false){
       el('.bfv-status').textContent=text;
       const error=el('.plot-error');
@@ -647,7 +758,7 @@
       stage.classList.toggle('bfv-pair',isGrid);out.hidden=!isGrid;
       el('.bfv-description').textContent=descriptions[m];
       options.onDescription?.(descriptions[m]);
-      const selected={quality:true,spacing:m==='contours',family:m==='contours',cutoff:m==='contours',angles:m==='phase-contours',magRatio:m==='magnitude-contours',gridtype:isGrid,showMask:!isGrid,autoLevels:m.includes('contours')};
+      const selected={quality:true,radius:m==='passage',spacing:m==='contours',family:m==='contours',cutoff:m==='contours',angles:m==='phase-contours',magRatio:m==='magnitude-contours',gridtype:isGrid,showMask:!isGrid,autoLevels:m.includes('contours')};
       const localDetail=adaptiveMode();
       for(const node of controls){
         node.parentElement.hidden=!selected[node.dataset.field];
@@ -664,6 +775,8 @@
         contours:(config.family!=='imag'?'Solid · Re w. ':'')+(config.family!=='real'?'Dashed · Im w.':''),
         'phase-contours':config.angles+' phase rays, spaced '+fmt(360/config.angles)+'° apart. Heavy lines mark quarter turns.',
         'magnitude-contours':'Levels |w| = '+fmt(config.magRatio)+'ᵏ for k = −8,…,8. Dashed below 1. Heavy at 1.',
+        passage:'First |w| ≥ '+config.radius+' by height '+height.re+'. Earlier crossings are lighter. Black means no crossing yet.',
+        step:'Last relative step · white at 10⁻¹² or less, black at 1 or more.',
         phase:'0 → π → 2π: light → dark → light.',
         modulus:'|w| = 0.01 → 1 → 100: black → gray → white.',
         domain:'Phase follows a cyclic grayscale. Brightness generally increases with magnitude at fixed phase.',
@@ -675,6 +788,8 @@
         texts[m]=key+levels.label;
       }
       const special=height.re===0&&height.im===0;
+      el('.bfv-branch-note').textContent=height.im!==0||!Number.isInteger(height.re)
+        ? 'Different bases can use different extensions. Select a point to see its chart. A sharp edge can mark a change of chart.' : '';
       el('.field-interval').textContent=!special && !levels?.changed && m==='contours'?interval:'';
       if(!isGrid && !special && !config.showMask)texts[m]+=' Black also marks unresolved samples.';
       if(height.re===-1&&height.im===0){
@@ -718,18 +833,21 @@
             if(mapped&&(x<xmin-1e-12||x>xmax+1e-12||y<ymin-1e-12||y>ymax+1e-12||!f.chart[k]||!xy.every(Number.isFinite))){prev=null;continue;}
             const [px,py]=point(cam,g,...xy);
             if(!Number.isFinite(px+py)||Math.max(Math.abs(px),Math.abs(py))>1e6){prev=null;continue;}
-            const cut=prev&&Math.min(x,prev.x)<0&&((y< -1e-14)!==(prev.y < -1e-14))&&!(height.im===0&&(height.re===0||height.re===1));
+            const cut=prev&&(Math.min(x,prev.x)<0&&((y< -1e-14)!==(prev.y < -1e-14))&&!(height.im===0&&(height.re===0||height.re===1)));
             const lift=f.lift?.[k], seam=prev&&Math.abs(lift-prev.lift)>Math.PI;
-            const ok=prev&&(!mapped||(!cut&&!seam&&prev.chart===f.chart[k]&&Math.hypot(px-prev.px,py-prev.py)<Math.hypot(g.pw,g.ph)*.18));
+            const blocked=prev&&f.cutEdges?.[prev.k]&(constantRow?1:2);
+            const ok=prev&&(!mapped||(!blocked&&!cut&&!seam&&prev.chart===f.chart[k]&&Math.hypot(px-prev.px,py-prev.py)<Math.hypot(g.pw,g.ph)*.18));
             if(ok)ctx.lineTo(px,py);else ctx.moveTo(px,py);
-            prev={x,y,px,py,chart:f.chart[k],lift};
+            prev={x,y,px,py,k,chart:f.chart[k],lift};
           }
         }
         ctx.stroke();
       }
       ctx.setLineDash([]);
-      if(mapped&&height.re===0&&height.im===0){
-        const [x,y]=point(cam,g,1,0);ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fillStyle='#fff';ctx.fill();
+      if(mapped&&(spec.constant||height.re===0&&height.im===0)){
+        const sample=f.chart.findIndex(Boolean);
+        if(sample<0)return;
+        const [x,y]=point(cam,g,f.re[sample],f.im[sample]);ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fillStyle='#fff';ctx.fill();
       }
     }
     function paint(){
@@ -747,7 +865,7 @@
           ctx.lineWidth=3;ctx.strokeStyle='#000';ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.stroke();
           ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();
         }
-        ctx.restore();axes(ctx,g,cam,mapped?'w':'λ');
+        ctx.restore();axes(ctx,g,cam,mapped?'w':options.symbol||'λ');
       }
     }
     function adaptiveMode(){
@@ -762,6 +880,7 @@
       const gridSizes=ints?(adaptive?{draft:41,standard:65,fine:97}:{draft:81,standard:151,fine:241})
         :{draft:27,standard:41,fine:65};
       const nominal=gridSizes[config.quality];
+      const payload={zRe:height.re,zIm:height.im};
       // A tight window near the parabolic base can consist almost entirely of
       // expensive strip solves. Keep draft, standard and fine distinct there.
       const nearCusp=!ints && camera.span<.7 &&
@@ -781,12 +900,12 @@
           const offsets=[xmin,xmax].flatMap(x=>[ymin,ymax].map(y=>wrap(Math.atan2(y,x)-center)));
           from=center+Math.min(...offsets);to=center+Math.max(...offsets);
         }
-        return {width:nx,height:ny,xmin:nearest,xmax:radius,ymin:from,ymax:to,polar,budgetLimited,zRe:height.re,zIm:height.im};
+        return {width:nx,height:ny,xmin:nearest,xmax:radius,ymin:from,ymax:to,polar,budgetLimited,...payload};
       }
-      const spec={width:nx,height:ny,xmin,xmax,ymin,ymax,polar,budgetLimited,zRe:height.re,zIm:height.im};
-      if(ints && ['phase','domain','modulus'].includes(config.mode)){
+      const spec={width:nx,height:ny,xmin,xmax,ymin,ymax,polar,budgetLimited,...payload};
+      if(ints && (isMetric(config.mode)||['phase','domain','modulus'].includes(config.mode))){
         Object.assign(spec,window.BaseIntegerShade.size(g.pw,g.ph,height.re,config.quality),
-          {integerShade:config.mode});
+          {integerShade:config.mode,radius:config.radius});
       }else if(config.mode!=='grid'){
         const {mode,quality,family,spacing,cutoff,angles,magRatio,autoLevels}=config;
         const settings={mode,quality,family,spacing,cutoff,angles,magRatio,autoLevels};
@@ -822,8 +941,8 @@
     async function request(id){
       if(id!==revision||!visible()||!host.getBoundingClientRect().width)return;
       options.onViewChange?.();
-      if(height.im===0&&Number.isInteger(height.re)&&height.re>window.BaseField.maxIntegerHeight){
-        setStatus('The integer field supports heights up to '+window.BaseField.maxIntegerHeight+'.',true);return;
+      if(Math.abs(height.re)>window.BaseField.maxIntegerHeight||Math.abs(height.im)>100000){
+        setStatus('Height outside the numerical range. Use |Re z| ≤ 1024 and |Im z| ≤ 100000.',true);return;
       }
       const spec=getSpec(),key=JSON.stringify(spec);
       if(cached?.key===key&&cached.stage==='complete'){render();return;}
@@ -854,11 +973,33 @@
     function inspect(notify=false){
       if(!active||disposed)return;
       const key=[probe.re,probe.im,height.re,height.im].join();
-      if(lastProbe?.key!==key)lastProbe={key,value:window.BaseField.sample(probe.re,probe.im,height.re,height.im)};
+      if(lastProbe?.key!==key){
+        const {re:a,im:b}=probe,{re:x,im:y}=height;
+        const record=lastProbe={key,value:window.BaseField.sample(a,b,x,y)};
+        // Recheck a selected strip point with the same full chart as Height
+        // map. Do not let an old async result overwrite a newer selection.
+        if((y!==0||!Number.isInteger(x)) && AtlasKneserParameter.supports(a,b) &&
+           ['complex-strip','kneser-strip'].includes(AtlasBases.describe(a,b).branch)){
+          AtlasBases.create(a,b).then(model=>{
+            if(!active||disposed||record!==lastProbe)return;
+            record.value=window.BaseField.sample(a,b,x,y,model);
+            inspect();
+          }).catch(()=>{}); // Keep the survey result if preparation failed.
+        }
+      }
       const {value}=lastProbe,levels=drawn?.levels;
       const nearOne=Number.isFinite(value.unitLogAbs)&&value.unitLogAbs < -16;
       const digits=window.TetrationLevels.digits(Math.hypot(probe.re,probe.im),camera.span/100,nearOne?11:6);
-      let text='λ = '+complex(probe.re,probe.im,digits)+'  ·  z = '+complex(height.re,height.im)+'  ·  ';
+      let text='λ = '+complex(probe.re,probe.im,digits)+'  ·  n = '+complex(height.re,height.im,12)+'  ·  ';
+      if(isMetric(config.mode) && (probe.re!==0||probe.im!==0)){
+        const d=TowerOrbit.metric(probe.re,probe.im,height.re,config.mode,config.radius);
+        if(config.mode==='passage'){
+          text+='First crossing of '+config.radius+' · '+(!Number.isFinite(d)?'unresolved':d===0?'none through '+height.re:'height '+d);
+        }else text+='Last relative step '+(Number.isFinite(d)?'≈ '+fmt(d):'unresolved');
+        el('.bfv-read').textContent=text;
+        if(notify)options.onProbe?.({...probe},value);
+        return;
+      }
       if(Number.isFinite(value.re)&&Number.isFinite(value.im)){
         const decimals=window.TetrationLevels.digits(Math.hypot(value.re,value.im),levels?.spacing);
         text+='w ≈ '+(nearOne?'1':complex(value.re,value.im,decimals));
@@ -904,14 +1045,14 @@
     }
     function setViewport(view){
       if(!view||![view.cx,view.cy,view.span].every(Number.isFinite)||view.span<=0)return;
-      Object.assign(camera,{cx:view.cx,cy:view.cy,span:clamp(view.span,1e-6,1000)});paint();schedule(60);
+      Object.assign(camera,{cx:view.cx,cy:view.cy,span:clamp(view.span,1e-6,spanLimit)});paint();schedule(60);
     }
     function reset(){
-      Object.assign(camera,overview);Object.assign(outCamera,{cx:0,cy:0,span:6});paint();schedule();
+      Object.assign(camera,home);Object.assign(outCamera,{cx:0,cy:0,span:6});paint();schedule();
     }
     function zoom(canvas,cam,factor,x,y){
       const g=sizes(canvas),[a,b]=world(cam,g,x??g.x+g.pw/2,y??g.y+g.ph/2);
-      const span=clamp(cam.span*factor,1e-6,1000),r=span/cam.span;
+      const span=clamp(cam.span*factor,1e-6,spanLimit),r=span/cam.span;
       cam.cx=a+(cam.cx-a)*r;cam.cy=b+(cam.cy-b)*r;cam.span=span;
       paint();if(canvas===source)schedule(85);
     }
@@ -931,7 +1072,7 @@
         if(!touches.has(e.pointerId)||!gesture)return;
         let [x,y]=local(e);touches.set(e.pointerId,[x,y]);if(touches.size>2)return;
         if(touches.size===2&&gesture.dist){
-          const p=touchPair();x=p.x;y=p.y;cam.span=clamp(gesture.span*gesture.dist/p.dist,1e-6,1000);
+          const p=touchPair();x=p.x;y=p.y;cam.span=clamp(gesture.span*gesture.dist/p.dist,1e-6,spanLimit);
         }
         if(!gesture.moved&&Math.hypot(x-gesture.x,y-gesture.y)<3)return;
         const g=sizes(canvas);gesture.moved=true;
@@ -959,6 +1100,7 @@
     for(const control of host.querySelectorAll('[data-field]')){
       const name=control.dataset.field;
       control.addEventListener('change',()=>{
+        if(name==='radius'){setRadius(Number(control.value));return;}
         if(name==='showMask'){
           config.showMask=control.checked;
           labels();render();return;
@@ -985,11 +1127,21 @@
       inView=entry.isIntersecting;schedule();
     },{rootMargin:'80px'}):null;
     observerInView?.observe(stage);
+    function setRadius(radius){
+      if(!radii.includes(radius)||radius===config.radius)return;
+      radiusField.value=String(radius);
+      config.radius=radius;
+      if(config.mode==='passage'){
+        drawn=null;cached=null;labels();inspect();paint();schedule();
+      }
+      options.onRadiusChange?.(radius);
+    }
     function setHeight(re,im=0){
       if(!Number.isFinite(re)||!Number.isFinite(im)||(re===height.re&&im===height.im))return;
-      Object.assign(height,{re,im});drawn=null;cached=null;labels();paint();inspect();schedule(80);
+      Object.assign(height,{re,im});config.mode=validMode(config.mode);drawn=null;cached=null;labels();paint();inspect();schedule(80);
     }
     function setMode(mode){
+      mode=validMode(mode);
       if(!Object.prototype.hasOwnProperty.call(descriptions,mode)||mode===config.mode)return;
       config.mode=mode;drawn=null;cached=null;labels();inspect();paint();schedule();
     }
@@ -1003,8 +1155,8 @@
       host.replaceChildren();host.classList.remove('base-field-view');cached=null;drawn=null;
     }
     labels();if(active){inspect();schedule();}
-    return {setMode,setActive,setHeight,setProbe,setViewport,reset,destroy,
-      getSelection:()=>({base:{...probe},viewport:{...camera}})};
+    return {setMode,setActive,setHeight,setProbe,setViewport,reset,destroy,setRadius,
+      getSelection:()=>({base:{...probe},viewport:{...camera},radius:config.radius})};
   }
   window.BaseFieldView=Object.freeze({mount});
 })();

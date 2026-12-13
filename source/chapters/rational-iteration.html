@@ -1,11 +1,11 @@
 <section id="rational-iteration">
 <h2>Rational heights and iterative roots</h2>
-<p>Write \(f^{\circ n}\) for \(n\) compositions of \(f(x)=\lambda^x\). For integers \(p\ge0\) and \(q\ge1\), applying the <a href="#iteration">fractional iteration law</a> on a common chart gives</p>
+<p>For integers \(p\ge0\) and \(q\ge1\), the <a href="#iteration">fractional iteration law</a> on a common chart with \(A(1)=0\) gives</p>
 \[
 (E_{p/q})^{\circ q}=f^{\circ p},\qquad E_{p/q}=(E_{1/q})^{\circ p},\qquad T(p/q)=E_{p/q}(1).
 \]
 <p>In particular, two half-steps give one exponential, and three two-thirds steps give two exponentials. The converse requires an extra choice. Solving a composition equation at each denominator separately can give different results for the same rational height. For example, the half-step chosen directly must agree with two quarter-steps. Recovering irrational heights by rational limits also requires continuity of the chosen family.</p>
-<p>Negative steps use the inverse on the same chart, \(E_{-t}=E_t^{-1}\). In particular \(f(E_{-1/2}(x))=E_{1/2}(x)\). Solving for the backward half-step requires a compatible inverse of \(f\).</p>
+<p>On a compatible inverse branch \(f(E_{-1/2}(x))=E_{1/2}(x)\). Solving for the backward half-step requires a compatible inverse of \(f\).</p>
 <p>For the simpler map \(f(x)=e\,x\) on the positive real axis, the Abel coordinate \(A(x)=\ln x\) gives \(E_t(x)=e^t x\) and \(E_t(1)=e^t\). For \(f(x)=e^x\), the same proof applies with the super-logarithm as the Abel coordinate. Kneser’s 1950 paper studied precisely the half-iterate of the exponential. Its complex-analytic construction selects a particular coordinate. <a href="#ref-kneser">Kneser (1950)</a> <a href="#ref-abel">Trappmann and Kouznetsov</a> <a href="#ref-paulsen">Paulsen and Cowgill</a></p>
 <p>The <a href="#extension">periodic change of height</a> \(H\) turns \(A\) into a different Abel coordinate \(H\circ A\). Its fractional steps still satisfy the composition law at every denominator. Consistency alone therefore leaves the value at half-height undetermined.</p>
 <h3>Numerical checks at base \(e\)</h3>

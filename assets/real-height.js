@@ -23,12 +23,6 @@
         <output data-r="readout" aria-live="polite"></output></div>
       <p data-r="info" class="rc-info"></p>
       <div class="rc-tools">
-        <details><summary>Animate the base</summary><div class="rc-fields">
-          <label><span>From <i>a</i></span><input type="number" step="any" data-r="lo" value="1.05"></label>
-          <label><span>To <i>a</i></span><input type="number" step="any" data-r="hi" value="1.4"></label>
-          <label>Speed<select data-r="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
-          <button data-r="play" type="button">Play sweep</button>
-        </div><p>The sweep runs back and forth between two positive or two negative bases. Each frame uses the selected height function.</p></details>
         <details><summary>Plot settings</summary><div class="rc-fields">
           <label>First height<input type="number" step="any" data-r="start" value="-2"></label>
           <label>Last height<input type="number" step="any" data-r="end" value="3"></label>
@@ -43,7 +37,7 @@
     </div>`;
 
   const field = name => root.querySelector('[data-r="' + name + '"]');
-  const controls = Object.fromEntries(['base','component','line-key','curve-label','limit-key','svg','axes','data','marker','probe','readout','info','lo','hi','speed','play','start','end','window','samples','status'].map(name=>[name,field(name)]));
+  const controls = Object.fromEntries(['base','component','line-key','curve-label','limit-key','svg','axes','data','marker','probe','readout','info','start','end','window','samples','status'].map(name=>[name,field(name)]));
   const svg = controls.svg;
   const description = root.querySelector('#rc-desc');
   const windows = {
@@ -54,7 +48,7 @@
     wide: {log:true,ticks:[-1e50,-1e25,0,1e25,1e50]}
   };
   const state = {base: Math.E, component:'re', start:-2, end:3, height:1, width:740, model:null, modelBase:null};
-  let revision=0, drawing=false, pending=false, timer=0, playing=false, direction=1, position=0;
+  let revision=0, drawing=false, pending=false;
   let coordinates=null;
   const nextTurn = () => new Promise(resolve=>setTimeout(resolve,0));
   const finiteBase = value => Number.isFinite(value) && value !== 0;
@@ -230,7 +224,6 @@
         }
       }
     } finally {drawing=false;}
-    if(playing)scheduleFrame();
   }
   function redraw(){revision++;draw();}
   function selectBase(a,report=true) {
@@ -239,40 +232,8 @@
     controls.status.textContent='';
     redraw();if(report)announce();
   }
-  function pause() {
-    playing=false;clearTimeout(timer);
-    controls.readout.setAttribute('aria-live','polite');
-    controls.play.textContent='Play sweep';
-    controls.play.setAttribute('aria-pressed','false');
-  }
-  function path() {
-    const a=controls.lo.valueAsNumber,b=controls.hi.valueAsNumber;
-    return finiteBase(a) && finiteBase(b) && a<b && Math.sign(a)===Math.sign(b) ? [a,b]:null;
-  }
-  function scheduleFrame(){
-    clearTimeout(timer);
-    timer=setTimeout(()=>{
-      if(!playing)return;
-      const limits=path();
-      if(!limits){pause();return;}
-      if(position===1)direction=-1;
-      if(position===0)direction=1;
-      position=clamp(Math.round((position+direction*Number(controls.speed.value)/100)*1e9)/1e9,0,1);
-      selectBase(position===1?limits[1]:position===0?limits[0]:limits[0]+(limits[1]-limits[0])*position);
-    },70);
-  }
-  controls.play.addEventListener('click',()=>{
-    if(playing){pause();return;}
-    const limits=path();
-    if(!limits){controls.status.textContent='Choose increasing finite bounds on the same side of zero. A zero base has no logarithm.';return;}
-    playing=true;controls.readout.setAttribute('aria-live','off');controls.play.textContent='Pause';controls.play.setAttribute('aria-pressed','true');
-    position=state.base>=limits[0] && state.base<=limits[1]?(state.base-limits[0])/(limits[1]-limits[0]):0;
-    selectBase(position===0?limits[0]:state.base);
-  });
-  controls.play.setAttribute('aria-pressed','false');
-  for(const bound of [controls.lo,controls.hi])bound.addEventListener('input',pause);
   controls.base.addEventListener('change',()=>{
-    const a=controls.base.valueAsNumber;pause();
+    const a=controls.base.valueAsNumber;
     if(!finiteBase(a)){controls.status.textContent='Choose a finite, nonzero real base.';controls.base.value=String(state.base);return;}
     selectBase(a);
   });
@@ -302,7 +263,6 @@
   window.addEventListener('atlas:real-slice',event=>{
     const detail=event.detail;
     if(!detail||detail.source==='curve')return;
-    pause();
     if(finiteBase(detail.base)){state.base=detail.base;controls.base.value=String(detail.base);}
     if(['re','im'].includes(detail.component))state.component=controls.component.value=detail.component;
     if(Number.isFinite(detail.height)){
@@ -312,8 +272,6 @@
     }
     controls.status.textContent='';redraw();
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
-  window.addEventListener('pagehide',pause);
   function resize(){
     const width=Math.round(svg.getBoundingClientRect().width);
     if(width>0 && state.width!==width){state.width=Math.max(220,width);redraw();}

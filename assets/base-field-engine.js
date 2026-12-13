@@ -14,7 +14,41 @@
     const size=Math.hypot(re,im);
     return {re,im,chart,lift,status:'ok',logAbs:Math.log(size),phase:size===0?NaN:Math.atan2(im,re)};
   }
-  function sample(a,b,x,y) {
+  // One chart per base. The inverse and translated iterate must use the
+  // same model, including the strip discretization and fixed-point lift.
+  function survey(a,b,info=AtlasBases.describe(a,b)) {
+    let model,chart;
+    const regular=4;
+    switch(info.branch) {
+      case 'kneser-e': chart=3; model=Tetration; break;
+      case 'complex-strip':
+      case 'kneser-strip':
+        chart=3; model=AtlasKneserParameter.createSurvey(a,b); break;
+      case 'near-critical-real':
+        chart=10;model=AtlasContinuedRegular.nearCriticalImmediate(a);break;
+      case 'parabolic': chart=7; model=AtlasNeutralBase.create(a); break;
+      case 'complex-parabolic': chart=7; model=AtlasContinuedRegular.endpoint(a,b); break;
+      case 'attracting':
+        chart=regular; model=AtlasRegularBase.create(a);
+        if(!model.normalized)throw new RangeError('The chart is not normalized.');
+        break;
+      case 'complex-attracting':
+        chart=regular;
+        try {model=AtlasContinuedRegular.create(a,b);}
+        catch(error) {
+          if(!(error instanceof RangeError))throw error;
+          chart=b<0?6:5;model=AtlasComplexBase.create(a,b);
+        }
+        break;
+      case 'repelling':
+        chart=9;model=AtlasNeutralBase.create(a);break;
+      case 'complex-repelling-matched':
+        chart=9;model=AtlasComplexBase.create(a,b,{upperItinerary:true});break;
+      default: chart=b<0?6:5;model=AtlasComplexBase.create(a,b);
+    }
+    return {model,chart};
+  }
+  function sample(a,b,x,y,stripModel) {
     if (![a,b,x,y].every(Number.isFinite) || a===0 && b===0) return unavailable('undefined-base');
     if(y===0 && Number.isInteger(x) && x>=0) {
       if(x>maxIntegerHeight)return unavailable('height-limit');
@@ -30,37 +64,12 @@
     try {
       const info=AtlasBases.describe(a,b);
       let chart,model;
-      const regular=4;
       // This exact normalized step can be used without constructing a strip.
       if(x===-1 && y===0 && ['kneser-e','complex-strip','kneser-strip','near-critical-real','parabolic','complex-parabolic'].includes(info.branch))
         return value(0,0,info.branch.includes('parabolic')?7:info.branch==='near-critical-real'?10:3);
-      switch(info.branch) {
-        case 'kneser-e': chart=3; model=Tetration; break;
-        case 'complex-strip':
-        case 'kneser-strip':
-          chart=3; model=AtlasKneserParameter.createSurvey(a,b); break;
-        case 'near-critical-real':
-          chart=10;model=AtlasContinuedRegular.nearCriticalImmediate(a);break;
-        case 'parabolic': chart=7; model=AtlasNeutralBase.create(a); break;
-        case 'complex-parabolic': chart=7; model=AtlasContinuedRegular.endpoint(a,b); break;
-        case 'attracting':
-          chart=regular; model=AtlasRegularBase.create(a);
-          if(!model.normalized)return unavailable('normalization');
-          break;
-        case 'complex-attracting':
-          chart=regular;
-          try {model=AtlasContinuedRegular.create(a,b);}
-          catch(error) {
-            if(!(error instanceof RangeError))throw error;
-            chart=b<0?6:5;model=AtlasComplexBase.create(a,b);
-          }
-          break;
-        case 'repelling':
-          chart=9;model=AtlasNeutralBase.create(a);break;
-        case 'complex-repelling-matched':
-          chart=9;model=AtlasComplexBase.create(a,b,{upperItinerary:true});break;
-        default: chart=b<0?6:5;model=AtlasComplexBase.create(a,b);
-      }
+      if(stripModel && (info.branch==='complex-strip'||info.branch==='kneser-strip')){
+        model=stripModel;chart=3;
+      }else ({model,chart}=survey(a,b,info));
       let lift=NaN,logMu=NaN;
       if(chart===4){
         if(b===0){lift=a<1?Math.PI:0;logMu=Math.log(Math.abs(model.multiplier));}
@@ -214,7 +223,7 @@
   // The displacement center is 1 unless a fixed real base carries an
   // earlier near-zero value forward. A moving base has no fixed tower level.
   const fractionalKeys=[...nodeKeys,'offsetPhase','offsetLogAbs','offsetExponentPhase','towerLog'];
-  const checkedChart=id=>id===3||id===4||id===5||id===6||id===8||id===9||id===11;
+  const checkedChart=id=>id===3||id===4||id===5||id===6||id===8||id===9||id>=11;
   function makeNodes(n,fractional) {
     const nodes={chart:new Uint8Array(n)};
     for(const key of fractional?fractionalKeys:nodeKeys)nodes[key]=new Float64Array(n);
@@ -256,6 +265,77 @@
     return Number.isSafeInteger(m)&&Math.abs(r)<tol&&Math.abs(t-m*tau)<tol?m:NaN;
   }
 
+  // A strip solve is expensive. For shading only, reuse a local polynomial
+  // in the base for the *initial* height near zero, never for the iterates.
+  // Each patch stays inside one strip. Test it at independent bases and
+  // compare two orders at every query before propagating its uncertainty.
+  function stripSeeds(spec) {
+    const n=Math.ceil(spec.zRe-.5),x=spec.zRe-n,y=spec.zIm;
+    if(n<3 || Math.abs(y)>1.5 || !globalThis.TowerOrbit)return null;
+    const edge=a=>a*Math.tan(Math.min(.30,.45*Math.log(a/AtlasBases.upper)));
+    const patches=new Map(),bands=[];
+    for(let l=1.75;l<40;){
+      const m=l+.30*edge(l),r=m+.30*edge(m);
+      bands.push({m,r});l=r;
+    }
+    // Newton interpolation with interlaced nodes. Take the last two out
+    // for a lower-order estimate. Keep the real axis exactly real at real z.
+    function build(m,sign){
+      const nodes=[];
+      function direct(a,b){
+        const model=AtlasKneserParameter.createSurvey(a,b);
+        const v=model.evaluate(x,y);
+        if(v.status!=='ok')throw new RangeError('Unresolved strip seed');
+        return v;
+      }
+      for(const j of [0,6,3,9,1,7,4,10,2,8,5,11]){
+        const t=j*Math.PI/6,a=m+.52*edge(m)*Math.cos(t);
+        const b=sign*.5*edge(a)*(1-1e-12)*(1+Math.sin(t));
+        let {re,im}=direct(a,b);
+        for(const v of nodes){
+          const u=a-v.a,w=b-v.b,d=u*u+w*w,r=re-v.re,i=im-v.im;
+          re=(r*u+i*w)/d;im=(i*u-r*w)/d;
+        }
+        nodes.push({a,b,re,im});
+      }
+      function predict(a,b,count){
+        let re=0,im=0;
+        for(let j=count-1;j>=0;j--){
+          const v=nodes[j],u=a-v.a,w=b-v.b,r=v.re+u*re-w*im;
+          im=v.im+u*im+w*re;re=r;
+        }
+        return {re,im};
+      }
+      let check=0;
+      for(const t of [.25,.8]){
+        const b=t*sign*edge(m),v=direct(m,b),p=predict(m,b,12);
+        check=Math.max(check,Math.hypot(p.re-v.re,p.im-v.im));
+      }
+      if(!(check<2e-6))return null;
+      return (a,b)=>{
+        const p=predict(a,b,12),q=predict(a,b,10);
+        const delta=Math.hypot(p.re-q.re,p.im-q.im);
+        if(!(delta<1e-5))return null;
+        if(!b&&!y)p.im=0;
+        const error=Math.max(2e-12,4*check,2*delta,Math.min(2e-6,Math.hypot(x,y)*2e-6));
+        const k=AtlasComplexBase.logBase(a,b);
+        const v=TowerOrbit.translate(a,b,n,p.re,p.im,k,error,true);
+        if(v.status!=='ok')return unavailable(v.status);
+        if(v.smallDisk||!Number.isFinite(v.re)||!Number.isFinite(v.im)){
+          v.re=v.im=NaN;v.status='polar-only';
+        }
+        v.chart=3;return v;
+      };
+    }
+    return (a,b)=>{
+      if(a<1.75||a>40)return null;
+      const {m}=bands.find(v=>a<=v.r),sign=b<0?-1:1,key=m*sign;
+      if(!patches.has(key)){
+        try{patches.set(key,build(m,sign));}catch{patches.set(key,null);}
+      }
+      return patches.get(key)?.(a,b);
+    };
+  }
   // Refine where an independent sample, a chart boundary, or a cut makes
   // interpolation questionable. Active leaves at every depth form a disjoint
   // partition. New values are evaluated at dyadic coordinates and shared
@@ -263,6 +343,8 @@
   async function refine(spec,root,signal,onProgress,onFrame,slice,timeSlice){
     const cfg=spec.adaptive,negOne=!slice && spec.zRe===-1&&spec.zIm===0;
     const integerTree=!slice && spec.zIm===0 && Number.isInteger(spec.zRe) && spec.zRe>=2;
+    const baseShade=!slice && !integerTree && !negOne && ['phase','domain','modulus'].includes(cfg.mode);
+    const strip=baseShade && cfg.quality!=='draft' ? stripSeeds(spec) : null;
     const needsCheck=id=>checkedChart(id) || (integerTree && id===1);
     const {width:nx,height:ny}=root;
     const quality=['draft','standard','fine'].includes(cfg.quality)?cfg.quality:'standard';
@@ -277,13 +359,14 @@
     const cache=new Map();
     // A deep level stores tiles only where a parent splits. These limits
     // bound work for expensive strip solves and memory on a very large canvas.
-    const baseLimit=slice && cfg.mode?.includes('contours')
+    const baseLimit=slice?.budget?.[quality] ?? (slice && cfg.mode?.includes('contours')
       ? {draft:42000,standard:185000,fine:260000}[quality]
-      : {draft:32000,standard:115000,fine:190000}[quality];
-    const maxCalls=integerTree?Math.min(baseLimit,Math.ceil(4000000/spec.zRe)):baseLimit;
-    const maxSolves={draft:70,standard:300,fine:600}[quality];
-    const edgeBudget={draft:120,standard:500,fine:850}[quality];
-    const maxSlots={draft:100000,standard:235000,fine:310000}[quality];
+      : {draft:32000,standard:115000,fine:190000}[quality]);
+    const maxCalls=integerTree?Math.min(baseLimit,Math.ceil(4000000/spec.zRe)):
+      baseShade?{draft:42000,standard:172000,fine:250000}[quality]:baseLimit;
+    const maxSolves=(slice?.survey?{draft:50,standard:180,fine:400}:{draft:70,standard:300,fine:600})[quality];
+    const edgeBudget=(slice?.survey?{draft:60,standard:230,fine:540}:{draft:120,standard:500,fine:850})[quality];
+    const maxSlots=(baseShade?{draft:100000,standard:310000,fine:400000}:{draft:100000,standard:235000,fine:310000})[quality];
     const levels=root.levels;
     const paired=cfg.mode==='contours' && cfg.family==='both' && levels
       ?new Set(levels.cartLevels.filter(t=>t>0).map(Math.log)):null;
@@ -326,8 +409,13 @@
             !(Y(gr*step)>=0&&Y((gr+1)*step)<0&&X(gc*step)<0&&centerM!==0))return 0;
         return 5;
       }
-      if(mixed && cs.every(Boolean) && cs.includes(3) && cs.some(c=>c===5||c===6))return 6;
+      // Survey charts for inverse heights carry the same chart number plus 12.
+      if(mixed && cs.every(Boolean)){
+        const offset=slice?.survey?12:0;
+        if(cs.includes(offset+3) && cs.some(c=>c===offset+5||c===offset+6))return 6;
+      }
       if(mixed || (needsCheck(at)&&mid!==at))return 5;
+      if(spec.constant)return 0;
       if(slice){
         if(f.cut[i]===1)return 5;
       }else{
@@ -357,7 +445,7 @@
           const speed=Math.hypot(minSlope(b-a,c-d),minSlope(d-a,c-b))/pitch;
           const both=paired?.has(offset);
           if(speed>(both?1:1.9) && bend<.22*span && err<.04*span)return 0;
-          if(span>Math.max(150,160*pitch))return 0;
+          if(span>Math.max(150,160*pitch) && !baseShade)return 0;
           if(span>Math.min(1.8,cfg.phaseLimit||2.2) || bend>.38 || err>.08)return 3;
         }else if(mid && Number.isFinite(f.center[closePhase][i]))return 4;
       }
@@ -383,8 +471,8 @@
         if(cfg.mode==='modulus'){
           const clamp=v=>Math.min(sat,Math.max(-sat,v));
           const c=log.map(clamp);
-          if(hi>=-sat&&lo<=sat && (span>.22*sat ||
-             Number.isFinite(magMid)&&error(c,clamp(magMid))>.008*sat))score=3;
+          if((hi>=-sat && lo<=sat && span>.22*sat) ||
+             (Number.isFinite(magMid) && error(c,clamp(magMid))>.008*sat))score=3;
         }else if(cfg.mode==='magnitude-contours'){
           const rangeLo=Math.min(lo,Number.isFinite(magMid)?magMid:lo);
           const rangeHi=Math.max(hi,Number.isFinite(magMid)?magMid:hi);
@@ -398,7 +486,7 @@
         if(allFinite(angles)){
           const span=diff(angles),pitch=Math.max(pixelX,pixelY)*step/scale;
           // More samples cannot resolve arbitrarily many turns per pixel.
-          if(span>Math.max(150,160*pitch))return 0;
+          if(span>Math.max(150,160*pitch) && !baseShade)return 0;
           if(span>1.8 || (mid && error(angles,f.center.rawPhase[i])>phaseTolerance))score=3;
         }else{
           const theta=ids.map(k=>f.phase[k]);
@@ -422,7 +510,11 @@
       const k=key(gx,gy);
       if(cache.has(k))return cache.get(k);
       if(calls>=callLimit)return null;
-      const a=X(gx),b=Y(gy),costly=!slice && !integerTree && !negOne && AtlasKneserParameter.supports(a,b) && (a!==Math.E || b!==0);
+      const a=X(gx),b=Y(gy),costly=(!slice||slice.survey) && !integerTree && !negOne && AtlasKneserParameter.supports(a,b) && (a!==Math.E || b!==0);
+      if(costly && strip){
+        const s=strip(a,b);
+        if(s){calls++;cache.set(k,s);return s;}
+      }
       // Weight the very slow surveys at the parabolic cusp.
       const units=costly?(a<1.49?8:a<1.55?3:1):0;
       if(edgeLimit && edgeSolves+units<=edgeLimit)edgeSolves+=units;
@@ -514,7 +606,8 @@
         }
         if(ok)for(let j=0;j<2&&ok;j++)for(let i=0;i<2;i++){
           const u=3*j+i,cs=[u,u+1,u+3,u+4].map(k=>points[k].chart);
-          if(negOne||needsCheck(cs[0])&&cs.every(v=>v===cs[0])){
+          if(negOne||needsCheck(cs[0])&&cs.every(v=>v===cs[0])||
+             baseShade && cs.some(Boolean) && Math.max(pixelX,pixelY)*h/scale<=2){
             const m=fetch(gc*step+(i+.5)*h,gr*step+(j+.5)*h,maxSolves,maxCalls,p===6?edgeBudget:0);
             if(!m){ok=false;break;}
             mids.push(m);
@@ -555,11 +648,12 @@
     if(spec.integerShade)return BaseIntegerShade.raster(spec,{signal,onProgress});
     const {width,height,xmin,xmax,ymin,ymax,zRe,zIm}=spec;
     const varyHeight=spec.slice==='height';
-    const fixed=varyHeight?[spec.base,spec.baseIm??0]:[zRe,zIm];
+    const fixed=spec.operation?[]:varyHeight?[spec.base,spec.baseIm??0]:[zRe,zIm];
     if(!Number.isInteger(width)||!Number.isInteger(height)||width<2||height<2||width*height>2000000 ||
       ![xmin,xmax,ymin,ymax,...fixed].every(Number.isFinite))throw new RangeError('Invalid plot mesh.');
-    const slice=varyHeight?await heightSlice(spec,evaluator):null;
-    const integerField=!varyHeight && zIm===0 && Number.isInteger(zRe) && zRe>=0;
+    const slice=spec.operation ? await SuperFunctions.slice(spec) :
+      varyHeight ? await heightSlice(spec,evaluator) : null;
+    const integerField=!slice && zIm===0 && Number.isInteger(zRe) && zRe>=0;
     const integerTree=integerField&&zRe>=2&&zRe<=128&&spec.adaptive&&!spec.polar;
     const adaptive=spec.adaptive&&!spec.polar&&(!integerField||integerTree)&&width*height<=75000;
     const grid=makeField(width,height,!integerField||!!integerTree,slice?.prior);
@@ -602,7 +696,7 @@
     }
     const timeSlice=evaluator?12:30;
     if(adaptive && onFrame){
-      const shrink=Math.min(1,(slice?20:8)/Math.max(width-1,height-1));
+      const shrink=Math.min(1,(slice?.survey?10:slice?20:8)/Math.max(width-1,height-1));
       const w=Math.max(3,Math.round((width-1)*shrink)+1),h=Math.max(3,Math.round((height-1)*shrink)+1);
       if(w<width||h<height){
         const preview=makeField(w,h,true,slice?.prior);
@@ -713,5 +807,5 @@
       catch {stop();resolve(locally());}
     });
   }
-  globalThis.BaseField=Object.freeze({sample,grid,raster,cellCrossesCut,preimageIndex,maxIntegerHeight,chartName:code=>labels[code]||labels[0]});
+  globalThis.BaseField=Object.freeze({sample,survey,grid,raster,cellCrossesCut,preimageIndex,maxIntegerHeight,chartName:code=>labels[code]||labels[0]});
 })();

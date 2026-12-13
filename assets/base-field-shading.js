@@ -22,11 +22,13 @@
   }
 
   async function raster(spec,{signal,onProgress}={}){
-    const {width,height,xmin,xmax,ymin,ymax,zRe:n,zIm,integerShade:mode}=spec;
+    const {width,height,xmin,xmax,ymin,ymax,zRe:n,zIm,integerShade:mode,radius=8}=spec;
+    const metric=mode==='passage'||mode==='step';
     if(zIm!==0||!Number.isInteger(n)||n<0||n>1024||
       !Number.isInteger(width)||width<1||!Number.isInteger(height)||height<1||width*height>1600000||
       ![xmin,xmax,ymin,ymax].every(Number.isFinite)||!(xmin<xmax && ymin<ymax)||
-      !['modulus','phase','domain'].includes(mode))throw new RangeError('Invalid integer-height image.');
+      (metric ? n===0 || !(Number.isFinite(radius)&&radius>1)
+              : !['modulus','phase','domain'].includes(mode)))throw new RangeError('Invalid integer-height image.');
     const rgba=new Uint8ClampedArray(4*width*height);
     // Count unresolved quarter-pixels separately so a valid black remains
     // black when the mask is toggled, with no need to evaluate the orbit again.
@@ -37,6 +39,12 @@
     // subsamples. Zoom changes this footprint and reveals finer windings.
     function sample(a,b){
       if(a===0&&b===0)return NaN;
+      if(metric){
+        const d=TowerOrbit.metric(a,b,n,mode,radius,pixel);
+        if(!Number.isFinite(d))return NaN;
+        if(mode==='passage')return d===0?0:239-153*Math.log(d)/Math.log(Math.max(2,n));
+        return 255*Math.min(1,Math.max(0,-Math.log10(Math.max(1e-12,d))/12));
+      }
       TowerOrbit.samplePixel(a,b,n,pixel);
       if(mode==='modulus' && pixel.logUpper<=-saturation)return 0;
       if(mode==='modulus' && pixel.logLower>=saturation)return 255;

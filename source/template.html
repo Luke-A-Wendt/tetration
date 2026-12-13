@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Explore tetration in its height and base planes. A mathematical guide to power towers, complex iteration, convergence, branches and Kneser’s construction.">
-<title>Tetration</title>
+<title>Tetration Explorer</title>
 <link rel="icon" href="assets/power-tower.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/atlas.css">
 <script defer src="assets/tetration.js"></script>
@@ -25,13 +25,10 @@
 <script defer src="assets/base-field-view.js"></script>
 <script defer src="assets/explorer.js"></script>
 <script defer src="assets/base-sliders.js"></script>
-<script defer src="assets/base-animation.js"></script>
 <link rel="stylesheet" href="assets/base-plane.css">
 <script defer src="assets/base-plane.js"></script>
 <link rel="stylesheet" href="assets/guide-layout.css">
 <link rel="stylesheet" href="assets/controls.css">
-<link rel="stylesheet" href="assets/tower-plane.css">
-<script defer src="assets/tower-plane.js"></script>
 <link rel="stylesheet" href="assets/explorer-views.css">
 <link rel="stylesheet" href="assets/height-picker.css">
 <link rel="stylesheet" href="assets/base-field-view.css">
@@ -44,12 +41,11 @@
 <a class="skip" href="#main">Skip to the plot</a>
 <header class="mast" id="overview">
   <div class="mast-inner">
-    <h1><a class="site-name" href="index.html"><img src="assets/power-tower.svg" alt="" width="40" height="40">Tetration</a></h1>
+    <h1><a class="site-name" href="index.html"><img src="assets/power-tower.svg" alt="" width="40" height="40">Tetration Explorer</a></h1>
     <fieldset class="slice-switch" id="slice-switch">
       <legend>Explore tetration</legend>
-      <label><input type="radio" name="slice" value="height" aria-controls="explorer" checked><span>Vary height \(z\)</span></label>
-      <label><input type="radio" name="slice" value="base" aria-controls="base-field"><span>Vary base \(\lambda\)</span></label>
-      <label><input type="radio" name="slice" value="orbit" aria-controls="tower-feature"><span>Integer towers \(n\)</span></label>
+      <label><input type="radio" name="slice" value="height" aria-controls="explorer" checked><span>Height map</span></label>
+      <label><input type="radio" name="slice" value="base" aria-controls="base-field"><span>Base map</span></label>
     </fieldset>
     <a class="math-link" href="math.html" target="_blank" rel="noopener" aria-label="Math and references (opens in a new tab)" title="Open mathematics and references in a new tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>MATH</a>
   </div>
@@ -59,32 +55,43 @@
 <div class="featured-explorer">
   <h2 id="feature-title" class="visually-hidden">Tetration explorer</h2>
   <div class="explorer-intro">
-    <button type="button" id="rule" aria-expanded="false" aria-controls="rule-body" title="How to use the explorer">
-      <span class="tower-law">\(T(0)=1\)<span aria-hidden="true">·</span>\(T(z+1)=\lambda^{T(z)}\)</span>
-      <span class="info-mark" aria-hidden="true">i</span><span class="visually-hidden">How to use the explorer</span>
+    <button type="button" id="rule" aria-expanded="false" aria-controls="rule-body" title="What is tetration?">
+      <span class="tower-law">\(T(z+1)=\lambda^{T(z)},\quad T(0)=1\)</span>
+      <span class="info-mark" aria-hidden="true">i</span><span class="visually-hidden">What is tetration?</span>
     </button>
     <div id="rule-body" hidden>
-      <div><strong>Reading the plot</strong>
-        <p id="feature-description">Choose a base λ on the small map. Each point <i>z</i> on the height plane gives a value <i>w</i> = <i>T</i>(<i>z</i>) at that base.</p>
+      <div><strong>What is tetration?</strong>
+        <p>Tetration builds a tower of powers. Its height counts how many copies of the base appear. At base \(e\approx2.718\), we have \(T(-1)=0\), \(T(0)=1\) and</p>
+        <p class="tower-example">\(T(1)=e,\quad T(2)=e^e,\quad T(3)=e^{e^e}.\)</p>
+        <p>Each step puts the whole tower in the exponent of a new \(e\), so \(T(n+1)=e^{T(n)}\). At height 3 the value already exceeds 3.8 million.</p>
+        <p>Extending the height to complex numbers lets us ask for a half step \(T(1/2)\), an irrational height \(T(\pi)\), or even an imaginary height \(T(i)\).</p>
+      </div>
+      <div><strong>What does the map show?</strong>
+        <p id="feature-description">Choose a base λ, such as <i>e</i>, π or ½. Each point on the large map is a height <i>z</i>. Its horizontal and vertical coordinates give the real and imaginary parts of <i>z</i>. The result is <i>w</i> = <i>T</i>(<i>z</i>).</p>
         <p id="mode-description"></p>
+        <p>As integer height increases, some towers settle to a limit. For positive real bases this happens from \(e^{-e}\) to \(e^{1/e}\) (about 0.066 to 1.445), including both ends. Above this interval, towers grow without bound. Below it, positive bases give towers that alternate toward two different values.</p>
         <a id="plot-guide" href="math.html#base-plane-plate" target="_blank" rel="noopener">Read the mathematics</a>
       </div>
-      <div><strong>Navigation</strong>
-        <p>Select a point to inspect it. Drag the plot to pan. Pinch or scroll to zoom. Use the arrow keys on a focused map, or + and − to zoom.</p>
-        <p>Each step adds one power. On a branch with \(T(-1)=0\), the next values are \(T(0)=1\), \(T(1)=\lambda\), \(T(2)=\lambda^\lambda\), and \(T(3)=\lambda^{\lambda^\lambda}\).</p>
-      </div>
+      <details class="tower-more"><summary>Related operations and large numbers</summary>
+        <p>Counting, addition, multiplication, exponentiation, tetration. Starting with “add one” at level 0 makes tetration the fourth hyperoperation.</p>
+        <p>See <a href="math.html#inverses" target="_blank" rel="noopener">inverse functions</a> for how to recover a tower’s height or base, and <a href="math.html#iteration" target="_blank" rel="noopener">super-exponentiation</a> for towers that start at any value.</p>
+        <p>A computer can store the base and height of a <a href="math.html#size-and-arithmetic" target="_blank" rel="noopener">huge tower</a> even when writing every digit would be impractical.</p>
+      </details>
     </div>
   </div>
 <div id="explorer"></div>
 <div id="base-field" hidden>
   <div class="field-tools plot-tools">
     <div class="select-line">
-      <button class="picker-toggle" id="change-height" title="Change height" type="button" aria-expanded="false" aria-controls="height-picker"><span class="visually-hidden">Change height</span><output id="fixed-height">z = 3</output></button>
+      <button class="picker-toggle" id="change-height" title="Change height" type="button" aria-expanded="true" aria-controls="height-picker"><span class="visually-hidden">Change height</span><output id="fixed-height">z = 3</output></button>
     </div>
     <div class="mode-line">
     <label><select id="field-mode" aria-label="Base plane plot mode">
       <option value="contours">Cartesian contours</option><option value="phase-contours">Phase contours</option><option value="magnitude-contours">Magnitude contours</option>
       <option value="domain">Domain coloring</option><option value="grid">Mapped grid</option><option value="phase">Phase shading</option><option value="modulus">Magnitude shading</option>
+      <optgroup id="integer-modes" label="Positive integer heights">
+        <option value="passage">First crossing</option><option value="step">Last relative step</option>
+      </optgroup>
     </select></label>
     <button id="field-settings" type="button" aria-expanded="false" aria-controls="base-field-options" aria-label="Plot settings" title="Plot settings">Settings</button>
     </div>
@@ -92,13 +99,20 @@
   </div>
   <div id="base-field-options" hidden></div>
   <div class="field-panes">
-    <aside class="height-side" aria-label="Select a complex height">
+    <aside class="height-side picker-open" aria-label="Select a complex height">
       <div id="height-picker"></div>
-    </aside><div id="field-chart"></div>
+
+    <details id="orbit" open hidden><summary>Selected orbit</summary>
+      <div class="orbit-panel"><svg viewBox="0 0 260 145" role="img" aria-label="Successive tower values in the complex plane"></svg>
+      <div><div class="orbit-values"></div>
+        <p>Value plane · radius log(1 + |w|)</p>
+        <a href="math.html#orbit-diagnostics" target="_blank" rel="noopener">How to read the orbit</a>
+      </div></div>
+    </details>
+    </aside><div class="base-results"><div id="field-chart"></div></div>
   </div>
-  <div class="field-links"><button type="button" id="same-base" title="Explore heights at the selected base">Vary height here</button><button type="button" id="same-orbit">Trace orbit</button></div>
+  <div class="field-links"><button type="button" id="same-base" title="Explore heights at the selected base">Height map here</button></div>
 </div>
-<div id="tower-feature" hidden><div id="tower-plane"></div></div>
 <noscript><p>With JavaScript disabled, view the <a href="assets/figures/base-plane.svg">base plane</a> and the <a href="assets/figures/overview-axes.webp">height contours at base <i>e</i></a>.</p></noscript>
 </div>
 <nav class="map-shortcuts" aria-label="Base-e explorer presets"><strong>Base-<i>e</i> views</strong><a href="#preset-overview">Overview</a><a href="#preset-branch">Branch point −2</a><a href="#preset-growth">Rapid growth</a><a href="#preset-precision">Contours near 1</a><a href="#preset-limits">Vertical limits <i>L</i>, <i>L</i>*</a></nav>

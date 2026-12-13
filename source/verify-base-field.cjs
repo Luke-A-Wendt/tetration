@@ -28,6 +28,43 @@ async function verifyIntegerShading(){
   }
 }
 
+async function verifyIntegerMetrics(){
+  // A later return or overflow does not erase a confirmed first crossing.
+  assert.equal(TowerOrbit.metric(-1,.45,6,'passage',8),4);
+  assert.equal(TowerOrbit.metric(2,0,1024,'passage',8),3);
+  assert.equal(TowerOrbit.metric(2,0,2,'passage',4),2);
+  assert.equal(TowerOrbit.metric(2,0,2,'passage',8),0);
+  assert.equal(TowerOrbit.metric(2,0,3,'step'),.75);
+  assert.ok(Number.isNaN(TowerOrbit.metric(2,0,1024,'step')));
+  function pixel(mode,a,n,radius=8){
+    return BaseField.grid({integerShade:mode,width:1,height:1,
+      xmin:a-.5,xmax:a+.5,ymin:-.5,ymax:.5,zRe:n,zIm:0,radius});
+  }
+  for(const [mode,a,n,r,expect] of [
+    ['passage',2,1,2,239],['passage',2,3,8,86],['passage',2,3,64,0],
+    ['step',1,5,8,255],['step',-1,1,8,0]
+  ]){
+    const field=await pixel(mode,a,n,r);
+    assert.equal(field.valid,1);
+    assert.equal(field.unresolved[0],0);
+    assert.equal(field.rgba[0],expect);
+  }
+  for(const [mode,a,n] of [['step',2,1024],['passage',0,3],['step',0,3]]){
+    const field=await pixel(mode,a,n);
+    assert.equal(field.valid,0);
+    assert.equal(field.unresolved[0],4);
+  }
+  for(const mode of ['step','passage']){
+    await assert.rejects(pixel(mode,2,0),RangeError);
+    const previews=[];
+    const field=await BaseField.grid({integerShade:mode,width:159,height:91,
+      xmin:-2,xmax:3,ymin:-2,ymax:2,zRe:6,zIm:0,radius:8},
+      {onFrame:(data,info)=>previews.push(info.stage)});
+    assert.ok(field.valid>0);
+    assert.equal(previews[0],'preview');
+  }
+}
+
 function verifyNearOne() {
   const x=3.06404958,y=2.07520615;
   for(const [a,side] of [[-.55,-1],[-.53,1],[-1,-1]]){
@@ -153,7 +190,72 @@ async function verifyHeightSlice(){
   }
 }
 
+async function verifyComplexHeights(){
+  // Independent 120-decimal inverse-orbit linearization, followed by
+  // ordinary exponential steps on the same sheet (upper at 3+i).
+  close(BaseField.sample(3,1,0,1),{re:7.810253777267966,im:5.790207573522389},2e-12);
+  close(BaseField.sample(3,1,.5,0),{re:-1.2078845815261383,im:-.21514937813861154},2e-12);
+  const a=3.8693708176724613,b=2.678998908866197;
+  close(BaseField.sample(a,b,100,.5),{re:77.38537473841163,im:16.455634712532454},1e-11);
+  close(BaseField.sample(a,b,100.028394,.058156),{re:a,im:b},1e-12);
+  close(BaseField.sample(a,b,100,1e-12),BaseField.sample(a,b,100,0),1e-12);
+  // Fixed point at the selected base vs. different phases of a three-cycle.
+  for(const [x,y] of [[100,0],[100.028394,.058156],[100.028394,-.049636],[99.881405,-.049636]]){
+    close(BaseField.sample(.950472,-.454507,x,y),{re:.830655362602382,im:-.339733222903457},1e-12);
+  }
+  close(BaseField.sample(-8,-1,100.028394,.058156),{re:-8.000000052247257,im:-1.000000292872371},1e-12);
+  close(BaseField.sample(-8,-1,99.881405,-.049636),{re:-2.73656488458e-9,im:-1.6317898694e-10},1e-17);
+  close(BaseField.sample(.03,0,300,.1),{re:.821327373046877,im:0},2e-12);
+  assert.equal(BaseField.sample(5,0,2.5,0).im,0);
+  assert.equal(BaseField.sample(0,0,.5,.25).chart,0);
+  assert.equal(BaseField.sample(2,.02,1000,100).chart,0);
+  assert.equal(TowerOrbit.translate(2,.1,2,1,0,AtlasComplexBase.logBase(2,.1),.01,false).status,'unresolved');
+
+  for(const [a,b] of [[2,0],[2,.02],[3,.87],[3,1],[.950472,-.454507],[-8,-1],[.5,0],[.03,0]]){
+    const k=AtlasComplexBase.logBase(a,b),full=await AtlasBases.create(a,b);
+    for(const [x,y] of [[.5,0],[-.25,.4],[0,1],[0,-1],[.028394,.058156],[0,.5]]){
+      const t=BaseField.sample(a,b,x,y),v=full.evaluate(x,y);
+      assert.equal(v.status,'ok');
+      close(t,v,1e-6);
+      const mag=Math.exp(k.re*t.re-k.im*t.im),angle=k.re*t.im+k.im*t.re;
+      close(BaseField.sample(a,b,x+1,y),{re:mag*Math.cos(angle),im:mag*Math.sin(angle)},2e-9);
+    }
+    if(AtlasKneserParameter.supports(a,b)){
+      for(const y of [-100,-11,11,100]){
+        const v=full.evaluate(0,y);
+        assert.equal(v.status,'ok');
+        close(BaseField.sample(a,b,0,y),v,1e-7);
+        const u=BaseField.sample(a,-b,0,-y);
+        close(u,{re:v.re,im:-v.im},1e-7);
+      }
+    }
+  }
+  // Compare nodes refined from strip seeds against an independent, full
+  // solution at that same base. The patch crosses the strip boundary.
+  const spec={width:5,height:5,xmin:4.1,xmax:4.6,ymin:1.14,ymax:1.52,
+    zRe:100.028394,zIm:.058156,adaptive:{mode:'modulus',quality:'standard',pixelWidth:48,pixelHeight:40}};
+  const grid=await BaseField.raster(spec);
+  let checked=0;
+  for(const f of grid.refinements){
+    for(let j=0;j<f.chart.length && checked<8;j++){
+      const c=j%f.width,r=Math.floor(j/f.width);
+      if(f.chart[j]!==3 || !(c%2 || r%2) || !Number.isFinite(f.re[j]))continue;
+      const a=spec.xmin+c*(spec.xmax-spec.xmin)/(f.width-1),b=spec.ymax-r*(spec.ymax-spec.ymin)/(f.height-1);
+      const full=await AtlasBases.create(a,b);
+      const t=full.evaluate(spec.zRe,spec.zIm);
+      if(t.status!=='ok')continue;
+      close({re:f.re[j],im:f.im[j],status:'ok'},t,1e-5);
+      checked++;
+    }
+  }
+  assert.equal(checked,8);
+  const stable=BaseField.sample(4.5,.75,100.028394,.058156);
+  assert.equal(stable.status,'ok');
+  assert.ok(stable.unitLogAbs < -500 && Number.isFinite(stable.unitPhase));
+}
+
 async function verify() {
+  await verifyComplexHeights();
   await verifyHeightSlice();
   await verifyAdaptivePartition();
   await verifyProgressiveTree();
@@ -204,6 +306,7 @@ async function verify() {
     }
   }
   await verifyIntegerShading();
-  console.log('Passed fixed-height slices, chart comparisons, logarithmic range, integer shading and base-plane orientation.');
+  await verifyIntegerMetrics();
+  console.log('Passed fixed-height slices, chart comparisons, logarithmic range, integer shading, orbit metrics and base-plane orientation.');
 }
 verify().catch(error=>{console.error(error);process.exitCode=1;});

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Explore tetration in its height and base planes. A mathematical guide to power towers, complex iteration, convergence, branches and Kneser’s construction.">
-<title>Mathematics of tetration</title>
+<title>Math · Tetration Explorer</title>
 <link rel="icon" href="assets/power-tower.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/atlas.css">
 <script defer src="assets/tetration.js"></script>
@@ -32,13 +32,15 @@
 <script defer src="assets/parameter-samples.js"></script>
 <script defer src="assets/parameter-map.js"></script>
 <script defer src="assets/compare-bases.js"></script>
+<script defer src="assets/super-functions.js"></script>
+<script defer src="assets/super-root-guide.js"></script>
 <script defer src="assets/math-guide.js"></script>
 </head>
 <body class="math-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast" id="overview">
   <div class="mast-inner">
-    <h1><a class="site-name" href="index.html"><img src="assets/power-tower.svg" alt="" width="40" height="40">Tetration</a> <span class="math-edition">Math</span></h1>
+    <h1><a class="site-name" href="index.html"><img src="assets/power-tower.svg" alt="" width="40" height="40">Tetration Explorer</a> <span class="math-edition">Math</span></h1>
     <nav aria-label="Guide"><a href="#bibliography">References</a><a class="back-explorer" href="index.html">Explorer</a></nav>
   </div>
 </header>
@@ -47,17 +49,23 @@
 <aside id="contents" class="book-nav">
 <details class="guide-fold" open><summary>Contents</summary>
 <nav aria-label="Article contents">
-<div class="guide-group"><h3>Integer towers</h3>
+<div class="guide-group"><h3>Tetration</h3>
 <a href="#definition">Towers and heights</a>
-<a href="#tower-dynamics">The integer-tower map</a>
+<a href="#tower-dynamics">Towers across the base plane</a>
 <a href="#infinity">When a tower converges</a>
 <a href="#complex-tower-limits">The attraction boundary</a>
-</div>
-<div class="guide-group"><h3>Between integer heights</h3>
 <a href="#extension">Choosing an extension</a>
-<a href="#inverses">Super-logarithms and super-roots</a>
+</div>
+<div class="guide-group"><h3>Super functions</h3>
+<a href="#inverses">Inverting a tower</a>
+<a href="#super-logarithm">Super-logarithm</a>
+<a href="#super-roots">Super-roots at height n</a>
+<a href="#super-root">Square super-root</a>
+<a href="#root-continuation">Complex-height super-roots</a>
 <a href="#experiments">Height and inverse lookup</a>
-<a href="#iteration">Fractional iteration</a>
+<a href="#iteration">Super-exponentiation</a>
+<a href="#sexp-planes">Three complex inputs</a>
+<a href="#iteration-generator">Derivatives and generator</a>
 <a href="#rational-iteration">Rational heights</a>
 </div>
 <div class="guide-group"><h3>Kneser’s base-e extension</h3>
@@ -131,7 +139,7 @@
 <!--SECTION:pentation-->
 <div id="bibliography"><!--REFERENCES--></div></article></div>
 </main>
-<footer><div class="foot-inner"><a class="site-name" href="index.html"><img src="assets/power-tower.svg" width="30" height="30" alt="">Tetration</a><span>Edition 1.40</span><a href="#overview">Back to top</a></div></footer>
+<footer><div class="foot-inner"><a class="site-name" href="index.html"><img src="assets/power-tower.svg" width="30" height="30" alt="">Tetration Explorer</a><span>Edition 1.54</span><a href="#overview">Back to top</a></div></footer>
 <dialog id="plate-dialog" aria-labelledby="plate-title"><div class="dialog-head"><h2 id="plate-title"></h2><button class="close" aria-label="Close plate">×</button></div><img id="plate-large" alt=""><p id="plate-caption"></p></dialog>
 </body>
 </html>

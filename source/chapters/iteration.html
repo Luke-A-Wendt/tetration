@@ -1,19 +1,56 @@
 <section id="iteration">
-<h2>Fractional iteration</h2>
-<p>To apply a fraction of an exponential step to any starting value \(u\), find its height with \(T^{-1}\), add the step \(t\), and return to the value plane with \(T\). For a fixed base \(\lambda\) and compatible inverse chart this gives</p>
-\[E_t(u)=T\!\left(T^{-1}(u)+t\right),\qquad E_0(u)=u,\qquad E_1(u)=\lambda^u.\]
-<p>Translations compose by addition, so \(E_s(E_t(u))=E_{s+t}(u)\) wherever both steps are defined. For the real Kneser branch, \(E_t(u)\) exists exactly when \(t&gt;-2-T^{-1}(u)\). Every forward step is defined on the real line. The available backward time depends on the starting value. In particular \(E_{-1}(u)=\ln u\) for \(u&gt;0\). <a href="#ref-kneser">Kneser (1950)</a></p>
+<h2>Super-exponentiation from any starting value</h2>
+<p>Tetration starts at \(1\). What happens if we start at \(x\)? Fix a nonzero base \(\lambda\) and write \(f(x)=\lambda^x=\exp(kx)\), with \(k=\operatorname{Log}\lambda\). The <strong>super-exponential</strong> applies \(f\) repeatedly. Its subscript counts steps. For nonnegative integers \(n\), write</p>
+\[
+ E_n(x)=\operatorname{sexp}_n(x)=f^{\circ n}(x),\qquad
+ E_0(x)=x,\qquad E_{n+1}(x)=f(E_n(x)).
+\]
+<p>At base \(e\), the first three steps give \(e^x,\ e^{e^x},\ e^{e^{e^x}}\). Setting \(x=1\) recovers the tower, \(E_n(1)=T_\lambda(n)\).</p>
+
+<h3 id="sexp-complex">From integer to complex steps</h3>
+<p>Write \(T=T_\lambda\) and let \(A\) be a compatible branch of its <a href="#super-logarithm">super-logarithm</a>. Find the starting height \(A(x)\), add \(z\), then evaluate the tower. <a href="#ref-abel">Trappmann and Kouznetsov, §5.1</a></p>
+\[
+ E_z(x)=T\big(A(x)+z\big),\qquad E_z(1)=T(z)\quad\text{if } A(1)=0.
+\]
+<p>The inverse identity gives \(E_0(x)=x\). One step gives \(E_1(x)=f(x)\) by the tower recurrence. Wherever the inverse choices agree, \(A(E_t(x))=A(x)+t\), so consecutive steps add.</p>
+\[
+ E_s(E_t(x))=T(A(x)+t+s)=E_{s+t}(x),\qquad E_{-t}=E_t^{-1}.
+\]
+<p>A backward step recovers a <em>starting value</em> after a known step. The super-logarithm recovers the <em>height</em> of a tower that started at \(1\).</p>
+<p>For \(k\ne0\), inverting \(f\) requires a branch choice because \(f\) has period \(2\pi i/k\). Solving \(f(y)=x\ne0\) gives \(y=(\operatorname{Log}x+2\pi i j)/k\), with \(j\in\mathbb Z\). On the real base-\(e\) Kneser branch the translated height must exceed \(-2\). Thus \(E_{-1}(x)=\ln x\) for \(x&gt;0\) and \(E_{-2}(x)=\ln\ln x\) for \(x&gt;1\).</p>
+
+<h3 id="sexp-planes">Three complex inputs</h3>
+<p>The two explorer views fix \(x=1\) and vary either height or base. Allowing any \(x\) gives a third way to study iteration.</p>
+<ul>
+<li><strong>Starting value \(x\).</strong> For integer \(n\ge0\), direct composition gives an entire function of \(x\). For fractional steps the inverse branch can restrict the domain.</li>
+<li><strong>Step \(z\).</strong> Starting at \(x\) shifts the height contours by \(-A(x)\). At base \(e\), starting at \(e\) moves the <a href="#height-branch-point">branch point</a> from \(-2\) to \(-3\) because \(A(e)=1\).</li>
+<li><strong>Base \(\lambda\).</strong> Both \(T\) and \(A\) depend on the base. At <a href="#unit-base">base one</a> every positive integer step gives \(1\), so there is no inverse height coordinate.</li>
+</ul>
+
 <h3 id="half-iterate">Three meanings of a square root</h3>
-<table><thead><tr><th>Object</th><th>Defining equation</th><th>Example</th></tr></thead><tbody>
-<tr><td>Ordinary square root</td><td>\(r^2=u\), \(r\ge0\)</td><td>\(\sqrt{4}=2\)</td></tr>
-<tr><td>Square super-root</td><td>\(a^a=u\)</td><td>\(3\) is the positive square super-root of \(27\).</td></tr>
-<tr><td>Compositional square root of the exponential</td><td>\(H(H(u))=e^u\)</td><td>\(H(u)=T(T^{-1}(u)+1/2)\).</td></tr>
-</tbody></table>
-<p>For the last row, \(H(1)=T(1/2)\approx1.64635423375\). Feeding that output to the same function gives \(H(1.64635423375\ldots)=e\), since two half-steps have traversed one full unit of height. <a href="#ref-paulsen">Paulsen and Cowgill (2017)</a>.</p>
-<h3 id="iteration-generator">The infinitesimal generator</h3>
-<p>Write \(A=T^{-1}\). The identity \(A(E_t(u))=A(u)+t\) gives two derivatives on any locally invertible chart.</p>
-\[\partial_u E_t(u)=\frac{A'(u)}{A'(E_t(u))},\qquad \partial_t E_t(u)=\frac{1}{A'(E_t(u))}.\]
-<p>The time derivative gives the velocity field \(v(u)=1/A'(u)=T'(A(u))\). Differentiating \(E_t(f(u))=f(E_t(u))\) at \(t=0\) shows how the exponential step transports that velocity.</p>
-\[\frac{d}{dt}E_t(u)=v(E_t(u)),\qquad v(f(u))=f'(u)\,v(u).\]
-<p>For base \(e\), this reads \(v(e^u)=e^u v(u)\). The tabulated value \(T'(0)\approx1.09176735\) is the orbit’s initial velocity at the <em>value</em> \(u=1\), whose <em>height</em> is zero. <a href="#ref-kouznetsov">Kouznetsov (2009)</a>.</p>
+<p>Ordinary square roots invert squaring. A <a href="#super-root">square super-root</a> recovers the base of a height-two tower. A <em>compositional</em> square root splits a function into two identical steps. For the base-\(e\) exponential, the half-step on Kneser’s real branch satisfies</p>
+\[
+ H(x)=E_{1/2}(x)=T_e(A(x)+1/2),\qquad H(H(x))=e^x .
+\]
+<p>Starting at \(1\), the first half-step reaches \(1.64635423\ldots\) and the second reaches \(e\). The <a href="#rational-iteration">same argument</a> splits a step into any number of equal parts. <a href="#ref-kneser">Kneser (1950)</a></p>
+
+<h3 id="iteration-generator">Derivatives and the infinitesimal generator</h3>
+<p>Differentiate \(A(E_z(x))=A(x)+z\) in each variable on a regular chart.</p>
+\[
+ \partial_x E_z(x)=\frac{A'(x)}{A'(E_z(x))},\qquad
+ \partial_z E_z(x)=\frac{1}{A'(E_z(x))}=T'(A(x)+z).
+\]
+<p>The height derivative is a velocity. Set \(v(x)=1/A'(x)\). Differentiating \(E_z(f(x))=f(E_z(x))\) at \(z=0\) shows how one exponential transports the velocity.</p>
+\[
+ \frac{d}{dz}E_z(x)=v(E_z(x)),\qquad v(f(x))=k f(x)\,v(x).
+\]
+<p>At base \(e\), \(v(e^x)=e^xv(x)\) and \(v(1)=T_e'(0)\approx1.09176735\). For \(n\ge1\) the chain rule gives \(\partial_x E_n(x)=k^n\prod_{j=1}^n E_j(x)\). It also gives the sensitivity to the base. Holding \(x\) fixed, write \(D_n=\partial_\lambda E_n(x)\). Off the logarithm cut,</p>
+\[
+ D_0=0,\qquad
+ D_{n+1}=E_{n+1}(x)\left(\frac{E_n(x)}{\lambda}+kD_n\right).
+\]
+<p>When \(T_\lambda\) depends holomorphically on both variables, let \(B(z)=\partial_\lambda T_\lambda(z)\) at fixed \(z\). For a fixed starting value \(x\), its height \(z_0=A(x)\) also changes with the base. Differentiating \(T_\lambda(z_0)=x\) gives \(\partial_\lambda z_0=-B(z_0)/T'(z_0)\) if \(T'(z_0)\ne0\). The chain rule now gives the sensitivity at fixed \(x,z\). <a href="#ref-complexbase">Paulsen (2019)</a></p>
+\[
+ \partial_\lambda E_z(x)=B(z_0+z)-\frac{T'(z_0+z)}{T'(z_0)}B(z_0).
+\]
 </section>

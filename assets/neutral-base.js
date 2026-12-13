@@ -71,6 +71,12 @@
   }
   function repelling(a) {
     if(!(a>0)||a===1||!Number.isFinite(a))throw Error("Choose a positive finite base other than 1.");
+    // The upper inverse itinerary agrees with this real chart below the
+    // lower endpoint. Share its long-translation and uncertainty handling.
+    if(a<=lower && globalThis.AtlasComplexBase && globalThis.TowerOrbit){
+      const model=AtlasComplexBase.create(a,0,{upperItinerary:true});
+      return Object.freeze({...model,method:'repelling'});
+    }
     const k=Math.log(a);
     // In the scaled value plane v=k w, F(v)=k exp(v). Choose the inverse
     // G(v)=Log(v/k)+2πi. The inverse orbit of the seed k enters Im v≥π.

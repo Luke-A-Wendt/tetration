@@ -19,7 +19,6 @@
   ].map(([key,label,dx,dy,align])=>({key,label,dx,dy,align,point:api.basePoint(key)}));
   const initial=api.getView();
   let selected=[initial.base,initial.baseIm];
-  let path=window.TetrationAnimation?.getPath() || null;
   let activeRequest=null, queued=null, pointerTarget=null;
   const views=[];
   const fmt=n=>String(Number(n.toPrecision(6))).replace(/-/g,'−');
@@ -31,14 +30,6 @@
   function extent(){
     let xmin=Math.min(-.72,selected[0]), xmax=Math.max(3.20,selected[0]);
     let ymin=Math.min(-2.18,selected[1]), ymax=Math.max(2.18,selected[1]);
-    if(path?.mode==='circle'){
-      xmin=Math.min(xmin,path.center-path.radius);xmax=Math.max(xmax,path.center+path.radius);
-      ymin=Math.min(ymin,-path.radius);ymax=Math.max(ymax,path.radius);
-    }else if(path){
-      const horizontal=path.mode==='real';
-      xmin=Math.min(xmin,horizontal?path.lo:path.fixed);xmax=Math.max(xmax,horizontal?path.hi:path.fixed);
-      ymin=Math.min(ymin,horizontal?path.fixed:path.lo);ymax=Math.max(ymax,horizontal?path.fixed:path.hi);
-    }
     return {x:xmin/2+xmax/2,y:ymin/2+ymax/2,
       rx:Math.min(Number.MAX_VALUE,(xmax/2-xmin/2)*1.05),ry:Math.min(Number.MAX_VALUE,(ymax/2-ymin/2)*1.05)};
   }
@@ -93,7 +84,7 @@
       <canvas class="bm-canvas" data-bm-canvas tabindex="0" role="group" aria-label="Complex base selector. Click, drag or use the arrow keys to move λ." aria-describedby="bm-value-${kind} bm-help-${kind}"></canvas>
       <div class="bm-foot"><output class="bm-value" aria-live="off" id="bm-value-${kind}"></output>
       <a class="bm-attraction" href="math.html#complex-tower-limits" target="_blank" rel="noopener">Attracting region</a></div>
-      <p class="bm-help" id="bm-help-${kind}"><span>Drag to set λ</span><a data-tower-open-base href="#tower-plane">Trace orbit</a></p><p class="bm-notice" role="status"></p>`;
+      <p class="bm-help" id="bm-help-${kind}"><span>Drag to set λ</span></p><p class="bm-notice" role="status"></p>`;
     const canvas=mount.querySelector('canvas'),ctx=canvas.getContext('2d');
     const value=mount.querySelector('.bm-value');
     const notice=mount.querySelector('.bm-notice');
@@ -248,13 +239,10 @@
     else window.addEventListener('resize',schedule);
     schedule();
   }
-  explorer.addEventListener('tetration:path',event=>{path=event.detail;redraw();});
   explorer.addEventListener('tetration:manualbase',event=>{if(event.detail?.source!=='base-map')cancelInput();});
   explorer.addEventListener('tetration:base',event=>{
-    if(event.detail.source==='animation')return;
     selected=[event.detail.base,event.detail.baseIm];redraw();
   });
   function showFrame(event){selected=[event.detail.base,event.detail.baseIm];redraw();}
   explorer.addEventListener('tetration:rendered',showFrame);
-  explorer.addEventListener('tetration:playbackstop',showFrame);
 })();

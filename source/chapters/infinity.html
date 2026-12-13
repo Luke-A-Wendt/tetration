@@ -1,7 +1,7 @@
 <section id="infinity">
 <h2>When a power tower converges</h2>
 <h3 id="base-convergence">The two real endpoints</h3>
-<p>At integer height \(n\), write \(w_n=T(n)\) for the tower of a positive real base \(a\). Start with \(w_0=1\) and set \(w_{n+1}=a^{w_n}\). The infinite tower means the limit of this sequence, when it exists. A finite limit \(q\) must satisfy \(a^q=q\). For \(a\ne1\) the limiting value on the convergence interval is \(q=-W_0(-\ln a)/\ln a\), where the principal Lambert function solves \(W(s)e^{W(s)}=s\). At \(a=1\) every term is 1. <a href="#ref-towers">Toledo</a> · <a href="#ref-lambert">Corless et al.</a></p>
+<p>For a positive real base \(a\), the infinite tower is the limit of \(w_n=T_a(n)\) as \(n\to\infty\), when that limit exists. A finite limit \(q\) must satisfy \(a^q=q\). For \(a\ne1\) the limiting value on the convergence interval is \(q=-W_0(-\ln a)/\ln a\), where the principal Lambert function solves \(W(s)e^{W(s)}=s\). At \(a=1\) every term is 1. <a href="#ref-towers">Toledo</a> · <a href="#ref-lambert">Corless et al.</a></p>
 <p>For the seed \(w_0=1\), the real tower converges to a finite limit exactly on</p>
 \[e^{-e}\le a\le e^{1/e}\qquad (0.065988\ldots\le a\le1.444668\ldots).\]
 <table><thead><tr><th>Positive real base</th><th>Behavior from the starting value 1</th></tr></thead><tbody>
@@ -18,7 +18,7 @@
 <p>Both endpoints converge slowly from the prescribed seed. To see what replaces the linear contraction, put \(v=(w-q)/q\). One step is \(g(v)=e^{\mu v}-1\). At the upper endpoint, \(q=e\) and \(g(v)=v+v^2/2+O(v^3)\). The negative displacements of the real orbit approach zero. At the lower endpoint, \(q=1/e\) and \(\mu=-1\). Two steps give \(g(g(v))=v-v^3/6+O(v^4)\), drawing both sides toward zero. These expansions give the rates of convergence from 1. At the upper endpoint the increment of \(1/v_n\) tends to \(-1/2\), so \(v_n\sim-2/n\). At the lower endpoint the increment of \(1/v_{2m}^2\) over two steps tends to \(1/3\), so \(v_{2m}\sim\sqrt{3/m}\) and \(v_{2m+1}\sim-\sqrt{3/m}\). <a href="#ref-towers">Toledo, Theorem 8</a> · <a href="#ref-critical">Trappmann and Kouznetsov</a></p>
 
 <h3 id="complex-tower-limits">The attraction boundary in the base plane</h3>
-<p>For a nonzero complex base choose \(k=\operatorname{Log}\lambda\), with \(-\pi&lt;\arg\lambda\le\pi\). Begin with \(w_0=1\) and iterate \(w_{n+1}=e^{kw_n}\). If there is a finite limit \(q\), then \(q=e^{kq}\). Put \(\mu=kq\), the derivative of one step at the fixed point. The base and its fixed point can both be expressed in terms of this multiplier.</p>
+<p>For a nonzero complex base, let \(k=\operatorname{Log}\lambda\). If the <a href="#tower-dynamics">tower</a> converges to a finite \(q\), then \(q=e^{kq}\). Put \(\mu=kq\), the derivative of one step at the fixed point. The base and its fixed point can both be expressed in terms of this multiplier.</p>
 \[
 q=e^\mu,\qquad k=\mu e^{-\mu},\qquad \lambda=\exp(\mu e^{-\mu}).
 \]

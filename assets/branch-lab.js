@@ -83,11 +83,11 @@
       <div class="bl-head"><h4 id="bl-heading">Explore two heights of the base <i>i</i></h4>
         <p>Move the inner sheet index. Release the outer index to compare powers evaluated on different sheets.</p></div>
       <div class="bl-controls">
-        <label for="bl-inner">Inner sheet <i>n</i> = <span class="bl-value" data-bl="nv">0</span>
+        <label for="bl-inner">Inner sheet <i>r</i> = <span class="bl-value" data-bl="nv">0</span>
           <input type="range" min="-20" max="20" step="1" value="0" id="bl-inner"></label>
         <label for="bl-outer">Outer sheet <i>m</i> = <span class="bl-value" data-bl="mv">0</span>
           <input type="range" min="-20" max="20" step="1" value="0" id="bl-outer" disabled></label>
-        <label class="bl-link"><input type="checkbox" id="bl-link" checked>Use the same logarithm at both heights (<i>m</i> = <i>n</i>)</label>
+        <label class="bl-link"><input type="checkbox" id="bl-link" checked>Use the same logarithm at both heights (<i>m</i> = <i>r</i>)</label>
       </div>
       <div class="bl-panels">
         <figure><figcaption>Height 2 · positive real axis</figcaption>

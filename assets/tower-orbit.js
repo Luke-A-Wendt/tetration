@@ -1,9 +1,10 @@
 /* Integer exponential iteration in the principal-log base plane. Shared by the
-   worker, the file:// fallback and the selected orbit. No fractional heights. */
+   worker, the file:// fallback and the selected orbit. A chart can supply
+   the initial value, logarithm and absolute uncertainty at a noninteger height. */
 (() => {
   'use strict';
   const eps = Number.EPSILON;
-  const phaseTolerance = .08;
+  const defaultTolerance = .08;
   const limit = Math.log(Number.MAX_VALUE);
   const neutral = [];
   for (let j = 0; j <= 960; j++) {
@@ -18,11 +19,20 @@
     out.logAbs = logAbs; out.phase = phase; out.change = change;
     return out;
   }
-  function iterate(a,b,n,radius,early,trace,out,differential=false,captureUnit=false) {
+  function iterate(a,b,n,radius,early,trace,out,differential=false,captureUnit=false,seedRe=1,seedIm=0,seed=null) {
+    const phaseTolerance=seed?.tolerance??defaultTolerance;
     out.rawPhase = 0; out.first = null; out.uncertainCrossing = false; out.smallDisk = false;
     if ((!a && !b) || !Number.isFinite(a) || !Number.isFinite(b))
       return finish(out,0,'zero-base',NaN,NaN,NaN,NaN,NaN);
-    let x = 1, y = 0, logAbs = 0, phase = 0, change = NaN, error = 0;
+    const normalized=!seed && seedRe===1 && seedIm===0;
+    let x=seedRe,y=seedIm,logAbs=normalized?0:Math.log(Math.hypot(x,y)),
+        phase=normalized?0:(x||y?Math.atan2(y,x):NaN),change=NaN,error=seed?.error??0;
+    if(!normalized)out.rawPhase=seed?.rawPhase??phase;
+    if(seed){
+      // A fractional seed can underflow even though its logarithm is known.
+      logAbs=seed.logAbs;
+      if(!(error>=0 && Number.isFinite(error)))return finish(out,0,'unresolved',NaN,NaN,NaN,NaN,NaN);
+    }
     let invR,invI,derR=0,derI=0;
     if(differential) {
       const size=Math.hypot(a,b);
@@ -31,7 +41,7 @@
       out.logLower=NaN;out.logUpper=NaN;
     }
     if (trace) trace.push({re:x,im:y,logAbs,phase});
-    const kx = Math.log(Math.hypot(a,b)), ky = b === 0 && a < 0 ? Math.PI : Math.atan2(b,a);
+    const kx = seed?.baseLog.re ?? Math.log(Math.hypot(a,b)), ky = seed?.baseLog.im ?? (b === 0 && a < 0 ? Math.PI : Math.atan2(b,a));
     const absK = Math.hypot(kx,ky), threshold = Math.log(radius);
     for (let j = 1; j <= n; j++) {
       const ox = x, oy = y;
@@ -41,7 +51,7 @@
         out.logDerIm=oy*invR+ox*invI+kx*derI+ky*derR;
       }
       out.smallDisk = false;
-      if (j === 1 || (a === 1 && b === 0) || (a === -1 && b === 0)) {
+      if ((normalized && (j === 1 || (a === -1 && b === 0))) || (a === 1 && b === 0)) {
         x = a; y = b; logAbs = kx; phase = ky; out.rawPhase = (j===1 ? ky : ky*ox+kx*oy);
         if (out.first === null && Math.hypot(a,b) >= radius) out.first = j;
       } else {
@@ -57,7 +67,7 @@
           } else if (p >= threshold) out.first = j;
         }
         if (early && out.first !== null) return finish(out,j,'crossed',NaN,NaN,p,NaN,NaN);
-        const realPower = b === 0 && y === 0 && (a > 0 || Number.isSafeInteger(x));
+        const realPower = !seed && b === 0 && y === 0 && (a > 0 || Number.isSafeInteger(x));
         let c, s;
         if (realPower) {
           c = a < 0 && Math.abs(x%2) === 1 ? -1 : 1; s = 0;
@@ -99,6 +109,26 @@
     }
     return finish(out,n,'ok',x,y,logAbs,phase,change);
   }
+  // Convert a translated seed to the common chart API. Underflow can
+  // retain a logarithm, but its disk center must not become a zero.
+  function translate(a,b,n,x,y,baseLog,error,polar,logAbs=Math.log(Math.hypot(x,y)),rawPhase=Math.atan2(y,x)){
+    const seed={baseLog,error,tolerance:1e-3,logAbs,rawPhase};
+    const v=iterate(a,b,n,8,false,null,{},false,true,x,y,seed);
+    if((v.status!=='ok'&&v.status!=='polar-only') || !Number.isFinite(v.logAbs)||!Number.isFinite(v.rawPhase))
+      return finish({},n,'unresolved',NaN,NaN,NaN,NaN,NaN);
+    if(!polar && (v.smallDisk||v.status==='polar-only'))return finish({},n,'overflow',NaN,NaN,NaN,NaN,NaN);
+    v.status='ok';v.unwrappedPhase=v.rawPhase;
+    return v;
+  }
+  // For first passage, 0 means all n steps were tested without a crossing.
+  // A missing result stays NaN so the renderer can mask it independently.
+  function metric(a,b,n,mode,radius=8,out={}){
+    const passage=mode==='passage';
+    const o=iterate(a,b,n,radius,passage,null,out);
+    if(passage && o.first!==null)return o.first;
+    if(o.status!=='ok')return NaN;
+    return passage ? (o.uncertainCrossing?NaN:0) : o.change;
+  }
   function tone(o, spec) {
     if (spec.mode === 'passage') {
       if (o.first !== null) return Math.round(239 - 153*Math.log(o.first)/Math.log(Math.max(2,spec.n)));
@@ -122,12 +152,14 @@
   }
   globalThis.TowerOrbit = Object.freeze({
     sample:(a,b,n,radius=8)=>iterate(a,b,n,radius,false,null,{},false,true),
+    from:(a,b,n,x,y)=>iterate(a,b,n,8,false,null,{},false,true,x,y),
+    translate,
     samplePixel:(a,b,n,out)=>iterate(a,b,n,8,false,null,out,true),
     trace(a,b,n,radius=8) {
       const points=[];
       const result=iterate(a,b,n,radius,false,points,{});
       return {points,result};
     },
-    row, neutral
+    row, neutral, metric
   });
 })();

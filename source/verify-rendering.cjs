@@ -23,7 +23,7 @@ const context={
   createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(4*width*height)}),
   putImageData(pixels){mask=pixels;},
   setTransform(){},drawImage(){},setLineDash(pattern){dashed=pattern.length>0;},
-  stroke(path){for(const [x,y,...ends] of path.segments)lines.push([x,y,dashed,...ends]);}
+  stroke(path){for(const [x,y,...ends] of path.segments)lines.push([x,y,dashed,...ends,this.globalAlpha??1]);}
 };
 globalThis.document={createElement:()=>({getContext:()=>context})};
 
@@ -110,6 +110,69 @@ async function verifySlit(px,py,scale){
   console.log('Branch cut',scale,'px per unit,',count,'crossings. Worst miss',worst.toPrecision(3),'px.');
 }
 
+// Near a curved logarithm cut, otherwise smooth leaves used to lose
+// every tenth because one neighbor was on the other sheet.
+async function verifyComplexSlit(px,py,scale){
+  const width=994,height=621;
+  const config={mode:'contours',quality:'standard',spacing:.1,cutoff:65,family:'both',
+    pixelWidth:width,pixelHeight:height,showMask:true,autoLevels:true};
+  const spec={slice:'height',base:1.35812,baseIm:.230334,width:65,height:41,adaptive:config,
+    xmin:-2-px/scale,xmax:-2+(width-px)/scale,ymin:(py-height)/scale,ymax:py/scale};
+  const model=await AtlasBases.create(spec.base,spec.baseIm);
+  const grid=await BaseField.raster(spec,{evaluator:model});
+  lines=[];mask=null;
+  TetrationFieldRenderer.renderField(grid,spec,config,width,height,1);
+  assert.equal(grid.refinementStats.stopReason,'complete');
+  const at=(x,y)=>model.evaluate(-2+(x-px)/scale,(py-y)/scale);
+  const local=lines.filter(([x,y])=>x>px-.8*scale && x<px-.5*scale &&
+    y>py+.16*scale && y<py+.31*scale);
+  // The reference grid thins near −2. Half units must survive in
+  // the annulus where individual tenths no longer fit on the screen.
+  let halves=0,faded=0;
+  for(const [x,y,dash,,,,,alpha] of lines){
+    const r=Math.hypot(x-px,y-py);
+    if(r>44 && r<74 && alpha>0 && alpha<1)faded++;
+    if(r<23 || r>36 || x<px)continue;
+    const v=at(x,y)[dash?'im':'re'];
+    if(Math.abs(v-Math.floor(v)-.5)<.03)halves++;
+  }
+  assert.ok(halves>30 && faded>100,JSON.stringify({halves,faded}));
+  // The two banks differ by 2πi/Log λ. No drawn segment may join them.
+  for(const [,,,a,b,c,d] of local){
+    const start=at(a,b),end=at(c,d);
+    assert.ok(Math.hypot(start.re-end.re,start.im-end.im)<1,'Segment crosses a logarithm jump');
+  }
+  let checked=0,worst=0;
+  for(const sign of [-1,1]){
+    for(let col=-352;col<=-250;col+=4){
+      const x=px+col*scale/459;
+      let bank=py+.17*scale;
+      while(bank<py+.28*scale && Math.abs(at(x,bank).im-at(x,bank+1).im)<5)bank++;
+      assert.ok(bank<py+.28*scale,'Expected the jump between the two strips');
+      for(let j=6;j<=24;j++){
+        const y=bank+sign*j;
+        const u=at(x,y),v=at(x,y+sign);
+        for(const key of ['re','im']){
+          if(Math.floor(u[key]*10)===Math.floor(v[key]*10))continue;
+          const level=Math.floor(Math.max(u[key],v[key])*10)/10;
+          if(Number.isInteger(2*level))continue;
+          const y0=y+sign*(level-u[key])/(v[key]-u[key]);
+          let miss=Infinity;
+          for(const [,,dash,a,b,c,d] of local){
+            if(dash!==(key==='im'))continue;
+            const dx=c-a,dy=d-b;
+            const t=Math.max(0,Math.min(1,((x-a)*dx+(y0-b)*dy)/(dx*dx+dy*dy)||0));
+            miss=Math.min(miss,Math.hypot(x-a-t*dx,y0-b-t*dy));
+          }
+          checked++;worst=Math.max(worst,miss);
+        }
+      }
+    }
+  }
+  assert.ok(checked>100 && worst<.75,JSON.stringify({px,py,scale,checked,worst}));
+  console.log('Complex base',scale,'px per unit,',checked,'fine crossings. Worst miss',worst.toPrecision(3),'px.');
+}
+
 async function verifyWinding(mode,cx,cy,span,steps=3,family="both"){
   const width=518,height=407,step=span/width;
   const config={mode,quality:'standard',spacing:.1,cutoff:65,family,angles:12,
@@ -148,7 +211,37 @@ async function verifyWinding(mode,cx,cy,span,steps=3,family="both"){
   console.log(mode,span,count,'near a tower value. Maximum linearized error',worst.toPrecision(3),'px.');
 }
 
+async function verifyBaseShading(){
+  // A crossing of the chart boundary at Re λ = exp(1/e) used to
+  // remove a whole column of valid shades, even at a stable fixed point.
+  const width=128,height=64,mode='modulus';
+  const config={mode,quality:'standard',pixelWidth:width,pixelHeight:height,showMask:true};
+  for(const [zRe,zIm] of [[.5,0],[0,1],[100.028394,.058156]]){
+    const spec={width:9,height:5,xmin:1.33,xmax:1.58,ymin:.64,ymax:.765,zRe,zIm,adaptive:config};
+    const grid=await BaseField.raster(spec);
+    TetrationFieldRenderer.renderField(grid,spec,config,width,height,1);
+    const boundary=(AtlasBases.upper-spec.xmin)*width/(spec.xmax-spec.xmin);
+    for(let y=1;y<height;y+=7)for(let x=0;x<width;x++){
+      const shown=mask.data[4*(x+y*width)];
+      assert.ok(shown>55,'Artificial seam at '+[x,y,zRe,zIm]);
+      if(Math.abs(x+.5-boundary)<2 || x%5)continue;
+      const t=BaseField.sample(spec.xmin+(x+.5)*.25/width,spec.ymax-(y+.5)*.125/height,zRe,zIm);
+      assert.ok(Math.abs(BaseIntegerShade.tone(mode,t.logAbs,t.phase)-shown)<2);
+    }
+  }
+  // A failed tail check must keep the true mask color when it is enabled.
+  const spec={width:3,height:3,xmin:2,xmax:2.01,ymin:.01,ymax:.02,zRe:1000,zIm:100,adaptive:config};
+  const grid=await BaseField.raster(spec);
+  for(const showMask of [true,false]){
+    TetrationFieldRenderer.renderField(grid,spec,{...config,showMask},width,height,1);
+    assert.equal(mask.data[4*width],showMask?26:0);
+  }
+}
+
 (async()=>{
+  await verifyBaseShading();
+  await verifyComplexSlit(800,196,459);
+  await verifyComplexSlit(786.5,203.75,516);
   for(const mode of ['contours','phase-contours']){
     await verifyWinding(mode,11.1,1.357,.81985);
     await verifyWinding(mode,11.1,1.4,.04);

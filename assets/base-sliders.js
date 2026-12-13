@@ -208,7 +208,7 @@
     slider.addEventListener('input',()=>{
       const x=slider.valueAsNumber,l=Number(slider.min),h=Number(slider.max);
       // Native range interpolation can return a tiny nonzero at the zero tick.
-      // Snap this control only; exact typed, shared and animated values survive.
+      // Snap this control only; exact typed and shared values survive.
       const width=Math.max(1,slider.getBoundingClientRect().width-16);
       const nearZero=l<=0 && h>=0 && Math.abs(x)<=(h/2-l/2)/width;
       setDraft(axis,nearZero && x!==l && x!==h ? 0 : x);

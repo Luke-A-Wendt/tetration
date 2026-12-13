@@ -30,6 +30,8 @@ if(!isMainThread){
     terminate(){return this.thread.terminate();}
   };
   require(path.join(assets,'base-field-worker.js'));
+  // The direct comparison path runs outside the worker's onmessage handler.
+  global.importScripts('super-roots.js','super-functions.js');
 
   function samples(field){
     const hash=createHash('sha256');
@@ -58,10 +60,27 @@ if(!isMainThread){
     assert.equal(samples(streamed),samples(direct),'Transferred samples differ from local result');
   }
   async function verify(){
+    await compare({width:17,height:11,xmin:-3,xmax:-.3,ymin:-1.1,ymax:.5,zRe:100.028394,zIm:.058156,
+      adaptive:{mode:'modulus',quality:'standard',pixelWidth:272,pixelHeight:170}});
     await compare({width:13,height:9,xmin:1.5,xmax:2,ymin:-.35,ymax:.35,zRe:-1,zIm:0,
       adaptive:{mode:'contours',quality:'standard',spacing:.5,pixelWidth:320,pixelHeight:215}});
     await compare({width:33,height:21,xmin:-4,xmax:4,ymin:-2.5,ymax:2.5,slice:'height',base:Math.E,
       adaptive:{mode:'magnitude-contours',quality:'standard',magRatio:2,pixelWidth:480,pixelHeight:300}});
+    await compare({width:33,height:21,xmin:-1,xmax:2,ymin:-1,ymax:1,
+      operation:{fn:'ssqrt',axis:'u',lift:0,second:true},
+      adaptive:{mode:'contours',quality:'standard',spacing:.1,family:'both',pixelWidth:480,pixelHeight:300}});
+    await compare({width:33,height:21,xmin:-1,xmax:2,ymin:-1,ymax:1,
+      operation:{fn:'ssqrt',axis:'u',zr:3,zi:0,ar:1,ai:0,lift:0},
+      adaptive:{mode:'contours',quality:'standard',spacing:.1,family:'both',pixelWidth:480,pixelHeight:300}});
+    for(const integerShade of ['passage','step']){
+      const spec={width:177,height:121,xmin:-2,xmax:3,ymin:-1.5,ymax:1.5,
+        zRe:12,zIm:0,integerShade,radius:16};
+      const frames=[];
+      const field=await BaseField.grid(spec,{onFrame:(_,meta)=>frames.push(meta.stage)});
+      assert.equal(frames[0],'preview');
+      assert.equal(samples(field),samples(await BaseField.raster(spec)));
+      assert.equal(failures,0);
+    }
     console.log('Passed progressive worker delivery, retained snapshots and direct-raster parity.');
   }
   verify().catch(error=>{console.error(error);process.exitCode=1;});

@@ -227,7 +227,7 @@
 </div>
 <div class="probe-bar">
   <div class="txread"><strong data-val="input"></strong><span data-val="output"></span></div>
-  <button type="button" data-act="fix-height" class="slice-action" title="Plot across bases at the selected height">Vary base here</button>
+  <button type="button" data-act="fix-height" class="slice-action" title="Use the nearest integer to the real part, from 1 to 100">Base map at nearest n</button>
 </div>
 <div class="plot-key">
   <div class="txlegend" id="tx-plot-key" role="group" aria-label="Height plot legend"></div>
@@ -284,7 +284,7 @@
   const allPointers=new Map();
   let base=Math.E, baseIm=0, baseInfo=window.AtlasBases.describe(base), evaluator=window.Tetration, generation=0;
   let pendingBase=false, preparation=null, solverMessage="", alternate=false;
-  let framePending=null, animatedSelection=false;
+  let framePending=null, dragSelection=false;
   const isComplex=()=>baseIm!==0 || base<0;
   const isConstant=()=>base===1 && baseIm===0;
   const math=()=>evaluator;
@@ -329,7 +329,7 @@
     return levels.join(" and ");
   }
   const modeReading={
-    contours:"Solid curves hold Re w constant. Dashed curves hold Im w constant.",
+    contours:"Solid curves join heights with the same real part of the result. Dashed curves join heights with the same imaginary part.",
     "phase-contours":"Each curve joins heights with the same output angle, modulo 2π.",
     "magnitude-contours":"Each curve joins heights with the same output magnitude |w|.",
     domain:"Each shade combines the angle and magnitude of w.",
@@ -347,7 +347,7 @@
     const item=(color,txt,wide=false)=>'<span><i class="txchip '+(wide?'txgradient':'')+'" style="background:'+color+'"></i>'+txt+'</span>';
     const line=(label,kind="solid")=>'<span><i aria-hidden="true" class="txline '+kind+'"></i>'+label+'</span>';
     $(".tx-mode-reading").textContent=field.mode==="contours" && field.family!=="both"
-      ? (field.family==="real"?"Solid curves hold Re w constant.":"Dashed curves hold Im w constant.")
+      ? (field.family==="real"?"Solid curves join heights with the same real part of the result.":"Dashed curves join heights with the same imaginary part.")
       : modeReading[field.mode];
     $("[data-grid-label]").hidden=field.mode!=="grid";
     let text="",interval="";
@@ -665,9 +665,9 @@
     fieldJob=controller;
     function present(data,stage){
       if(serial!==revision || controller.signal.aborted || root.hidden)return;
-      // During a sweep, keep the previous map visible until the next root
+      // During a drag, keep the previous map visible until the next root
       // mesh is ready. A stationary frame continues to refine on its own.
-      if(stage==="preview" && animatedSelection)return;
+      if(stage==="preview" && dragSelection)return;
       sampleCache={data,spec,stage,key,serial};
       paintHeight(sampleCache);
       if(framePending && stage==="refining"){
@@ -916,7 +916,7 @@
     pendingFrame=requestAnimationFrame(()=>{
       if(serial!==revision)return;
       if(!layout(Z)||(field.mode==="grid"&&!layout(W))){finishFrame("unsupported","The plot has no visible drawing area.");return;}
-      if(!animatedSelection){preview(Z);if(field.mode==="grid")preview(W);overlayAll();}
+      if(!dragSelection){preview(Z);if(field.mode==="grid")preview(W);overlayAll();}
       renderTimer=setTimeout(()=>render(serial),delay);
     });
   }
@@ -936,11 +936,11 @@
   }
   function updatePresentation(){
     const unavailable=!pendingBase && !evaluator;
-    if(unavailable || (pendingBase && !animatedSelection))$(".tx-chart-name").textContent="";
-    $(".txlegend").hidden=unavailable||(pendingBase&&!animatedSelection);
-    $(".txsettings").hidden=unavailable||(pendingBase&&!animatedSelection);
+    if(unavailable || (pendingBase && !dragSelection))$(".tx-chart-name").textContent="";
+    $(".txlegend").hidden=unavailable||(pendingBase&&!dragSelection);
+    $(".txsettings").hidden=unavailable||(pendingBase&&!dragSelection);
     const flat=$(".txflat");
-    flat.hidden=!unavailable && !(pendingBase && !animatedSelection);
+    flat.hidden=!unavailable && !(pendingBase && !dragSelection);
     if(!flat.hidden)flat.textContent=unavailable?(solverMessage || "Complex-height chart unavailable for this base and branch."):"Preparing the complex-height chart…";
     $(".txbase-range").hidden=isComplex();$(".txbase-complex").hidden=!isComplex();
     $(".txbasenote").textContent=["λ = "+complex(base,baseIm,8),baseInfo.label,baseInfo.convergence,baseInfo.complexLimit?"Limit q ≈ "+complex(baseInfo.complexLimit.re,baseInfo.complexLimit.im,8)+".":Number.isFinite(baseInfo.limit)?"Limit q ≈ "+short(baseInfo.limit,8)+".":""].filter(Boolean).join("  ·  ");
@@ -964,11 +964,11 @@
     const f=framePending;
     if(!f)return;
     framePending=null;
-    animatedSelection=false;
+    dragSelection=false;
     f.signal?.removeEventListener("abort",f.abort);
     f.resolve({status,reason});
   }
-  function renderBaseFrame(re,im,{signal,source="animation"}={}){
+  function renderBaseFrame(re,im,{signal,source="base-map"}={}){
     if(source==="base-map")root.dispatchEvent(new CustomEvent("tetration:manualbase",{bubbles:true,detail:{source}}));
     finishFrame("superseded");
     if(signal?.aborted)return Promise.resolve({status:"superseded"});
@@ -977,7 +977,7 @@
     return new Promise(resolve=>{
       const f={resolve,signal,abort:()=>finishFrame("superseded")};
       framePending=f;
-      animatedSelection=true;
+      dragSelection=true;
       signal?.addEventListener("abort",f.abort,{once:true});
       setComplexBase(re,im,alternate,source).then(()=>{
         if(framePending===f)requestRender();
@@ -987,7 +987,7 @@
   function setBase(a,useAlternate=false){return setComplexBase(a,0,useAlternate);}
   function setComplexBase(realPart,imaginaryPart,useAlternate=false,source="manual"){
     const re=Number(realPart),im=Number(imaginaryPart);
-    if(source!=="animation" && source!=="base-map"){
+    if(source!=="base-map"){
       finishFrame("superseded");
       root.dispatchEvent(new CustomEvent("tetration:manualbase",{bubbles:true}));
     }
@@ -1016,8 +1016,8 @@
     if(pendingBase && !alternate && (a!==base||b!==baseIm||alternate!==secondary))
       window.AtlasBases.cancelPreparation?.(base,baseIm);
     const ticket=++generation;
-    animatedSelection=source==="animation" || (source==="base-map" && framePending!==null);
-    clearPreviousChart(animatedSelection);
+    dragSelection=(source==="base-map" && framePending!==null);
+    clearPreviousChart(dragSelection);
     $(".txbase-error").hidden=true;
     for(const selector of ["[data-base-value]","[data-base-im]"])$(selector).removeAttribute("aria-invalid");
     base=a;baseIm=b;alternate=secondary;
@@ -1028,7 +1028,7 @@
     updatePresentation();probeReadout();legend();
     $(".plot-error").hidden=true;
     $(".txstatus").textContent="Preparing the selected base…";
-    root.dispatchEvent(new CustomEvent("tetration:base",{detail:{base,baseIm,info:baseInfo,source,animated:source==="animation"},bubbles:true}));
+    root.dispatchEvent(new CustomEvent("tetration:base",{detail:{base,baseIm,info:baseInfo,source},bubbles:true}));
     try{
       await nextFrame();
       if(ticket!==generation)return false;

@@ -127,7 +127,10 @@
 
     // Determine C using inverse images of k and a small local inverse of D.
     let w=[0,offset], iter=1;
-    while(Math.hypot(w[0]-qr,w[1]-qi)>.07 && iter<40){w=inverse(w[0],w[1]);iter++;}
+    const anchors=[w];
+    while(Math.hypot(w[0]-qr,w[1]-qi)>.07 && iter<40){
+      w=inverse(w[0],w[1]);anchors.push(w);iter++;
+    }
     const dr=w[0]-qr,di=w[1]-qi;
     let sr=dr,si=di;
     for(let j=0;j<10;j++){
@@ -136,6 +139,32 @@
     }
     const logC=logHypot(sr,si)+iter*logQ, argC=Math.atan2(si,sr)+iter*argQ;
     if(!Number.isFinite(logC))throw new RangeError('The tower normalization could not be resolved.');
+
+    function expm1([r,i]){
+      const e=Math.expm1(r),s=Math.sin(i/2);
+      return [e*Math.cos(i)-2*s*s,(1+e)*Math.sin(i)];
+    }
+    // Measure the displacement from the exact normalization, even when
+    // z is so small that adding it to an inverse-iteration index loses it.
+    // Horner's divided difference gives D(s+ds)−D(s) without cancellation.
+    function nearZero(x,y,polar,n){
+      const s=[sr,si],ds=mul(s,expm1(mul([x,y],[logQ,argQ])));
+      const t=[sr+ds[0],si+ds[1]];
+      let v=[0,0],d=[0,0];
+      for(let j=coeff.length-1;j>=0;j--){
+        const a=mul(t,d),b=mul(s,v);
+        d=[a[0]+v[0],a[1]+v[1]];
+        v=[b[0]+coeff[j][0],b[1]+coeff[j][1]];
+      }
+      d=mul(ds,d);
+      for(let j=anchors.length-2;j>=0;j--)d=mul(anchors[j],expm1(d));
+      const seed=fromExponent(d[0],d[1],false);
+      if(seed.status!=='ok')return seed;
+      seed.rawPhase=seed.unwrappedPhase=offset+d[1];
+      if(!n)return seed;
+      const err=Math.hypot(seed.re,seed.im)*(4*Number.EPSILON+1e-12*Math.hypot(...d));
+      return TowerOrbit.translate(baseRe,baseIm,n,seed.re,seed.im,L,err,polar,seed.logAbs,seed.rawPhase);
+    }
 
     function solve(x,y,polar) {
       if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1024||Math.abs(y)>1e5)return bad();
@@ -163,14 +192,36 @@
         }
       }
 
+      const n=Math.round(x);
+      if(n>=0 && Math.hypot(x-n,y)<.01 && globalThis.TowerOrbit)
+        return nearZero(x-n,y,polar,n);
+
       // Evaluate the global logarithm k T(z-1)=P(C exp((z-1)Log p)).
       const size=logC+(x-1)*logQ-y*argQ;
       const steps=Math.max(0,Math.ceil((size-Math.log(.05))/logQ));
-      if(steps>180)return bad();
-      const radius=Math.exp(size-steps*logQ), theta=argC+(x-1-steps)*argQ+y*logQ;
+      // Subtract the integer translation before scaling. This preserves the
+      // fractional part even when hundreds of exponentials follow it.
+      if(steps>180+Math.max(0,Math.round(x)))return bad();
+      const local=x-steps-1;
+      const radius=Math.exp(logC+local*logQ-y*argQ), theta=argC+local*argQ+y*logQ;
       const initial=displacement(radius*Math.cos(theta),radius*Math.sin(theta));
       let r=initial[0],i=initial[1],error=6e-15*Math.hypot(r,i);
       for(let j=0;j<steps;j++){
+        const remaining=steps-j;
+        // Near the repelling fixed point, rounding P to a single complex
+        // number destroys its displacement. Keep D until it is well separated.
+        // Then use T(z+1)=exp(k T(z)) directly. Subtracting p after each
+        // step used to lose small values and reject stable periodic orbits.
+        if(globalThis.TowerOrbit && remaining>=2 && (Math.abs(r)>=.4||Math.abs(i)>=.4)){
+          const logAbs=qr+r,rawPhase=qi+i;
+          const uncertainty=error+2e-13*Math.max(1,Math.abs(logAbs),Math.abs(rawPhase));
+          if(uncertainty>1e-3 || Math.abs(rawPhase)>4e12)return bad();
+          const mag=Math.exp(logAbs);
+          if(!Number.isFinite(mag))return bad('overflow');
+          const absolute=Math.max(Number.MIN_VALUE,mag*Math.expm1(uncertainty));
+          return TowerOrbit.translate(baseRe,baseIm,remaining,mag*Math.cos(rawPhase),
+            mag*Math.sin(rawPhase),L,absolute,polar,logAbs,rawPhase);
+        }
         if(error>1e-3 || Math.abs(qi+i)>4e12)return bad();
         if(Math.abs(r)<.4&&Math.abs(i)<.4){
           const em=Math.expm1(r), sn=Math.sin(i/2);

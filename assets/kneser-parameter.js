@@ -49,19 +49,6 @@
     return {upper:follow(1),lower:follow(-1)};
   }
 
-  // Eight-point Gauss–Legendre panels for one-off parameter survey samples.
-  // The fine single-base chart retains its original 16-point quadrature.
-  function surveyQuadrature(H) {
-    const u=[-.9602898564975363,-.7966664774136267,-.525532409916329,-.1834346424956498,.1834346424956498,.525532409916329,.7966664774136267,.9602898564975363];
-    const v=[.1012285362903763,.2223810344533745,.3137066458778873,.362683783378362,.362683783378362,.3137066458778873,.2223810344533745,.1012285362903763];
-    const count=Math.ceil(H/1.4), radius=H/(2*count), nodes=[], weights=[];
-    for(let j=0;j<count;j++) for(let k=0;k<u.length;k++) {
-      nodes.push((2*j+1+u[k])*radius);
-      weights.push(radius*v[k]/tau);
-    }
-    return {nodes,weights};
-  }
-
   function* construct(a,b,options,survey) {
     if (!supports(a,b)) throw RangeError('This complex strip is outside its local base neighborhood.');
     const k=baseLog(a,b), kp=Math.hypot(k.re,k.im), L=fixedPair(a,b);
@@ -69,7 +56,8 @@
     if (!(L.upper.angle>0 && L.lower.angle<0)) throw Error('The two limiting fixed points are unresolved.');
     const decay=Math.min(L.upper.angle,-L.lower.angle);
     const H=survey ? Math.min(50,Math.max(13,16/decay)) : Math.min(96,Math.max(17,28/decay));
-    const {nodes,weights:halfWeights}=survey ? surveyQuadrature(H) : AtlasOuterBase.quadrature(H,H<=36 ? 1 : 1.5);
+    // Share the 16-point rule. A wider panel keeps one-off surveys affordable.
+    const {nodes,weights:halfWeights}=AtlasOuterBase.quadrature(H,survey ? 2.5 : H<=36 ? 1 : 1.5);
     const n=2*nodes.length;
     const Y=new Float64Array(n), W=new Float64Array(n);
     for(let j=0;j<n;j++){
@@ -221,15 +209,27 @@
       }
       return [r,i];
     }
+    const stripError=Math.max(9e-12,seam*2,residual*4);
+    const tail=AtlasOuterBase.createStripTail(k,L.upper,L.lower,H-3-Math.abs(shiftI),
+      stripError,h=>solve(0,h));
     function solve(x,y,polar=false) {
-      if(!Number.isFinite(x+y)||Math.abs(x)>1024||Math.abs(y+shiftI)>H-3) return unavailable();
+      if(!Number.isFinite(x+y)||Math.abs(x)>1024) return unavailable();
+      if(Math.abs(y+shiftI)>H-3)return tail(x,y,polar);
       if(x<=-2 && y===0) return unavailable('branch-cut');
       const rawX=x+shiftR;
+      const integer=y===0 && Number.isInteger(x);
       let steps=Math.floor(rawX+.5), r,i;
-      if(y===0 && Number.isInteger(x)) {r=1;i=0;steps=x;}
+      if(integer) {r=1;i=0;steps=x;}
       else [r,i]=survey ? direct(rawX-steps,y+shiftI) : central(rawX-steps,y+shiftI);
+      // Both walls are solved independently. Enforce the symmetry at a
+      // real supercritical base before iteration can amplify roundoff.
+      if(b===0 && y===0)i=0;
       let finalExponent,unitLogRadius,unitAngle;
-      let error=(y===0 && Number.isInteger(x)) ? 0 : Math.max(9e-12,seam*2,residual*4);
+      let error=integer ? 0 : stripError;
+      // A tiny intermediate iterate may have an unresolved phase but still
+      // give a well determined next step. Carry the strip's error into it.
+      if(!integer && steps>=3 && globalThis.TowerOrbit)
+        return TowerOrbit.translate(a,b,steps,r,i,k,error,polar);
       while(steps<0) {
         const ab=Math.hypot(r,i), target=x-steps-1;
         let angle=Math.atan2(i,r);

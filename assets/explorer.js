@@ -106,7 +106,7 @@
 #explorer .txnav button[data-act="in"],#explorer .txnav button[data-act="out"]{font-size:19px;width:34px;padding:3px}
 #explorer .txsettings{margin:0 0 12px;font-size:13px}#explorer .txsettings summary{cursor:pointer;width:fit-content;color:var(--tx-teal);font-weight:650;padding:3px 5px;border-radius:4px}
 #explorer .txopts{display:flex;align-items:end;flex-wrap:wrap;gap:10px 19px;margin:8px 0 0;padding:12px 14px;background:#000;border-radius:5px}
-#explorer .txbar label{min-width:0}#explorer .txbar select,#explorer .txbar input{width:100%}#explorer [data-wrap=customCutoff]{max-width:8rem}
+#explorer .txbar label{min-width:0}#explorer .txbar select,#explorer .txbar input{width:100%}
 #explorer .txcheck{align-self:center;display:flex;gap:6px;align-items:center;font-size:14px}#explorer input[type=checkbox]{accent-color:var(--tx-teal)}
 #explorer .txstage{display:grid;grid-template-columns:minmax(0,1fr);border-radius:6px;overflow:hidden;background:var(--tx-plot)}
 #explorer .txstage.txpair{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#000}
@@ -193,8 +193,6 @@
   <label>Resolution<select data-ctl="quality"><option value="fast">Draft</option><option value="standard" selected>Standard</option><option value="fine">Fine</option></select></label>
   <label data-wrap="sampling">Sampling<select data-ctl="sampling"><option value="viewport">Viewport</option><option value="50">50 cells / unit</option><option value="150">150 cells / unit</option><option value="300">300 cells / unit</option></select></label>
   <label data-wrap="tracing" hidden>Tracing<select data-ctl="tracing"><option value="adaptive">Adaptive</option><option value="uniform">Uniform</option></select></label>
-  <label data-wrap="cutoff">|T| cutoff<select data-ctl="cutoff"><option value="auto">Auto</option><option value="off">Off</option><option value="16">16</option><option value="65">65</option><option value="256">256</option><option value="1024">1,024</option><option value="custom">Custom…</option></select></label>
-  <label data-wrap="customCutoff" hidden>Maximum |T|<input type="number" data-ctl="customCutoff" value="65" min="1e-300" max="1e300" step="any" required></label>
 </div>
 <div class="bfv-tools" data-contour-tools>
   <label class="bfv-mask-toggle" title="Add closer contour levels when the visible output range is narrow"><input type="checkbox" data-ctl="autoLevels" checked> Fit levels to view</label>
@@ -260,7 +258,7 @@
     flat:[.4,7,2.5,5/3], overview:[-.175,0,8.45,6.64], branch:[-2.04,0,1.85,1.3],
     growth:[2.64,0,2.4,1.82], limits:[0,0,4.6,14.8]
   };
-  const field = {mode:"contours", autoLevels:true, showMask:true, quality:"standard", sampling:"viewport", tracing:"adaptive", cutoff:"auto", customCutoff:65, phaseLimit:2.2, spacing:.1, family:"both", angles:12, ratio:2, density:16, gridtype:"rect"};
+  const field = {mode:"contours", autoLevels:true, showMask:true, quality:"standard", sampling:"viewport", tracing:"adaptive", phaseLimit:2.2, spacing:.1, family:"both", angles:12, ratio:2, density:16, gridtype:"rect"};
   const options = {axes:true,markers:true,cut:true};
   const initialW=[0,0,2*Math.PI,2*Math.PI];
   const precisionViews=["precision","detail","pinpoint","underflow","winding","resolved","subnormal"];
@@ -289,15 +287,6 @@
   const math=()=>evaluator;
   const hasCut=()=>baseInfo.cut===true;
   const alternateAvailable=(a,b,info)=>a>0 && !(a===1&&b===0) && !["repelling","complex","repelling-fallback"].includes(info.branch);
-  function referenceCutoff(){
-    if (isComplex()) return baseInfo.branch==="complex-strip" || (baseInfo.branch==="complex-repelling-matched" && base<lowerBase);
-    return base<lowerBase || base>upperBase;
-  }
-  function magnitudeCutoff(){
-    if(field.cutoff==="auto")return referenceCutoff()?65:Infinity;
-    if(field.cutoff==="off")return Infinity;
-    return field.cutoff==="custom"?field.customCutoff:Number(field.cutoff);
-  }
   const checkRawPhase=(x,start)=>evaluator?.continuousRawPhase===true ||
     ((baseInfo.branch==="kneser-e" || baseInfo.branch==="kneser-strip" || (baseInfo.branch==="near-critical-real" && base>upperBase) || baseInfo.branch==="complex-strip") && x>start);
   const cutIntersects=(a,b,c,d)=>evaluator?.crossesCut?.(a,b,c,d)===true;
@@ -337,7 +326,7 @@
     grid:"The height grid maps to the curves in the output plane under w = T(z)."
   };
   function legend(){
-    const p=style.mono,limit=magnitudeCutoff();
+    const p=style.mono;
     const scale=visibleLevels?.changed ? '<span>'+visibleLevels.label+'</span>' : '';
     const maskColor=field.showMask?"#1a1a1a":"#000";
     $("[data-contour-tools]").hidden=field.mode==="grid";
@@ -376,16 +365,11 @@
     }
     if(evaluator?.crossesCut)text+='<span>Crossings of chart cuts omitted</span>';
     if(options.cut&&hasCut())text+=item("repeating-linear-gradient(90deg,#fff 0 4px,#000 4px 7px)","Branch cut");
-    if(isLineMode()){
-      const cutoff=field.mode==="contours" && Number.isFinite(limit)?" or |w| ≥ "+short(limit):"";
-      text+=item(maskColor,(field.showMask?"":"Black · ")+"Unresolved"+cutoff);
-    }else if(field.mode!=="grid")text+=item(maskColor,(field.showMask?"":"Black · ")+"Unresolved");
+    if(field.mode!=="grid")text+=item(maskColor,(field.showMask?"":"Black · ")+"Unresolved");
     if(isConstant()){
       if(isLineMode()){
-        const masked=field.mode==="contours" && limit<=1;
         const level=constantLevel();
-        text=masked?item(maskColor,"The cutoff masks |T| = 1 everywhere"):
-          level?item(wholePlaneInk,level+" throughout the plane"):"<span>The selected levels have empty preimages.</span>";
+        text=level?item(wholePlaneInk,level+" throughout the plane"):"<span>The selected levels have empty preimages.</span>";
       }else if(field.mode==="grid")text+='<span>Entire grid image: {1}</span>';
       else text='<span>T(z) = 1 · |T| = 1 · arg T = 0 everywhere</span>';
     }
@@ -397,11 +381,9 @@
       if(description)description.textContent=$(".tx-mode-reading").textContent;
     }
     ctr.cut.parentElement.hidden=!hasCut();
-    ctr.cutoff.options[0].textContent=referenceCutoff()?"Auto · 65":"Auto · off";
     const mapped=field.mode==="grid";
     $('[data-wrap="sampling"]').hidden=mapped;
     $('[data-wrap="tracing"]').hidden=!mapped;
-    $('[data-wrap="customCutoff"]').hidden=field.mode!=="contours"||field.cutoff!=="custom";
     const qualityLabels={fast:"Draft",standard:"Standard",fine:"Fine"};
     for(const option of ctr.quality.options){
       const config=qConfig[option.value];
@@ -411,7 +393,7 @@
     ctr.quality.title=mapped?"Initial steps per parameter interval on each grid line.":"Target cell size for local refinement, in CSS pixels.";
     ctr.sampling.title="Viewport follows the display. A fixed density limits local refinement in height units.";
     ctr.tracing.title="Adaptive tracing subdivides curved intervals. Uniform tracing uses the initial spacing. Both check segment midpoints and omit unresolved segments.";
-    for(const k of ["spacing","family","cutoff"])$('[data-wrap="'+k+'"]').hidden=field.mode!=="contours";
+    for(const k of ["spacing","family"])$('[data-wrap="'+k+'"]').hidden=field.mode!=="contours";
     $('[data-wrap="angles"]').hidden=field.mode!=="phase-contours";
     $('[data-wrap="ratio"]').hidden=field.mode!=="magnitude-contours";
     for(const k of ["density","gridtype"])$('[data-wrap="'+k+'"]').hidden=field.mode!=="grid";
@@ -634,7 +616,7 @@
     const {xmin,xmax,ymin,ymax}=d;
     return {
       slice:"height",base,baseIm,alternate,xmin,xmax,ymin,ymax,width:nodes(d.tw),height:nodes(d.th),
-      adaptive:{mode,quality,family,spacing,magRatio:ratio,angles,cutoff:magnitudeCutoff(),phaseLimit,
+      adaptive:{mode,quality,family,spacing,magRatio:ratio,angles,phaseLimit,
         autoLevels,pixelWidth:d.tw,pixelHeight:d.th,targetPx}
     };
   }
@@ -865,9 +847,8 @@
         const d=Z.dims;
         fillBackground(Z,ctx);
         if(isLineMode()){
-          const masked=field.mode==="contours" && magnitudeCutoff()<=1;
-          if(masked || constantLevel()){
-            ctx.fillStyle=masked?(field.showMask?"#1a1a1a":"#000"):wholePlaneInk;
+          if(constantLevel()){
+            ctx.fillStyle=wholePlaneInk;
             ctx.fillRect(d.L,d.T,d.tw,d.th);
           }
         }else{
@@ -1088,8 +1069,8 @@
     }else if(precisionViews.includes(name)){
       field.autoLevels=ctr.autoLevels.checked=true;
       field.showMask=ctr.showMask.checked=true;
-      Object.assign(field,{spacing:.1,cutoff:"auto",sampling:"viewport",phaseLimit:2.2,family:"both"});
-      for(const k of ["cutoff","sampling","phaseLimit","family"])ctr[k].value=String(field[k]);
+      Object.assign(field,{spacing:.1,sampling:"viewport",phaseLimit:2.2,family:"both"});
+      for(const k of ["sampling","phaseLimit","family"])ctr[k].value=String(field[k]);
       ctr.spacing.value=".1";
       modeChange("contours");
     }else if(name==="flat"){
@@ -1104,7 +1085,6 @@
   for(const [name,ctrl] of Object.entries(ctr)){
     ctrl.addEventListener("change",()=>{
       if(name==="mode"){modeChange(ctrl.value);return;}
-      if(name==="customCutoff" && !ctrl.checkValidity()){ctrl.reportValidity();return;}
       if(name==="showMask"){
         field.showMask=ctrl.checked;legend();
         if(isConstant())requestRender();
@@ -1114,7 +1094,7 @@
       if(name in options){options[name]=ctrl.checked;legend();overlayAll();return;}
       visibleLevels=null;
       if(name==="autoLevels"){field.autoLevels=ctrl.checked;legend();requestRender();return;}
-      field[name]=["density","spacing","angles","ratio","customCutoff","phaseLimit"].includes(name)?Number(ctrl.value):ctrl.value;legend();requestRender();
+      field[name]=["density","spacing","angles","ratio","phaseLimit"].includes(name)?Number(ctrl.value):ctrl.value;legend();requestRender();
     });
   }
   for(const el of root.querySelectorAll("[data-act]"))el.addEventListener("click",()=>{

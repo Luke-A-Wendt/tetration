@@ -22,6 +22,8 @@
   function iterate(a,b,n,radius,early,trace,out,differential=false,captureUnit=false,seedRe=1,seedIm=0,seed=null) {
     const phaseTolerance=seed?.tolerance??defaultTolerance;
     out.rawPhase = 0; out.first = null; out.uncertainCrossing = false; out.smallDisk = false;
+    // Pixel samples reuse out. Clear even on a rejected base.
+    if(differential){out.logLower=NaN;out.logUpper=NaN;out.turnRadius=Infinity;}
     if ((!a && !b) || !Number.isFinite(a) || !Number.isFinite(b))
       return finish(out,0,'zero-base',NaN,NaN,NaN,NaN,NaN);
     const normalized=!seed && seedRe===1 && seedIm===0;
@@ -38,7 +40,6 @@
       const size=Math.hypot(a,b);
       invR=(a/size)/size;invI=-(b/size)/size;
       out.logDerRe=0;out.logDerIm=0;
-      out.logLower=NaN;out.logUpper=NaN;
     }
     if (trace) trace.push({re:x,im:y,logAbs,phase});
     const kx = seed?.baseLog.re ?? Math.log(Math.hypot(a,b)), ky = seed?.baseLog.im ?? (b === 0 && a < 0 ? Math.PI : Math.atan2(b,a));
@@ -60,6 +61,18 @@
         if(differential && j===n){out.logLower=p-e;out.logUpper=p+e;}
         if (!Number.isFinite(p) || !Number.isFinite(q) || !Number.isFinite(e))
           return finish(out,j,'unresolved',NaN,NaN,NaN,NaN,NaN);
+        // A strongly negative intermediate exponent sends w_j near zero
+        // and w_(j+1) near one. Its final value can hide arbitrarily fast
+        // switches between contraction and growth inside one mesh cell.
+        // For P = k w_(j-1) = p+iq, P' is the log derivative of w_j.
+        // Estimate distance to Re P = 0 in angle coordinates, before
+        // exponentiation loses both the winding and the derivative.
+        if(differential && j<n && p < -2){
+          const speed=Math.hypot(out.logDerRe,out.logDerIm)/Math.hypot(p,q);
+          const margin=Math.atan2(-p,Math.abs(q));
+          const distance=margin/speed;
+          out.turnRadius=Math.min(out.turnRadius,Number.isNaN(distance)?0:distance);
+        }
         if (out.first === null && !out.uncertainCrossing) {
           if (Math.abs(p-threshold)<=e && e>32*eps*Math.max(1,Math.abs(p))) {
             out.uncertainCrossing = true;
@@ -154,6 +167,7 @@
     sample:(a,b,n,radius=8)=>iterate(a,b,n,radius,false,null,{},false,true),
     from:(a,b,n,x,y)=>iterate(a,b,n,8,false,null,{},false,true,x,y),
     translate,
+    sampleMesh:(a,b,n)=>iterate(a,b,n,8,false,null,{},true,true),
     samplePixel:(a,b,n,out)=>iterate(a,b,n,8,false,null,out,true),
     trace(a,b,n,radius=8) {
       const points=[];

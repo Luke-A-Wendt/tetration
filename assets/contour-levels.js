@@ -7,12 +7,11 @@
     ...Array.from({length:65},(_,i)=>i-32)
   ])].sort((a,b)=>a-b);
 
-  function sampleRange(field,key,cutoff){
+  function sampleRange(field,key){
     const samples=[],data=field[key];
     if(!data)return null;
     for(let i=0;i<data.length;i++){
       if(field.chart && !field.chart[i])continue;
-      if((key==='re'||key==='im') && field.logAbs?.[i]>=cutoff)continue;
       if(Number.isFinite(data[i]))samples.push(data[i]);
     }
     if(samples.length<6)return null;
@@ -34,7 +33,7 @@
   }
 
   function plan(field,config={}){
-    const {mode='contours',family='both',cutoff=65}=config;
+    const {mode='contours',family='both'}=config;
     const spacing=config.spacing||.5,angles=config.angles||12;
     const ratio=config.magRatio||config.ratio||2,logRatio=Math.log(ratio);
     const cartLevels=config.cartLevels || (spacing===.1 ? reference :
@@ -50,7 +49,7 @@
     else if(family==='real')keys=['re'];
     else if(family==='imag')keys=['im'];
     else keys=['re','im'];
-    const ranges=keys.map(k=>sampleRange(field,k,Math.log(cutoff))).filter(Boolean);
+    const ranges=keys.map(k=>sampleRange(field,k)).filter(Boolean);
     if(!ranges.length)return fixed;
     const span=Math.max(...ranges.map(r=>r.span));
     const size=Math.max(1,...ranges.flatMap(r=>[Math.abs(r.low),Math.abs(r.high)]));

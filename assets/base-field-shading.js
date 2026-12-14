@@ -34,10 +34,11 @@
     // black when the mask is toggled, with no need to evaluate the orbit again.
     const unresolved=new Uint8Array(width*height).fill(4);
     const dx=(xmax-xmin)/width,dy=(ymax-ymin)/height;
+    const pixelRadius=Math.hypot(dx,dy)/2;
     const pixel={},resolved=new Uint8Array(width*height);
-    // Use the same display footprint when checking the center and its four
-    // subsamples. Zoom changes this footprint and reveals finer windings.
-    function sample(a,b){
+    // A quadrant covers half the diagonal for the contraction test.
+    // The final phase is still checked at the display pixel scale.
+    function sample(a,b,footprint=pixelRadius){
       if(a===0&&b===0)return NaN;
       if(metric){
         const d=TowerOrbit.metric(a,b,n,mode,radius,pixel);
@@ -46,6 +47,7 @@
         return 255*Math.min(1,Math.max(0,-Math.log10(Math.max(1e-12,d))/12));
       }
       TowerOrbit.samplePixel(a,b,n,pixel);
+      if(pixel.turnRadius<footprint)return NaN;
       if(mode==='modulus' && pixel.logUpper<=-saturation)return 0;
       if(mode==='modulus' && pixel.logLower>=saturation)return 255;
       if(pixel.status!=='ok' && pixel.status!=='polar-only')return NaN;
@@ -90,7 +92,7 @@
       const a=xmin+(col+.5)*dx,b=ymax-(row+.5)*dy;
       let sum=0,count=0;
       for(const ax of [-.25,.25])for(const by of [-.25,.25]){
-        const val=sample(a+ax*dx,b+by*dy);
+        const val=sample(a+ax*dx,b+by*dy,pixelRadius/2);
         if(Number.isFinite(val)){sum+=val;count++;}
       }
       rgba[4*k]=rgba[4*k+1]=rgba[4*k+2]=sum/4;

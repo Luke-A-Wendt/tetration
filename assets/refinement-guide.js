@@ -24,7 +24,7 @@
     status.textContent = controls[index].textContent + ' · ' + frame.label;
   }
 
-  const config = {mode:'contours', quality:'standard', spacing:.1, cutoff:65,
+  const config = {mode:'contours', quality:'standard', spacing:.1,
     family:'both', angles:12, magRatio:2, phaseLimit:2.2, pixelWidth:width,
     pixelHeight:height, showMask:true, autoLevels:false, targetPx:1};
   const spec = {slice:'height', base:Math.E, baseIm:0, width:65, height:33,

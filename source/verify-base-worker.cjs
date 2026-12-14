@@ -60,6 +60,8 @@ if(!isMainThread){
     assert.equal(samples(streamed),samples(direct),'Transferred samples differ from local result');
   }
   async function verify(){
+    await compare({width:33,height:21,xmin:1.67,xmax:2.11,ymin:-.17,ymax:.102,zRe:100,zIm:0,
+      adaptive:{mode:'contours',quality:'standard',spacing:.5,family:'both',pixelWidth:512,pixelHeight:320}});
     await compare({width:17,height:11,xmin:-3,xmax:-.3,ymin:-1.1,ymax:.5,zRe:100.028394,zIm:.058156,
       adaptive:{mode:'modulus',quality:'standard',pixelWidth:272,pixelHeight:170}});
     await compare({width:13,height:9,xmin:1.5,xmax:2,ymin:-.35,ymax:.35,zRe:-1,zIm:0,

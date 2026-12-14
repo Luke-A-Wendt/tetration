@@ -23,7 +23,7 @@
   const plates = [
     {name:'The reference contours',file:'overview-axes',kind:'Height plane',preset:'overview',caption:'The curves trace constant real and imaginary parts of T(z) in the height plane. The isolated point marks z = 3. The view extends slightly left of −4 to show the end of the narrow loop.'},
     {name:'A logarithmic branch point',file:'branch',kind:'Height plane',preset:'branch',caption:'A detail centered near z = −2. Taking one logarithm backward from the simple zero at −1 creates the branch point. The upper and lower sides of the cut are sampled separately.'},
-    {name:'The onset of rapid growth',file:'growth',kind:'Height plane',preset:'growth',caption:'The contour spacing contracts as positive real heights grow. The dark lobe begins where the magnitude exceeds the plate’s cutoff of 65.'},
+    {name:'The onset of rapid growth',file:'growth',kind:'Height plane',preset:'growth',caption:'The contour spacing contracts as positive real heights grow. This historical figure shades magnitudes above 65. The interactive map has no fixed magnitude limit.'},
     {name:'The conjugate fixed points',file:'limits',kind:'Output plane',preset:'limits',caption:'Start at T(0) = 1 and increase or decrease the imaginary height. Arrows point toward L and L*, where exp(w) = w. The inset enlarges the upper trajectory near L.'},
     {name:'The log-magnitude surface',file:'surface',kind:'Surface over the height plane',preset:null,caption:'An oblique view of log(1 + |T(x + iy)|) above the input rectangle −1.85 ≤ x ≤ 2.85 and |y| ≤ 2.25. The mesh runs along lines of constant x and y. The bright crest lies near the positive real axis. The vertical scale is compressed logarithmically.'}
   ];

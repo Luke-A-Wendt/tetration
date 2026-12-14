@@ -29,5 +29,5 @@
 \ln|w|=\Re p,\qquad \arg w\equiv\Im p\pmod{2\pi}.
 \]
 <p>For example, \(T_e(4)\) overflows double precision while its log magnitude, \(T_e(3)\), remains accessible. Phase requires small <em>absolute</em> error in \(\Im p\). Near \(10^{16}\) radians adjacent binary64 values are two radians apart. Wrapping the rounded result into one turn cannot restore the lost angle.</p>
-<aside class="map-note"><strong>Try it.</strong> At \(z=2.4+0.03i\) the base-\(e\) evaluator gives \(|w|\approx86.26\) and phase \(0.192\) radians. The magnitude exceeds a Cartesian cutoff of 65, yet the <a href="index.html#phase-growth">phase plot</a> can still show direction. Switch to magnitude contours to compare the same region. See <a href="#contour-tracing">contour tracing</a> for how the renderer handles a full turn between samples.</aside>
+<aside class="map-note"><strong>Try it.</strong> At \(z=2.4+0.03i\) the base-\(e\) evaluator gives \(|w|\approx86.26\) and phase \(0.192\) radians. The <a href="index.html#phase-growth">phase plot</a> can still show direction. Switch to magnitude contours to compare the same region. See <a href="#contour-tracing">contour tracing</a> for how the renderer handles a full turn between samples.</aside>
 </section>

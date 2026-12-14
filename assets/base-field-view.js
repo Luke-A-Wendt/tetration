@@ -184,7 +184,7 @@
     const ink=tile.getContext('2d');ink.setTransform(ratio,0,0,ratio,0,0);
     const mode=config.mode;
     const isPhase=mode==='phase-contours',isMag=mode==='magnitude-contours',isCartesian=mode==='contours';
-    const shading=!isCartesian&&!isPhase&&!isMag, logCutoff=Math.log(config.cutoff);
+    const shading=!isCartesian&&!isPhase&&!isMag;
     const {traceLevel,DashedLevel}=window.TetrationContourPaths;
     const heightSlice=spec.slice==='height'||!!spec.operation;
     const levels=field.levels || window.TetrationLevels.plan(field,config);
@@ -247,6 +247,7 @@
       const rows=field.depth==null?ny-1:rootRows*2**field.depth;
       const sx=width/cols,sy=height/rows,wx=(spec.xmax-spec.xmin)/cols;
       const cellWeight=baseCells/(cols*rows);
+      const cellRadius=Math.hypot(wx,(spec.ymax-spec.ymin)/rows)/2;
       // Trace in small patches. Shared subcell edge IDs keep each imaginary
       // level dashed continuously, including separate turns of the same ray.
       const regularCuts=Math.max(1,Math.min(6,Math.ceil(Math.max(sx,sy)/3)));
@@ -370,10 +371,12 @@
           const checked=!identified && center && (([3,4,5,6,8,9].includes(chart[k]) || chart[k]>=11) ||
             (chart[k]===1 && spec.adaptive && spec.zIm===0 && spec.zRe>=2));
           if(checked && center.chart[ci]!==chart[k])continue;
+          // Apply also on the preview and on parents left by the budget.
+          if(center?.turnRadius && window.BaseField.unresolvedTurn(field,ids,ci,cellRadius))continue;
           const logs=ids.map(i=>logAbs[i]),flat=constant||sheet===0||
             (flatPossible&&ids.every(i=>logAbs[i]===-Infinity&&re[i]===0&&im[i]===0));
           const isZero=logs.includes(-Infinity);
-          if(isCartesian && !rightBoundary && logs.some(v=>(!identified&&Number.isNaN(v))||v>=logCutoff))continue;
+          if(isCartesian && !rightBoundary && logs.some(v=>(!identified&&Number.isNaN(v))||v===Infinity))continue;
           let raw=null,angle=null;
           if(!flat && !identified && !(identity&&isCartesian) && mode!=='modulus' && !isMag){
             raw=!identity&&field.rawPhase&&surface(field.rawPhase,ids,field);
@@ -569,7 +572,7 @@
             const cover=()=>coverRect(left+i*dx,top+j*dy,dx,dy,weight);
             if(rightBoundary){
               const x=worldX+(i+.5)*wx/sub,y=ytop+(j+.5)*(ybottom-ytop)/sub;
-              if(rightSheet(x,y)===0 || isCartesian&&vs.some(v=>v[1]>=logCutoff))continue;
+              if(rightSheet(x,y)===0 || isCartesian&&vs.some(v=>v[1]===Infinity))continue;
             }
             const gx=globalCol*sub+i,gy=globalRow*sub+j,args=[gx*dx,gy*dy,dx,dy,levelOffset+gy*stride+gx,stride];
             // A failed check in the second family must also discard the
@@ -757,7 +760,7 @@
     const height={re:2,im:0,...options.height}, camera={...home}, outCamera={cx:0,cy:0,span:6};
     const probe={re:Math.E,im:0,...options.probe};
     const config={mode:validMode(options.mode||'contours'),radius:radii.includes(options.radius)?options.radius:8,
-      quality:'standard',spacing:.5,angles:12,magRatio:2,cutoff:65,family:'both',gridtype:'rect',showMask:true,autoLevels:true};
+      quality:'standard',spacing:.5,angles:12,magRatio:2,family:'both',gridtype:'rect',showMask:true,autoLevels:true};
     let active=options.active!==false,disposed=false,timer=0,revision=0,job=null,cached=null,drawn=null;
     let lastSize='',inView=true;
     const visible=()=>active&&!disposed&&inView&&!document.hidden;
@@ -784,7 +787,6 @@
       <label>Crossing radius R<select data-field="radius">${radii.map(r=>'<option>'+r+'</option>').join('')}</select></label>
       <label>Contour families<select data-field="family"><option value="both">Real and imaginary</option><option value="real">Real only</option><option value="imag">Imaginary only</option></select></label>
       <label>Contour interval<select data-field="spacing"><option value=".1">0.1 · reference</option><option value=".25">0.25</option><option value=".5" selected>0.5</option><option value="1">1</option><option value="2">2</option></select></label>
-      <label>|w| cutoff<select data-field="cutoff"><option>16</option><option selected>65</option><option>256</option><option>1024</option><option value="Infinity">Off</option></select></label>
       <label>Angles per turn<select data-field="angles"><option>4</option><option>8</option><option selected>12</option><option>24</option></select></label>
       <label>Magnitude ratio<select data-field="magRatio"><option value="1.4142135623730951">√2</option><option selected>2</option><option>10</option></select></label>
       <label>Source grid<select data-field="gridtype"><option value="rect">Rectangular</option><option value="polar">Polar</option></select></label>
@@ -805,7 +807,7 @@
       stage.classList.toggle('bfv-pair',isGrid);out.hidden=!isGrid;
       el('.bfv-description').textContent=descriptions[m];
       options.onDescription?.(descriptions[m]);
-      const selected={quality:true,radius:m==='passage',spacing:m==='contours',family:m==='contours',cutoff:m==='contours',angles:m==='phase-contours',magRatio:m==='magnitude-contours',gridtype:isGrid,showMask:!isGrid,autoLevels:m.includes('contours')};
+      const selected={quality:true,radius:m==='passage',spacing:m==='contours',family:m==='contours',angles:m==='phase-contours',magRatio:m==='magnitude-contours',gridtype:isGrid,showMask:!isGrid,autoLevels:m.includes('contours')};
       const localDetail=adaptiveMode();
       for(const node of controls){
         node.parentElement.hidden=!selected[node.dataset.field];
@@ -847,7 +849,7 @@
       const flatMessage=noLevel?'The selected levels have empty preimages.':'Gray marks the selected level over the whole sampled domain.';
       el('.bfv-legend').textContent=special?('Height 0 gives w = 1 at every admissible base. '+(isGrid?'The whole grid maps to a point.':m.includes('contours')?flatMessage:'')):texts[m];
       if(selected.showMask && config.showMask && !special){
-        el('.bfv-legend').textContent+=m==='contours'&&Number.isFinite(config.cutoff)?' Dark gray marks unresolved values or |w| ≥ '+fmt(config.cutoff)+'.':' Dark gray marks unresolved values.';
+        el('.bfv-legend').textContent+=' Dark gray marks unresolved values.';
       }
     }
     function geometry(canvas,cam){
@@ -954,8 +956,8 @@
         Object.assign(spec,window.BaseIntegerShade.size(g.pw,g.ph,height.re,config.quality),
           {integerShade:config.mode,radius:config.radius});
       }else if(config.mode!=='grid'){
-        const {mode,quality,family,spacing,cutoff,angles,magRatio,autoLevels}=config;
-        const settings={mode,quality,family,spacing,cutoff,angles,magRatio,autoLevels};
+        const {mode,quality,family,spacing,angles,magRatio,autoLevels}=config;
+        const settings={mode,quality,family,spacing,angles,magRatio,autoLevels};
         // Sampling footprints are measured in logical display pixels. The
         // canvas backing-store scale only affects the antialiasing of lines.
         if(adaptive)spec.adaptive={...settings,pixelWidth:g.pw,pixelHeight:g.ph,targetPx:quality==='draft'?2:1};

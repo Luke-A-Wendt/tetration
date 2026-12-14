@@ -48,12 +48,12 @@
     }
     return {model,chart};
   }
-  function sample(a,b,x,y,stripModel) {
+  function sample(a,b,x,y,stripModel,mesh=false) {
     if (![a,b,x,y].every(Number.isFinite) || a===0 && b===0) return unavailable('undefined-base');
     if(y===0 && Number.isInteger(x) && x>=0) {
       if(x>maxIntegerHeight)return unavailable('height-limit');
-      const t=TowerOrbit.sample(a,b,x);
-      if(t.status!=='ok' && t.status!=='polar-only')return unavailable(t.status);
+      const t=mesh?TowerOrbit.sampleMesh(a,b,x):TowerOrbit.sample(a,b,x);
+      if(t.status!=='ok' && t.status!=='polar-only')return {...unavailable(t.status),step:t.step};
       // A small disk can safely initialize a later iterate, but its rounded
       // Cartesian center is not an exact zero of the final exponential.
       if(t.smallDisk)return {...t,status:'polar-only',re:NaN,im:NaN,chart:1};
@@ -231,6 +231,7 @@
   }
   function put(nodes,i,s) {
     nodes.chart[i]=s.chart;
+    if(nodes.turnRadius)nodes.turnRadius[i]=s.turnRadius??0;
     if(nodes.previousPhase)nodes.previousPhase[i]=s.previousPhase;
     for(const key of nodeKeys)nodes[key][i]=s[key];
     if(nodes.offsetPhase){
@@ -242,13 +243,18 @@
   }
   function get(nodes,i) {
     const s={chart:nodes.chart[i]};
+    if(nodes.turnRadius)s.turnRadius=nodes.turnRadius[i];
     if(nodes.previousPhase)s.previousPhase=nodes.previousPhase[i];
     for(const key of nodes.offsetPhase?fractionalKeys:nodeKeys)s[key]=nodes[key][i];
     return s;
   }
-  function makeField(width,height,centers,prior=false){
+  function makeField(width,height,centers,prior=false,integerTree=false){
     const f={width,height,...makeNodes(width*height,centers)};
     if(centers)f.center=makeNodes((width-1)*(height-1),true);
+    if(integerTree){
+      f.turnRadius=new Float64Array(width*height);
+      f.center.turnRadius=new Float64Array((width-1)*(height-1));
+    }
     if(prior){
       f.previousPhase=new Float64Array(width*height);
       f.center.previousPhase=new Float64Array((width-1)*(height-1));
@@ -336,6 +342,12 @@
       return patches.get(key)?.(a,b);
     };
   }
+  // Require support out to a corner from the center. Also probe a
+  // smaller neighborhood at each corner to catch fast changes missed
+  // by the linear estimate at the center of a curved or folded band.
+  function unresolvedTurn(f,ids,i,radius){
+    return f.center.turnRadius[i]<radius || ids.some(k=>f.turnRadius[k]<radius/4);
+  }
   // Refine where an independent sample, a chart boundary, or a cut makes
   // interpolation questionable. Active leaves at every depth form a disjoint
   // partition. New values are evaluated at dyadic coordinates and shared
@@ -362,8 +374,10 @@
     const baseLimit=slice?.budget?.[quality] ?? (slice && cfg.mode?.includes('contours')
       ? {draft:42000,standard:185000,fine:260000}[quality]
       : {draft:32000,standard:115000,fine:190000}[quality]);
-    const maxCalls=integerTree?Math.min(baseLimit,Math.ceil(4000000/spec.zRe)):
-      baseShade?{draft:42000,standard:172000,fine:250000}[quality]:baseLimit;
+    // Charge only the steps actually taken on orbits which stop early.
+    // Keep the per-quality sample and storage limits as well.
+    let stepsLeft=integerTree?4000000:Infinity;
+    const maxCalls=baseShade?{draft:42000,standard:172000,fine:250000}[quality]:baseLimit;
     const maxSolves=(slice?.survey?{draft:50,standard:180,fine:400}:{draft:70,standard:300,fine:600})[quality];
     const edgeBudget=(slice?.survey?{draft:60,standard:230,fine:540}:{draft:120,standard:500,fine:850})[quality];
     const maxSlots=(baseShade?{draft:100000,standard:310000,fine:400000}:{draft:100000,standard:235000,fine:310000})[quality];
@@ -386,10 +400,20 @@
           chart===root.chart[n+1]&&chart===root.chart[n+nx]&&chart===root.chart[n+nx+1]))
         cache.set(key((col+.5)*scale,(row+.5)*scale),get(root.center,i));
     }
+    const rootRadius=Math.hypot((spec.xmax-spec.xmin)/(nx-1),(spec.ymax-spec.ymin)/(ny-1))/2;
+    const finestRadius=rootRadius/2**maxDepth;
     function priority(f,col,row,step) {
       const gc=col+(f.gx||0),gr=row+(f.gy||0);
       const w=f.width,n=row*w+col,i=row*(w-1)+col,ids=[n,n+1,n+w+1,n+w];
       const cs=ids.map(k=>f.chart[k]),at=cs[0],mixed=cs.some(c=>c!==at);
+      if(integerTree){
+        // Avoid exhausting the work budget on cells where every sample
+        // is already too sensitive for even the finest permitted mesh.
+        const radius=rootRadius*step/scale;
+        const best=Math.max(f.center.turnRadius[i],...ids.map(k=>f.turnRadius[k]));
+        if(best>0 && best<finestRadius)return 0;
+        if(!mixed && at && f.center.chart[i]===at && unresolvedTurn(f,ids,i,radius))return 5;
+      }
       if(!cs.some(Boolean)){
         // Just outside the sampled support, an entire coarse cell can miss a
         // narrow tongue of a neighboring chart. Check its interior once.
@@ -422,9 +446,7 @@
         if(cellCrossesCut(f,ids,spec.zRe,spec.zIm))return 5;
         if(Y(gr*step)>=0 && Y((gr+1)*step)<0 && X(gc*step)<0)return 4;
       }
-      const log=ids.map(k=>f.logAbs[k]),lo=Math.min(...log),hi=Math.max(...log),cut=Math.log(cfg.cutoff??65);
-      if(isCartesian && lo>=cut && (!mid||f.center.logAbs[i]>=cut))return 0;
-      if(isCartesian && (hi>=cut || mid&&f.center.logAbs[i]>=cut))return 4;
+      const log=ids.map(k=>f.logAbs[k]),lo=Math.min(...log),hi=Math.max(...log);
       const closePhase=isCartesian?'offsetPhase':'offsetExponentPhase';
       if(cfg.mode?.includes('contours') && f[closePhase]){
         const offset=f.towerLog[n];
@@ -509,7 +531,7 @@
     function fetch(gx,gy,solveLimit,callLimit,edgeLimit){
       const k=key(gx,gy);
       if(cache.has(k))return cache.get(k);
-      if(calls>=callLimit)return null;
+      if(calls>=callLimit || stepsLeft<spec.zRe)return null;
       const a=X(gx),b=Y(gy),costly=(!slice||slice.survey) && !integerTree && !negOne && AtlasKneserParameter.supports(a,b) && (a!==Math.E || b!==0);
       if(costly && strip){
         const s=strip(a,b);
@@ -521,7 +543,8 @@
       else if(solves+units<=solveLimit)solves+=units;
       else return null;
       calls++;
-      const s=slice?slice.at(a,b):sample(a,b,spec.zRe,spec.zIm);
+      const s=slice?slice.at(a,b):sample(a,b,spec.zRe,spec.zIm,undefined,integerTree);
+      if(integerTree)stepsLeft-=s.step??spec.zRe;
       cache.set(k,s);
       return s;
     }
@@ -557,7 +580,7 @@
         const w=endX-gx+1,h=endY-gy+1;
         if(slots+w*h>maxSlots)return null;
         slots+=w*h;
-        f=makeField(w,h,true,slice?.prior);
+        f=makeField(w,h,true,slice?.prior,integerTree);
         f.active=new Uint8Array((w-1)*(h-1));
         if(!dense){f.depth=depth;f.gx=gx;f.gy=gy;}
         tiles.set(id,f);fields.push(f);
@@ -633,7 +656,7 @@
           onProgress?.(.4+.54*(depth-1)/Math.max(1,maxDepth));
           await new Promise(resolve=>setTimeout(resolve,0));lastYield=performance.now();
         }
-        if(calls>=maxCalls)break;
+        if(calls>=maxCalls || stepsLeft<spec.zRe)break;
       }
       limited+=tasks.length-accepted;
       if(!accepted)break;
@@ -656,11 +679,11 @@
     const integerField=!slice && zIm===0 && Number.isInteger(zRe) && zRe>=0;
     const integerTree=integerField&&zRe>=2&&zRe<=128&&spec.adaptive&&!spec.polar;
     const adaptive=spec.adaptive&&!spec.polar&&(!integerField||integerTree)&&width*height<=75000;
-    const grid=makeField(width,height,!integerField||!!integerTree,slice?.prior);
+    const grid=makeField(width,height,!integerField||!!integerTree,slice?.prior,integerTree);
     const preimage=!slice && adaptive && zRe===-1 && zIm===0;
     function at(a,b) {
       if(slice)return slice.at(a,b);
-      return spec.polar?sample(a*Math.cos(b),a*Math.sin(b),zRe,zIm):sample(a,b,zRe,zIm);
+      return spec.polar?sample(a*Math.cos(b),a*Math.sin(b),zRe,zIm):sample(a,b,zRe,zIm,undefined,integerTree);
     }
     const seed=new Map(),seedStride=2*width-1;
     async function fill(f,initial){
@@ -699,7 +722,7 @@
       const shrink=Math.min(1,(slice?.survey?10:slice?20:8)/Math.max(width-1,height-1));
       const w=Math.max(3,Math.round((width-1)*shrink)+1),h=Math.max(3,Math.round((height-1)*shrink)+1);
       if(w<width||h<height){
-        const preview=makeField(w,h,true,slice?.prior);
+        const preview=makeField(w,h,true,slice?.prior,integerTree);
         await fill(preview,true);onFrame(preview,{stage:'preview',depth:0,sealed:true});
         await new Promise(done=>setTimeout(done,0));
       }
@@ -807,5 +830,5 @@
       catch {stop();resolve(locally());}
     });
   }
-  globalThis.BaseField=Object.freeze({sample,survey,grid,raster,cellCrossesCut,preimageIndex,maxIntegerHeight,chartName:code=>labels[code]||labels[0]});
+  globalThis.BaseField=Object.freeze({sample,survey,grid,raster,unresolvedTurn,cellCrossesCut,preimageIndex,maxIntegerHeight,chartName:code=>labels[code]||labels[0]});
 })();

@@ -30,7 +30,7 @@ globalThis.document={createElement:()=>({getContext:()=>context})};
 async function render(mode,cx,cy,span,wide){
   const width=720,height=width*6.64/8.45;
   const dx=span/width,dy=dx;
-  const config={mode,quality:'standard',spacing:.1,cutoff:65,family:'both',angles:12,
+  const config={mode,quality:'standard',spacing:.1,family:'both',angles:12,
     magRatio:2,phaseLimit:2.2,pixelWidth:width,pixelHeight:height,showMask:true,autoLevels:true};
   const spec={slice:'height',base:Math.E,baseIm:0,width:65,height:51,adaptive:config,
     xmin:cx-span/2,xmax:cx+span/2,ymin:cy-dy*height/2,ymax:cy+dy*height/2};
@@ -71,7 +71,7 @@ async function render(mode,cx,cy,span,wide){
 async function verifySlit(px,py,scale){
   // Position z = −2 above, below or exactly on a mesh row.
   const width=720,height=566;
-  const config={mode:'contours',quality:'standard',spacing:.1,cutoff:65,family:'both',angles:12,
+  const config={mode:'contours',quality:'standard',spacing:.1,family:'both',angles:12,
     magRatio:2,phaseLimit:2.2,pixelWidth:width,pixelHeight:height,showMask:true,autoLevels:true};
   const spec={slice:'height',base:Math.E,baseIm:0,width:65,height:51,adaptive:config,
     xmin:-2-px/scale,xmax:-2+(width-px)/scale,ymin:(py-height)/scale,ymax:py/scale};
@@ -114,7 +114,7 @@ async function verifySlit(px,py,scale){
 // every tenth because one neighbor was on the other sheet.
 async function verifyComplexSlit(px,py,scale){
   const width=994,height=621;
-  const config={mode:'contours',quality:'standard',spacing:.1,cutoff:65,family:'both',
+  const config={mode:'contours',quality:'standard',spacing:.1,family:'both',
     pixelWidth:width,pixelHeight:height,showMask:true,autoLevels:true};
   const spec={slice:'height',base:1.35812,baseIm:.230334,width:65,height:41,adaptive:config,
     xmin:-2-px/scale,xmax:-2+(width-px)/scale,ymin:(py-height)/scale,ymax:py/scale};
@@ -175,7 +175,7 @@ async function verifyComplexSlit(px,py,scale){
 
 async function verifyWinding(mode,cx,cy,span,steps=3,family="both"){
   const width=518,height=407,step=span/width;
-  const config={mode,quality:'standard',spacing:.1,cutoff:65,family,angles:12,
+  const config={mode,quality:'standard',spacing:.1,family,angles:12,
     magRatio:2,phaseLimit:2.2,pixelWidth:width,pixelHeight:height,showMask:true,autoLevels:true};
   const spec={slice:'height',base:Math.E,baseIm:0,width:65,height:51,adaptive:config,
     xmin:cx-span/2,xmax:cx+span/2,ymin:cy-height*step/2,ymax:cy+height*step/2};
@@ -238,7 +238,82 @@ async function verifyBaseShading(){
   }
 }
 
+async function verifyLargeValues(){
+  // At height one the Base map is the identity. Large real coordinates
+  // must still have continuous contours and no artificial gray boundary.
+  for(const center of [64,262144,1e6]){
+    const config={mode:'contours',spacing:.5,family:'both',showMask:true,autoLevels:true};
+    const spec={width:17,height:17,zRe:1,zIm:0,xmin:center-.5,xmax:center+.5,
+      ymin:-.5,ymax:.5,levelConfig:config};
+    const field=await BaseField.raster(spec);
+    lines=[];mask=null;
+    TetrationFieldRenderer.renderField(field,spec,config,160,160,1);
+    assert.equal(mask.data[4*(80*160+40)],0);
+    assert.equal(mask.data[4*(80*160+120)],0);
+    assert.ok(lines.some(([x])=>x>120) && lines.every(([x,y])=>Number.isFinite(x+y)));
+  }
+  console.log('Large finite outputs retain their contours.');
+}
+
+async function verifyBaseContractions(){
+  // In this n=100 fan, the corners and center of a 16 px cell give
+  // credible, similar values after a near-zero iterate. Other bases
+  // *inside the same cell* overflow before reaching step 100.
+  const width=1024,height=636,xmin=1.67355,ymax=.10224,scale=2352;
+  const config={mode:'contours',quality:'standard',spacing:.5,family:'both',angles:12,
+    magRatio:2,phaseLimit:2.2,pixelWidth:width,pixelHeight:height,showMask:true,autoLevels:true};
+  const spec={width:65,height:41,zRe:100,zIm:0,adaptive:config,xmin,ymax,
+    xmax:xmin+width/scale,ymin:ymax-height/scale};
+  const at=(x,y)=>BaseField.sample(xmin+x/scale,ymax-y/scale,100,0);
+  const pitch=height/40;
+  for(const [x,y] of [[416,19],[432,19],[416,20],[432,20],[424,19.5]])
+    assert.equal(at(x,y*pitch).chart,1);
+  let failed=0;
+  for(let i=1;i<8;i++)for(let j=1;j<8;j++)if(!at(416+2*i,(19+j/8)*pitch).chart)failed++;
+  assert.ok(failed>=10,'The fixture must contain unresolved interior samples');
+  function draw(field,s,c,w,h){
+    lines=[];mask=null;
+    TetrationFieldRenderer.renderField(field,s,c,w,h,1);
+    return (x,y)=>mask.data[4*(y*w+x)];
+  }
+  let preview=false;
+  const grid=await BaseField.raster(spec,{onFrame:(field,meta)=>{
+    if(meta.stage==='refining' && meta.depth===0){
+      preview=true;
+      assert.equal(draw(field,spec,config,width,height)(424,310),26);
+    }
+  }});
+  assert.ok(preview);
+  const value=draw(grid,spec,config,width,height);
+  // Previously accepted whole 16, 8 and 4 pixel squares. Check the
+  // neighboring broad bands too, so a blanket mask cannot pass.
+  for(const [x,y] of [[440,294],[468,290],[246,97]])assert.ok(value(x,y)>20);
+  for(const [x,y] of [[650,123],[603,29],[497,381]])assert.equal(value(x,y),0);
+
+  // A correct point remains available to the probe, and to each map
+  // once the viewport is small enough to resolve its surroundings.
+  const cx=xmin+440/scale,cy=ymax-18.5*pitch/scale;
+  const point=BaseField.sample(cx,cy,100,0);
+  assert.equal(point.status,'ok');
+  for(const span of [.01,.00001]){
+    const bounds={xmin:cx-span/2,xmax:cx+span/2,ymin:cy-span/2,ymax:cy+span/2,zRe:100,zIm:0};
+    for(const mode of ['phase','modulus']){
+      const image=await BaseIntegerShade.raster({...bounds,width:1,height:1,integerShade:mode});
+      assert.equal(image.valid,span===.01?0:1);
+    }
+    for(const mode of ['contours','phase-contours','magnitude-contours']){
+      const opts={...config,mode,pixelWidth:16,pixelHeight:16,targetPx:16};
+      const cell={...bounds,adaptive:opts,width:2,height:2};
+      const field=await BaseField.raster(cell);
+      assert.equal(draw(field,cell,opts,16,16)(8,8),span===.01?26:0);
+    }
+  }
+  console.log('High integer towers distinguish narrow bands from under-sampled cells.');
+}
+
 (async()=>{
+  await verifyBaseContractions();
+  await verifyLargeValues();
   await verifyBaseShading();
   await verifyComplexSlit(800,196,459);
   await verifyComplexSlit(786.5,203.75,516);
@@ -261,7 +336,7 @@ async function verifyBaseShading(){
   assert.ok(known.unitLogAbs < -5000 && Number.isFinite(known.unitPhase));
   const lost=BaseField.sample(-2.1,.1,9,0);
   assert.ok(!Number.isFinite(lost.unitPhase));
-  const fixed={mode:'contours',family:'both',spacing:.5,cutoff:65,showMask:true};
+  const fixed={mode:'contours',family:'both',spacing:.5,showMask:true};
   const spec={width:5,height:5,zRe:9,zIm:0,xmin:-2.10000001,xmax:-2.09999999,
     ymin:.09999999,ymax:.10000001,adaptive:{...fixed,pixelWidth:40,pixelHeight:40}};
   const field=await BaseField.raster(spec);

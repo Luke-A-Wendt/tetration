@@ -149,7 +149,7 @@ async function verifyProgressiveTree(){
 
 async function verifyHeightSlice(){
   const spec={slice:'height',width:33,height:17,xmin:-3,xmax:5,ymin:-2,ymax:2,base:Math.E,
-    adaptive:{mode:'contours',spacing:.1,cutoff:65,pixelWidth:384,pixelHeight:192}};
+    adaptive:{mode:'contours',spacing:.1,pixelWidth:384,pixelHeight:192}};
   const root=await BaseField.raster(spec);
   const axis=8*root.width;
   assert.equal(root.chart[axis],0,'The negative slit has no height value.');
